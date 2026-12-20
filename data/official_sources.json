@@ -130,23 +130,23 @@
       "notes_hi": "CM Helpline पर पात्रता, आवेदन माध्यम और दस्तावेजों का विवरण है। उपलब्ध योजना-विवरण की अपडेट तिथि पुरानी हो सकती है; आर्थिक लाभ और संशोधित शर्तें नवीनतम आदेश से दोबारा जाँचें।"
     },
     {
-      "id": "social-security-pension",
-      "name_hi": "सामाजिक सुरक्षा / राष्ट्रीय सामाजिक सहायता पेंशन योजनाएँ",
+      "id": "indira-gandhi-old-age-pension",
+      "name_hi": "इंदिरा गांधी राष्ट्रीय वृद्धावस्था पेंशन योजना",
       "department_hi": "सामाजिक न्याय एवं दिव्यांगजन सशक्तिकरण विभाग, मध्यप्रदेश शासन",
       "level": "state_and_centrally_sponsored",
-      "scheme_info_url": "https://socialjustice.mp.gov.in/",
+      "scheme_info_url": "https://cmhelpline.mp.gov.in/Schmedetail.aspx?Schemeid=356",
       "application_or_service_url": "https://socialsecurity.mp.gov.in/OnlineServices/Default.aspx",
-      "action_label_hi": "पेंशन पोर्टल की ऑनलाइन सेवाएँ देखें",
-      "application_mode": "योजना के अनुसार ऑनलाइन पेंशन पोर्टल या ग्राम पंचायत/लोक सेवा केंद्र/निर्धारित अधिकारी के कार्यालय में आवेदन",
-      "current_window": "service_route_check_each_scheme",
-      "current_window_note_hi": "पेंशन की अलग-अलग श्रेणियों की पात्रता और राशि अलग हो सकती है। किसी एक पेंशन की शर्त दूसरी पर लागू न करें।",
+      "action_label_hi": "पेंशन पोर्टल पर ऑनलाइन सेवा और आवेदन की जानकारी देखें",
+      "application_mode": "आवेदन ग्राम पंचायत/लोक सेवा केंद्र/पदाभिहित अधिकारी के कार्यालय में या आधिकारिक पेंशन पोर्टल पर; आयु और BPL पात्रता की पुष्टि जरूरी",
+      "current_window": "ongoing_service_not_campaign_window",
+      "current_window_note_hi": "यह नियमित पेंशन सेवा है, किसी सीमित आवेदन अभियान की तरह तारीख घोषित नहीं होती। पात्रता और मौजूदा पेंशन राशि ताजा आदेश से जाँचें।",
       "sources": [
-        "https://socialjustice.mp.gov.in/",
-        "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=356&pointvalue=x&status=JanSeva"
+        "https://cmhelpline.mp.gov.in/Schmedetail.aspx?Schemeid=356",
+        "https://socialsecurity.mp.gov.in/OnlineServices/Default.aspx"
       ],
       "source_checked_on": "2026-12-20",
       "auto_publish": "review_required",
-      "notes_hi": "पेंशन के प्रकार के अनुसार आयु, BPL, दिव्यांगता और अन्य शर्तें बदलती हैं। राशि और पात्रता को संबंधित योजना के ताजा आदेश/पोर्टल से ही लें।"
+      "notes_hi": "CM Helpline के रिकॉर्ड में 60 वर्ष या अधिक आयु और BPL परिवार की शर्त दी है तथा ग्राम पंचायत/लोक सेवा केंद्र/पेंशन पोर्टल से आवेदन बताया गया है। रिकॉर्ड का अपडेट 01-08-2024 है और उसमें ₹600 मासिक राशि है; इसे मौजूदा राशि मानकर पोस्ट न करें। नवीनतम शासन आदेश से राशि की पुष्टि जरूरी है।"
     },
     {
       "id": "kanya-vivah-nikah",
@@ -223,6 +223,45 @@
       "source_checked_on": "2026-12-20",
       "auto_publish": "review_required",
       "notes_hi": "CM Helpline के रिकॉर्ड के अनुसार लाभ स्वीकृत परियोजना में शामिल गाँवों के ग्रामीण परिवारों को मिलता है। मध्यप्रदेश जल निगम की वेबसाइट पर परियोजना, आदेश और परिपत्र प्रकाशित होते हैं; गाँव-विशेष की स्थिति जाँचे बिना हर गाँव में नल कनेक्शन पूरा होने का दावा न करें।"
+    },
+    {
+      "id": "swachh-bharat-mission-gramin",
+      "name_hi": "स्वच्छ भारत मिशन (ग्रामीण)",
+      "department_hi": "पंचायत एवं ग्रामीण विकास विभाग, मध्यप्रदेश शासन / पेयजल एवं स्वच्छता विभाग, भारत सरकार",
+      "level": "state_and_centrally_sponsored",
+      "scheme_info_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=173&pointvalue=2&status=ByVibhag",
+      "application_or_service_url": "https://sbm.gov.in/sbm_dbt/secure/login.aspx",
+      "action_label_hi": "नागरिक पंजीकरण / साइन-इन पोर्टल खोलें",
+      "application_mode": "ग्रामीण व्यक्तिगत शौचालय के लिए सरकारी Citizen Registration/Login पोर्टल पर आवेदन प्रक्रिया; पात्रता और भौतिक सत्यापन जिला/जनपद पंचायत से",
+      "current_window": "not_a_general_open_deadline",
+      "current_window_note_hi": "सरकारी Citizen Registration/Login पेज उपलब्ध है, लेकिन इससे हर व्यक्ति के लिए सहायता/अनुदान की पात्रता या आवेदन स्वीकृति की पुष्टि नहीं होती। ताजा जिला/विभागीय निर्देश जाँचें।",
+      "sources": [
+        "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=173&pointvalue=2&status=ByVibhag",
+        "https://swachhbharatmission.ddws.gov.in/",
+        "https://sbm.gov.in/sbm_dbt/secure/login.aspx"
+      ],
+      "source_checked_on": "2026-12-20",
+      "auto_publish": "review_required",
+      "notes_hi": "CM Helpline योजना रिकॉर्ड में पात्रता समूहों, ऑनलाइन आवेदन और जिला/जनपद पंचायत द्वारा भौतिक सत्यापन का उल्लेख है, पर उसका अपडेट 16-07-2025 है। उसमें ₹12,000 प्रोत्साहन राशि का पुराना रिकॉर्ड है; वर्तमान लाभ राशि बताने से पहले नया सरकारी आदेश/पोर्टल निर्देश जाँचें। राष्ट्रीय पोर्टल के IHHL link पर Citizen Registration/Login खुलता है।"
+    },
+    {
+      "id": "ddu-gky",
+      "name_hi": "दीनदयाल उपाध्याय ग्रामीण कौशल्य योजना (DDU-GKY)",
+      "department_hi": "पंचायत एवं ग्रामीण विकास विभाग, मध्यप्रदेश शासन / ग्रामीण विकास मंत्रालय, भारत सरकार",
+      "level": "central_for_mp",
+      "scheme_info_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=830&pointvalue=0&status=BySchemeFor",
+      "application_or_service_url": "https://ddugky.gov.in/",
+      "action_label_hi": "ग्रामीण कौशल प्रशिक्षण का सरकारी पोर्टल खोलें",
+      "application_mode": "सरकारी पोर्टल और अधिकृत प्रशिक्षण केंद्र के माध्यम से प्रशिक्षण/उम्मीदवार पंजीकरण",
+      "current_window": "training_batch_specific",
+      "current_window_note_hi": "प्रशिक्षण बैच और केंद्र के अनुसार नामांकन उपलब्धता बदलती है। किसी खास बैच की तारीख अधिकृत प्रशिक्षण केंद्र या ताजा सरकारी सूचना से जाँचें।",
+      "sources": [
+        "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=830&pointvalue=0&status=BySchemeFor",
+        "https://ddugky.gov.in/"
+      ],
+      "source_checked_on": "2026-12-20",
+      "auto_publish": "review_required",
+      "notes_hi": "CM Helpline के अनुसार ग्रामीण गरीब परिवारों के युवाओं के कौशल प्रशिक्षण और रोजगार से जोड़ने का कार्यक्रम है; आयु और परिवार संबंधी पात्रता शर्तें अलग-अलग श्रेणियों पर निर्भर हैं। सरकारी पोर्टल पर सामान्य लिंक है; बैच की उपलब्धता और प्रवेश की तारीख अलग से जाँचें।"
     }
   ],
   "discovery_sources": [
