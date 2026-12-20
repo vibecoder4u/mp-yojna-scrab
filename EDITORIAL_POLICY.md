@@ -56,6 +56,10 @@ A post is ready only when:
 - Important amounts, dates, eligibility and documents have evidence.
 - Both action and source links are present and have been checked.
 - The post does not claim a currently open window without current evidence.
+- A source excerpt of at least eight words is supplied for the verbatim-copy check; the excerpt is never included in the post.
 - Missing information is clearly marked as unconfirmed, not filled by guesswork.
 
 Initial registry entries are source leads and have manual-review status. They are not a blanket approval to publish every listed scheme or any application window.
+
+
+The current copy-check blocks a matching sequence of eight consecutive words found in the supplied excerpt. It catches direct copying with punctuation changes, but it cannot prove originality after extensive rewriting; editors must still compare meaning and review the final Hindi for clarity and accuracy.
