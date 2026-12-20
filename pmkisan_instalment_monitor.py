@@ -22,8 +22,12 @@ import xml.etree.ElementTree as ET
 
 import requests
 
-PMKISAN_URL = "https://pmkisan.gov.in/"
-PIB_RSS_URL = "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3"
+PMKISAN_URLS = ("https://www.pmkisan.gov.in/", "https://pmkisan.gov.in/")
+PIB_RSS_URLS = (
+    "https://www.pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3",
+    "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3",
+)
+PIB_RSS_URL = PIB_RSS_URLS[0]
 DEFAULT_STATE = Path("data/pmkisan_monitor_state.json")
 ALLOWED_HOSTS = {"pmkisan.gov.in", "www.pmkisan.gov.in", "pib.gov.in", "www.pib.gov.in"}
 USER_AGENT = "MPYojana-PMKISAN-Monitor/1.0 (+https://github.com/vibecoder4u/mp-yojna-scrab)"
@@ -346,7 +350,12 @@ def send_telegram(text: str, token: str, chat_id: str, *, session: Any = request
 def _fetch(session: Any, url: str) -> str:
     if not is_official_url(url):
         raise ValueError(f"Refusing to fetch non-official URL: {url}")
-    response = session.get(url, headers={"User-Agent": USER_AGENT}, timeout=25)
+    response = session.get(url, headers={
+        "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,application/rss+xml,*/*;q=0.8",
+        "Accept-Language": "en-IN,en;q=0.9,hi;q=0.8",
+        "Referer": "https://www.pib.gov.in/ViewRss.aspx?lang=1&reg=3",
+    }, timeout=25)
     response.raise_for_status()
     final_url = getattr(response, "url", url) or url
     if not is_official_url(final_url):
@@ -354,25 +363,37 @@ def _fetch(session: Any, url: str) -> str:
     return response.text
 
 
+def _first_success(session: Any, urls: Iterable[str], label: str) -> tuple[str, str, list[str]]:
+    errors: list[str] = []
+    for url in urls:
+        try:
+            return url, _fetch(session, url), errors
+        except Exception as exc:
+            errors.append(f"{label} at {url}: {exc}")
+    raise RuntimeError(" | ".join(errors))
+
+
 def scan_official_sources(*, session: Any = requests) -> tuple[list[dict[str, Any]], list[str]]:
-    """Read PM-KISAN homepage and PIB RSS, then inspect linked PIB items."""
+    """Read the official PM-KISAN portal and PIB press-release RSS feed."""
     events: list[dict[str, Any]] = []
     successes: list[str] = []
     errors: list[str] = []
 
     try:
-        homepage = _fetch(session, PMKISAN_URL)
-        successes.append(PMKISAN_URL)
-        events.extend(detect_instalment_events("PM-KISAN official portal", homepage, PMKISAN_URL))
+        url, homepage, failed_hosts = _first_success(session, PMKISAN_URLS, "PM-KISAN portal")
+        successes.append(url)
+        errors.extend(failed_hosts)
+        events.extend(detect_instalment_events("PM-KISAN official portal", homepage, url))
     except Exception as exc:
         errors.append(f"PM-KISAN portal: {exc}")
 
     try:
-        feed_text = _fetch(session, PIB_RSS_URL)
+        feed_url, feed_text, failed_hosts = _first_success(session, PIB_RSS_URLS, "PIB RSS")
+        successes.append(feed_url)
+        errors.extend(failed_hosts)
         feed_items = parse_feed(feed_text)
         if not feed_items:
             raise ValueError("PIB RSS feed contained no parsable entries")
-        successes.append(PIB_RSS_URL)
         for item in feed_items[:30]:
             url = item.get("link", "")
             combined = f"{item.get('title', '')} {item.get('description', '')}"
@@ -388,6 +409,9 @@ def scan_official_sources(*, session: Any = requests) -> tuple[list[dict[str, An
                 ))
             except Exception as exc:
                 errors.append(f"PIB article {url}: {exc}")
+                # RSS title/description are still published by PIB; keep them as
+                # official discovery evidence but include a warning for the
+                # failed full-article fetch, so a human can inspect the link.
                 events.extend(detect_instalment_events(
                     item.get("title", ""), item.get("description", ""), url,
                     published_at=item.get("published_at", ""),
@@ -403,8 +427,8 @@ def scan_official_sources(*, session: Any = requests) -> tuple[list[dict[str, An
         prior = deduped.get(key)
         if prior is None or (not prior.get("event_date") and event.get("event_date")):
             deduped[key] = event
-    return list(deduped.values()), successes + [f"WARNING: {error}" for error in errors]
-
+    statuses = successes + [f"WARNING: {error}" for error in errors]
+    return list(deduped.values()), statuses
 
 def run(*, state_path: Path = DEFAULT_STATE, session: Any = requests, send: bool = True) -> int:
     state = load_state(state_path)
