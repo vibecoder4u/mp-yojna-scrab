@@ -20,6 +20,8 @@ FACT_FIELDS = (
     "eligibility",
     "benefit",
     "documents",
+    "application_link_label",
+    "application_process",
     "opening_date",
     "closing_date",
     "application_url",
