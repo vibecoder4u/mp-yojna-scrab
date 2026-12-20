@@ -1,12 +1,12 @@
 {
-  "last_scan_at": "2026-12-20T07:46:18+00:00",
+  "last_scan_at": "2026-12-20T07:50:52+00:00",
   "last_scan_summary": {
-    "changed_sources": 9,
-    "new_baselines": 3,
-    "review_candidates": 19,
-    "sources_failed": 10,
-    "sources_ok": 65,
-    "sources_total": 75
+    "changed_sources": 7,
+    "new_baselines": 0,
+    "review_candidates": 2,
+    "sources_failed": 15,
+    "sources_ok": 58,
+    "sources_total": 73
   },
   "last_source_log": [
     {
@@ -76,13 +76,13 @@
       "url": "https://cmhelpline.mp.gov.in/schemes.aspx"
     },
     {
-      "error": "Direct fetch failed (HTTPSConnectionPool(host='eseva.mp.gov.in', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='eseva.mp.gov.in', port=443) at 0x7f227cd69d60>, 'Connection to eseva.mp.gov.in timed out. (connect timeout=10)'))); reader fallback failed (422 Client Error: Unprocessable Entity for url: https://r.jina.ai/https://eseva.mp.gov.in/)",
+      "error": "Direct fetch failed (HTTPSConnectionPool(host='eseva.mp.gov.in', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='eseva.mp.gov.in', port=443) at 0x7ff9b008d100>, 'Connection to eseva.mp.gov.in timed out. (connect timeout=10)'))); reader fallback failed (422 Client Error: Unprocessable Entity for url: https://r.jina.ai/https://eseva.mp.gov.in/)",
       "scheme_id": "discovery",
       "status": "fetch_failed",
       "url": "https://eseva.mp.gov.in/"
     },
     {
-      "error": "Direct fetch failed (HTTPSConnectionPool(host='socialjustice.mp.gov.in', port=443): Max retries exceeded with url: /social-assistance (Caused by ConnectTimeoutError(<HTTPSConnection(host='socialjustice.mp.gov.in', port=443) at 0x7f227b2ccd10>, 'Connection to socialjustice.mp.gov.in timed out. (connect timeout=10)'))); reader fallback failed (422 Client Error: Unprocessable Entity for url: https://r.jina.ai/https://socialjustice.mp.gov.in/social-assistance)",
+      "error": "Direct fetch failed (HTTPSConnectionPool(host='socialjustice.mp.gov.in', port=443): Max retries exceeded with url: /social-assistance (Caused by ConnectTimeoutError(<HTTPSConnection(host='socialjustice.mp.gov.in', port=443) at 0x7ff9b008d550>, 'Connection to socialjustice.mp.gov.in timed out. (connect timeout=10)'))); reader fallback failed (422 Client Error: Unprocessable Entity for url: https://r.jina.ai/https://socialjustice.mp.gov.in/social-assistance)",
       "scheme_id": "discovery",
       "status": "fetch_failed",
       "url": "https://socialjustice.mp.gov.in/social-assistance"
@@ -114,7 +114,7 @@
       "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=576&pointvalue=15&status=BySchemeFor"
     },
     {
-      "error": "Direct fetch failed (HTTPSConnectionPool(host='mpjalnigam.mp.gov.in', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='mpjalnigam.mp.gov.in', port=443) at 0x7f227b27fe90>, 'Connection to mpjalnigam.mp.gov.in timed out. (connect timeout=10)'))); reader fallback failed (422 Client Error: Unprocessable Entity for url: https://r.jina.ai/https://mpjalnigam.mp.gov.in/)",
+      "error": "Direct fetch failed (HTTPSConnectionPool(host='mpjalnigam.mp.gov.in', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='mpjalnigam.mp.gov.in', port=443) at 0x7ff9b008fda0>, 'Connection to mpjalnigam.mp.gov.in timed out. (connect timeout=10)'))); reader fallback failed (422 Client Error: Unprocessable Entity for url: https://r.jina.ai/https://mpjalnigam.mp.gov.in/)",
       "scheme_id": "jal-jeevan-mission-mp",
       "status": "fetch_failed",
       "url": "https://mpjalnigam.mp.gov.in/"
@@ -130,7 +130,7 @@
       "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=373&pointvalue=4&status=BySchemeFor"
     },
     {
-      "error": "Direct fetch failed (HTTPSConnectionPool(host='socialjustice.mp.gov.in', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='socialjustice.mp.gov.in', port=443) at 0x7f227b2ceb70>, 'Connection to socialjustice.mp.gov.in timed out. (connect timeout=10)'))); reader fallback failed (422 Client Error: Unprocessable Entity for url: https://r.jina.ai/https://socialjustice.mp.gov.in/)",
+      "error": "Direct fetch failed (HTTPSConnectionPool(host='socialjustice.mp.gov.in', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='socialjustice.mp.gov.in', port=443) at 0x7ff9b003f830>, 'Connection to socialjustice.mp.gov.in timed out. (connect timeout=10)'))); reader fallback failed (422 Client Error: Unprocessable Entity for url: https://r.jina.ai/https://socialjustice.mp.gov.in/)",
       "scheme_id": "kanya-vivah-nikah",
       "status": "fetch_failed",
       "url": "https://socialjustice.mp.gov.in/"
@@ -166,13 +166,13 @@
       "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=246&pointvalue=2&status=byschemefor"
     },
     {
-      "error": "Direct fetch failed (HTTPSConnectionPool(host='ladlilaxmi.mp.gov.in', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='ladlilaxmi.mp.gov.in', port=443) at 0x7f227b2f9940>, 'Connection to ladlilaxmi.mp.gov.in timed out. (connect timeout=10)'))); reader fallback failed (422 Client Error: Unprocessable Entity for url: https://r.jina.ai/https://ladlilaxmi.mp.gov.in/)",
+      "error": "Direct fetch failed (HTTPSConnectionPool(host='ladlilaxmi.mp.gov.in', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='ladlilaxmi.mp.gov.in', port=443) at 0x7ff9b008d1f0>, 'Connection to ladlilaxmi.mp.gov.in timed out. (connect timeout=10)'))); reader fallback failed (422 Client Error: Unprocessable Entity for url: https://r.jina.ai/https://ladlilaxmi.mp.gov.in/)",
       "scheme_id": "ladli-laxmi",
       "status": "fetch_failed",
       "url": "https://ladlilaxmi.mp.gov.in/"
     },
     {
-      "error": "Direct fetch failed (HTTPSConnectionPool(host='ladlilaxmi.mp.gov.in', port=443): Max retries exceeded with url: /Application/Public/Rules.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='ladlilaxmi.mp.gov.in', port=443) at 0x7f227b2faba0>, 'Connection to ladlilaxmi.mp.gov.in timed out. (connect timeout=10)'))); reader fallback failed (422 Client Error: Unprocessable Entity for url: https://r.jina.ai/https://ladlilaxmi.mp.gov.in/Application/Public/Rules.aspx)",
+      "error": "Direct fetch failed (HTTPSConnectionPool(host='ladlilaxmi.mp.gov.in', port=443): Max retries exceeded with url: /Application/Public/Rules.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='ladlilaxmi.mp.gov.in', port=443) at 0x7ff9b00853a0>, 'Connection to ladlilaxmi.mp.gov.in timed out. (connect timeout=10)'))); reader fallback failed (422 Client Error: Unprocessable Entity for url: https://r.jina.ai/https://ladlilaxmi.mp.gov.in/Application/Public/Rules.aspx)",
       "scheme_id": "ladli-laxmi",
       "status": "fetch_failed",
       "url": "https://ladlilaxmi.mp.gov.in/Application/Public/Rules.aspx"
@@ -198,7 +198,7 @@
       "url": "https://dbt.mpdage.mp.gov.in/Modules/Static/Frm_RulesForSubsidy.aspx"
     },
     {
-      "error": "Direct fetch failed (HTTPSConnectionPool(host='mpdage.mp.gov.in', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='mpdage.mp.gov.in', port=443) at 0x7f227b2fa2a0>, 'Connection to mpdage.mp.gov.in timed out. (connect timeout=10)'))); reader fallback failed (422 Client Error: Unprocessable Entity for url: https://r.jina.ai/https://mpdage.mp.gov.in/)",
+      "error": "Direct fetch failed (HTTPSConnectionPool(host='mpdage.mp.gov.in', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='mpdage.mp.gov.in', port=443) at 0x7ff9b00acd10>, 'Connection to mpdage.mp.gov.in timed out. (connect timeout=10)'))); reader fallback failed (422 Client Error: Unprocessable Entity for url: https://r.jina.ai/https://mpdage.mp.gov.in/)",
       "scheme_id": "mpdage-agri-machinery",
       "status": "fetch_failed",
       "url": "https://mpdage.mp.gov.in/"
@@ -270,7 +270,7 @@
       "resource_type": "",
       "retrieval_method": "reader_proxy",
       "scheme_id": "pm-kisan",
-      "status": "changed",
+      "status": "unchanged",
       "url": "https://pmkisan.gov.in/beneficiarystatus_new.aspx"
     },
     {
@@ -280,7 +280,7 @@
       "resource_type": "",
       "retrieval_method": "reader_proxy",
       "scheme_id": "pm-kisan",
-      "status": "changed",
+      "status": "unchanged",
       "url": "https://www.pib.gov.in/ViewRss.aspx?lang=1&reg=48"
     },
     {
@@ -316,7 +316,7 @@
       "resource_type": "",
       "retrieval_method": "reader_proxy",
       "scheme_id": "sambal-2",
-      "status": "baseline",
+      "status": "unchanged",
       "url": "https://sambal.mp.gov.in/"
     },
     {
@@ -350,87 +350,57 @@
       "url": "https://swachhbharatmission.ddws.gov.in/"
     },
     {
-      "fingerprint": "7d9d7ec2135d81171c267b448ec9812f05e1ede29daae94fb53d79d7518c4c37",
-      "kind": "html",
-      "parent_url": "https://saara.mp.gov.in/",
-      "resource_type": "official_notice",
-      "retrieval_method": "direct",
-      "scheme_id": "cm-kisan-kalyan",
-      "status": "baseline",
-      "url": "https://saara.mp.gov.in/saaraweb/PublicReport/PMKISANDownloads.aspx"
-    },
-    {
-      "fingerprint": "32b8b0fe81ce6b3945a6e9874bae81c3d92a826ad6907bf5630079b6ff0948f1",
-      "kind": "html",
-      "parent_url": "https://saara.mp.gov.in/",
-      "resource_type": "official_notice",
-      "retrieval_method": "direct",
-      "scheme_id": "cm-kisan-kalyan",
-      "status": "baseline",
-      "url": "https://saara.mp.gov.in/saaraweb/PublicReport/Citizen_Interface_PMKisan.aspx"
-    },
-    {
-      "fingerprint": "10484b619cc42347a84ae300db2914a2a7758080435a3aa50a9d2228635398f5",
+      "fingerprint": "6e3c9ddd3c1673997b53354331292b827f0581ae2b06d8e49429a079a655fa0e",
       "kind": "reader_text",
       "parent_url": "https://cmladlibahna.mp.gov.in/",
       "resource_type": "linked_pdf",
       "retrieval_method": "reader_proxy",
       "scheme_id": "ladli-behna",
-      "status": "unchanged",
+      "status": "changed",
       "url": "https://cmladlibahna.mp.gov.in/Uploaded Document/UpcomingEvents/15092023102411WhatsApp Image 2023-09-15 at 10.14.26 PM.pdf"
     },
     {
-      "fingerprint": "54bb3ad304975ab7274c7004e5d56f147f6e9838ffcd9977142b0cebd547db2d",
+      "fingerprint": "e246f13200469b06ab70f7fdb9a1326c639bda95b88a70315bc9d1777a13573b",
       "kind": "reader_text",
       "parent_url": "https://cmladlibahna.mp.gov.in/",
       "resource_type": "linked_pdf",
       "retrieval_method": "reader_proxy",
       "scheme_id": "ladli-behna",
-      "status": "unchanged",
+      "status": "changed",
       "url": "https://cmladlibahna.mp.gov.in/Uploaded Document/UpcomingEvents/25072023014055LBY sanshodhit guideline.pdf"
     },
     {
-      "fingerprint": "0102a07053289eea2db0121eed30db376b9d8c9cf14b0c9ec11f2d67fbecdba2",
+      "fingerprint": "10d8b68fda97b506ddb31e1862c335f12b372d33af7a708b31122a45f0cd280b",
       "kind": "reader_text",
       "parent_url": "https://cmladlibahna.mp.gov.in/",
       "resource_type": "linked_pdf",
       "retrieval_method": "reader_proxy",
       "scheme_id": "ladli-behna",
-      "status": "unchanged",
+      "status": "changed",
       "url": "https://cmladlibahna.mp.gov.in/Uploaded Document/UpcomingEvents/10072023052808लाडली बहना सेना दिशा निर्देश 2023.pdf"
     },
     {
-      "fingerprint": "dc45cc235f2f957d649977e5f41750d73203764da63c6998facf6f07b8ac0d39",
+      "fingerprint": "8154b62b1a4acb3e7c5adbaf26b6cbfa6f063ff2d2d92de486d016d1d89c624c",
       "kind": "reader_text",
       "parent_url": "https://cmladlibahna.mp.gov.in/",
       "resource_type": "linked_pdf",
       "retrieval_method": "reader_proxy",
       "scheme_id": "ladli-behna",
-      "status": "unchanged",
+      "status": "changed",
       "url": "https://cmladlibahna.mp.gov.in/Uploaded Document/pdf/LBY_approval.pdf"
     },
     {
-      "fingerprint": "3c465f1e299bdf3fec05fdf5bce7d21356094200ec5bd7eee78bf6a496340c76",
+      "fingerprint": "b5b7fa61e4506383e41e640f93bddc0abcf276694a7addf82eb5b5a017f6ea05",
       "kind": "reader_text",
       "parent_url": "https://cmladlibahna.mp.gov.in/",
       "resource_type": "linked_pdf",
       "retrieval_method": "reader_proxy",
       "scheme_id": "ladli-behna",
-      "status": "unchanged",
+      "status": "changed",
       "url": "https://cmladlibahna.mp.gov.in/Uploaded Document/pdf/LBY_नवीन_संशोधन_आदेश.pdf"
     },
     {
-      "fingerprint": "6d92427a497e9873fc6f1b7fa6a39520ffc3705de421b0b7481dc26c1ab570b6",
-      "kind": "reader_text",
-      "parent_url": "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3",
-      "resource_type": "official_notice",
-      "retrieval_method": "reader_proxy",
-      "scheme_id": "pm-kisan",
-      "status": "changed",
-      "url": "https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2352036"
-    },
-    {
-      "fingerprint": "6d92427a497e9873fc6f1b7fa6a39520ffc3705de421b0b7481dc26c1ab570b6",
+      "fingerprint": "a89d5885707c4e8f9628cdc3c7291c29735815f2d906e0f162c641ae4eb94680",
       "kind": "reader_text",
       "parent_url": "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3",
       "resource_type": "official_notice",
@@ -440,23 +410,33 @@
       "url": "https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2352036"
     },
     {
-      "fingerprint": "197d7a0112f94c0854a720377714486b3259dd083686bc56fe3e522653a7642a",
+      "fingerprint": "a89d5885707c4e8f9628cdc3c7291c29735815f2d906e0f162c641ae4eb94680",
       "kind": "reader_text",
       "parent_url": "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3",
       "resource_type": "official_notice",
       "retrieval_method": "reader_proxy",
       "scheme_id": "pm-kisan",
-      "status": "changed",
+      "status": "unchanged",
+      "url": "https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2352036"
+    },
+    {
+      "fingerprint": "a0aebf06a8e788230a4f64234bc4fa58475e7fd5d94daf583aa78dd9e3ef19ec",
+      "kind": "reader_text",
+      "parent_url": "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3",
+      "resource_type": "official_notice",
+      "retrieval_method": "reader_proxy",
+      "scheme_id": "pm-kisan",
+      "status": "unchanged",
       "url": "https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2352035"
     },
     {
-      "fingerprint": "bc3e2f36ab27fdb91edb8bf876e49e8b954991016b6cb3b8728f82ef7c7e3072",
+      "fingerprint": "a0aebf06a8e788230a4f64234bc4fa58475e7fd5d94daf583aa78dd9e3ef19ec",
       "kind": "reader_text",
       "parent_url": "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3",
       "resource_type": "official_notice",
       "retrieval_method": "reader_proxy",
       "scheme_id": "pm-kisan",
-      "status": "changed",
+      "status": "unchanged",
       "url": "https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2352035"
     },
     {
@@ -476,7 +456,7 @@
       "resource_type": "official_notice",
       "retrieval_method": "reader_proxy",
       "scheme_id": "pm-kisan",
-      "status": "changed",
+      "status": "unchanged",
       "url": "https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2352036"
     },
     {
@@ -496,7 +476,7 @@
       "resource_type": "official_notice",
       "retrieval_method": "reader_proxy",
       "scheme_id": "pm-kisan",
-      "status": "changed",
+      "status": "unchanged",
       "url": "https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2352035"
     },
     {
@@ -560,7 +540,7 @@
       "url": "https://pmkisan.gov.in/Documents/FAQPMKISAN.PDF"
     },
     {
-      "fingerprint": "ea07e75d7d0e2e21267cd4f3692f4bc93ffb754ddac0be221cc369b84d250fb3",
+      "fingerprint": "fb1dbe4aef36daf14c5feece188e02306b93b1b1a8a1cb320664c5818a56d660",
       "kind": "reader_text",
       "parent_url": "https://pmkisan.gov.in/",
       "resource_type": "linked_pdf",
@@ -590,33 +570,21 @@
       "url": "https://pmkisan.gov.in/Documents/PMKisanSamanNidhi.PDF"
     },
     {
-      "fingerprint": "01cb1a337a5d558919fd103b13e5fbb5aa8f36771182b96f7316484b2eb83d60",
-      "kind": "reader_text",
-      "parent_url": "https://pmkisan.gov.in/beneficiarystatus_new.aspx",
-      "resource_type": "linked_pdf",
-      "retrieval_method": "reader_proxy",
+      "error": "Direct fetch failed (HTTPSConnectionPool(host='pmkisan.gov.in', port=443): Max retries exceeded with url: /Documents/RevisedFAQ.pdf (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)')))); reader fallback failed (429 Client Error: Too Many Requests for url: https://r.jina.ai/https://pmkisan.gov.in/Documents/RevisedFAQ.pdf)",
       "scheme_id": "pm-kisan",
-      "status": "unchanged",
+      "status": "fetch_failed",
       "url": "https://pmkisan.gov.in/Documents/RevisedFAQ.pdf"
     },
     {
-      "fingerprint": "7552d8fe5a31747ff50c0b977c6011d74a73e9b377650212ef5144473f9e379e",
-      "kind": "reader_text",
-      "parent_url": "https://pmkisan.gov.in/beneficiarystatus_new.aspx",
-      "resource_type": "linked_pdf",
-      "retrieval_method": "reader_proxy",
+      "error": "Direct fetch failed (HTTPSConnectionPool(host='pmkisan.gov.in', port=443): Max retries exceeded with url: /Documents/FAQPMKISAN.PDF (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)')))); reader fallback failed (429 Client Error: Too Many Requests for url: https://r.jina.ai/https://pmkisan.gov.in/Documents/FAQPMKISAN.PDF)",
       "scheme_id": "pm-kisan",
-      "status": "unchanged",
+      "status": "fetch_failed",
       "url": "https://pmkisan.gov.in/Documents/FAQPMKISAN.PDF"
     },
     {
-      "fingerprint": "ea07e75d7d0e2e21267cd4f3692f4bc93ffb754ddac0be221cc369b84d250fb3",
-      "kind": "reader_text",
-      "parent_url": "https://pmkisan.gov.in/beneficiarystatus_new.aspx",
-      "resource_type": "linked_pdf",
-      "retrieval_method": "reader_proxy",
+      "error": "Direct fetch failed (HTTPSConnectionPool(host='pmkisan.gov.in', port=443): Max retries exceeded with url: /Documents/ADDITIONAL-FAQ-IN-RESPECTIVE-OF-THE-PM2.pdf (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)')))); reader fallback failed (429 Client Error: Too Many Requests for url: https://r.jina.ai/https://pmkisan.gov.in/Documents/ADDITIONAL-FAQ-IN-RESPECTIVE-OF-THE-PM2.pdf)",
       "scheme_id": "pm-kisan",
-      "status": "unchanged",
+      "status": "fetch_failed",
       "url": "https://pmkisan.gov.in/Documents/ADDITIONAL-FAQ-IN-RESPECTIVE-OF-THE-PM2.pdf"
     },
     {
@@ -630,13 +598,9 @@
       "url": "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2026/dec/doc_10771_20261216_16442301.pdf"
     },
     {
-      "fingerprint": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "kind": "reader_text",
-      "parent_url": "https://www.pib.gov.in/ViewRss.aspx?lang=1&reg=48",
-      "resource_type": "linked_pdf",
-      "retrieval_method": "reader_proxy",
+      "error": "Direct fetch failed (Source exceeds 15 MB limit); reader fallback failed (429 Client Error: Too Many Requests for url: https://r.jina.ai/https://static.pib.gov.in/WriteReadData/specificdocs/documents/2024/oct/doc2024104408901.pdf)",
       "scheme_id": "pm-kisan",
-      "status": "changed",
+      "status": "fetch_failed",
       "url": "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2024/oct/doc2024104408901.pdf"
     },
     {
@@ -700,23 +664,19 @@
       "url": "https://swachhbharatmission.ddws.gov.in/sites/default/files/home-header-attachment/Guide_Line_Sanitation_CSR.pdf"
     },
     {
-      "fingerprint": "f2346394a57bd58ee6dcb2271410f934734b0ea6c0f4bdde8b1d89fbc1dd1b73",
-      "kind": "reader_text",
-      "parent_url": "https://swachhbharatmission.ddws.gov.in/",
-      "resource_type": "linked_pdf",
-      "retrieval_method": "reader_proxy",
+      "error": "Direct fetch failed (PDF contains no selectable text; OCR/manual review is needed); reader fallback failed (429 Client Error: Too Many Requests for url: https://r.jina.ai/https://swachhbharatmission.ddws.gov.in/sites/default/files/home-header-attachment/Empanelled_List_of_NGOs.pdf)",
       "scheme_id": "swachh-bharat-mission-gramin",
-      "status": "unchanged",
+      "status": "fetch_failed",
       "url": "https://swachhbharatmission.ddws.gov.in/sites/default/files/home-header-attachment/Empanelled_List_of_NGOs.pdf"
     },
     {
-      "fingerprint": "958e0b7c1bf475966b72fcace2f589a18a67167d9deb0487510501f106f784ab",
+      "fingerprint": "166b1e81bd5d7ebfb1b1c8939b1816402323ff3e230e7ee59364aeffe4128e8e",
       "kind": "reader_text",
       "parent_url": "https://swachhbharatmission.ddws.gov.in/",
       "resource_type": "linked_pdf",
       "retrieval_method": "reader_proxy",
       "scheme_id": "swachh-bharat-mission-gramin",
-      "status": "unchanged",
+      "status": "changed",
       "url": "https://swachhbharatmission.ddws.gov.in/sites/default/files/home-header-attachment/Implementation_of_CSR_Projects.pdf"
     }
   ],
@@ -728,7 +688,7 @@
       "fingerprint": "d10701519e9b47d9948648ea6bbfdd525ed826f281798094ab638833ba22854b",
       "kind": "html",
       "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "retrieval_method": "direct",
       "scheme_id": "swachh-bharat-mission-gramin",
@@ -738,7 +698,7 @@
       "fingerprint": "b898bee97db42223b4fbbde934ce2a3a0d2b1c0c5a481311bce0f51bf6bf6b83",
       "kind": "html",
       "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "retrieval_method": "direct",
       "scheme_id": "ladli-laxmi",
@@ -748,7 +708,7 @@
       "fingerprint": "f18c14566183d52100f3dfc75e60a2f8f0fc525888f1a24922c386651871b345",
       "kind": "html",
       "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "retrieval_method": "direct",
       "scheme_id": "kanya-vivah-nikah",
@@ -758,7 +718,7 @@
       "fingerprint": "8a1eb2277ebfa3a293761882bf491172d7aa7752f78cd742095e4bd8eff62c00",
       "kind": "html",
       "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "retrieval_method": "direct",
       "scheme_id": "pmay-gramin",
@@ -768,7 +728,7 @@
       "fingerprint": "05aae0363311ff6d0b181d07156371b9293741c24cf1459adec4626fac41b043",
       "kind": "html",
       "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "retrieval_method": "direct",
       "scheme_id": "jal-jeevan-mission-mp",
@@ -778,7 +738,7 @@
       "fingerprint": "1454a6d735fb1ea3f542814bda3039a7f6b5f0b18d88a218910e0b465946ef50",
       "kind": "html",
       "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "retrieval_method": "direct",
       "scheme_id": "cm-kisan-kalyan",
@@ -788,7 +748,7 @@
       "fingerprint": "fde12af1957e88f143247ecebe03e55c280ed577e7f5481d0bb672207e7fae0b",
       "kind": "html",
       "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "retrieval_method": "direct",
       "scheme_id": "sambal-2",
@@ -798,7 +758,7 @@
       "fingerprint": "dc73a392be2217e50dda5320ec03abd296004eb9e2540f7c208ee62e206b28d5",
       "kind": "html",
       "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "retrieval_method": "direct",
       "scheme_id": "ddu-gky",
@@ -808,7 +768,7 @@
       "fingerprint": "1b68ee637f481c5759c3dc66a6f1b950c81480b1712d697976e2ce8a822c4650",
       "kind": "html",
       "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "retrieval_method": "direct",
       "scheme_id": "discovery",
@@ -818,7 +778,7 @@
       "fingerprint": "bd6faf311689e9cdb4cc948e08761fc79fe8adba09b32a6b03eb8da5f8e00bc3",
       "kind": "html",
       "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "retrieval_method": "direct",
       "scheme_id": "indira-gandhi-old-age-pension",
@@ -828,7 +788,7 @@
       "fingerprint": "4da8e676318ddef8caab7a927acfe1845846371b0279832f3a8dc0a59ecbf7f9",
       "kind": "html",
       "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "retrieval_method": "direct",
       "scheme_id": "discovery",
@@ -838,17 +798,17 @@
       "fingerprint": "96f2610a52f5865e5c2b54d3d79494921220c7482e44023516c4bc315c00ecef",
       "kind": "html",
       "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "retrieval_method": "direct",
       "scheme_id": "ladli-behna",
       "title": "::मुख्यमंत्री लाड़ली बहना योजना::"
     },
     "https://cmladlibahna.mp.gov.in/Uploaded Document/UpcomingEvents/10072023052808लाडली बहना सेना दिशा निर्देश 2023.pdf": {
-      "fingerprint": "0102a07053289eea2db0121eed30db376b9d8c9cf14b0c9ec11f2d67fbecdba2",
+      "fingerprint": "10d8b68fda97b506ddb31e1862c335f12b372d33af7a708b31122a45f0cd280b",
       "kind": "reader_text",
-      "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_change": "changed",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "parent_url": "https://cmladlibahna.mp.gov.in/",
       "published_at": "",
@@ -858,10 +818,10 @@
       "title": "10072023052808%E0%A4%B2%E0%A4%BE%E0%A4%A1%E0%A4%B2%E0%A5%80%20%E0%A4%AC%E0%A4%B9%E0%A4%A8%E0%A4%BE%20%E0%A4%B8%E0%A5%87%E0%A4%A8%E0%A4%BE%20%E0%A4%A6%E0%A4%BF%E0%A4%B6%E0%A4%BE%20%E0%A4%A8%E0%A4%BF%E0%A4%B0%E0%A5%8D%E0%A4%A6%E0%A5%87%E0%A4%B6%202023.pdf"
     },
     "https://cmladlibahna.mp.gov.in/Uploaded Document/UpcomingEvents/15092023102411WhatsApp Image 2023-09-15 at 10.14.26 PM.pdf": {
-      "fingerprint": "10484b619cc42347a84ae300db2914a2a7758080435a3aa50a9d2228635398f5",
+      "fingerprint": "6e3c9ddd3c1673997b53354331292b827f0581ae2b06d8e49429a079a655fa0e",
       "kind": "reader_text",
-      "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_change": "changed",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "parent_url": "https://cmladlibahna.mp.gov.in/",
       "published_at": "",
@@ -871,10 +831,10 @@
       "title": "15092023102411WhatsApp%20Image%202023-09-15%20at%2010.14.26%20PM.pdf"
     },
     "https://cmladlibahna.mp.gov.in/Uploaded Document/UpcomingEvents/25072023014055LBY sanshodhit guideline.pdf": {
-      "fingerprint": "54bb3ad304975ab7274c7004e5d56f147f6e9838ffcd9977142b0cebd547db2d",
+      "fingerprint": "e246f13200469b06ab70f7fdb9a1326c639bda95b88a70315bc9d1777a13573b",
       "kind": "reader_text",
-      "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_change": "changed",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "parent_url": "https://cmladlibahna.mp.gov.in/",
       "published_at": "",
@@ -884,10 +844,10 @@
       "title": "25072023014055LBY%20sanshodhit%20guideline.pdf"
     },
     "https://cmladlibahna.mp.gov.in/Uploaded Document/pdf/LBY_approval.pdf": {
-      "fingerprint": "dc45cc235f2f957d649977e5f41750d73203764da63c6998facf6f07b8ac0d39",
+      "fingerprint": "8154b62b1a4acb3e7c5adbaf26b6cbfa6f063ff2d2d92de486d016d1d89c624c",
       "kind": "reader_text",
-      "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_change": "changed",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "parent_url": "https://cmladlibahna.mp.gov.in/",
       "published_at": "",
@@ -897,10 +857,10 @@
       "title": "Bhahna"
     },
     "https://cmladlibahna.mp.gov.in/Uploaded Document/pdf/LBY_नवीन_संशोधन_आदेश.pdf": {
-      "fingerprint": "3c465f1e299bdf3fec05fdf5bce7d21356094200ec5bd7eee78bf6a496340c76",
+      "fingerprint": "b5b7fa61e4506383e41e640f93bddc0abcf276694a7addf82eb5b5a017f6ea05",
       "kind": "reader_text",
-      "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_change": "changed",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "parent_url": "https://cmladlibahna.mp.gov.in/",
       "published_at": "",
@@ -913,7 +873,7 @@
       "fingerprint": "67516d0bb4ec5d56c919e525b0a7b4042e22334fc9043631146b0d0aef750e56",
       "kind": "html",
       "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "retrieval_method": "direct",
       "scheme_id": "ladli-behna",
@@ -923,7 +883,7 @@
       "fingerprint": "573a148e76880f2b750142a2fc676771c167260b5fd25f63232fd4186046b130",
       "kind": "html",
       "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "retrieval_method": "direct",
       "scheme_id": "mpdage-agri-machinery",
@@ -933,7 +893,7 @@
       "fingerprint": "46d48170fad9987875b157d68ed8debe0f5941aa36f66076c02f8523091e9add",
       "kind": "html",
       "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "retrieval_method": "direct",
       "scheme_id": "mpdage-agri-machinery",
@@ -941,38 +901,38 @@
     },
     "https://ddugky.gov.in/": {
       "last_change": "fetch_failed",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": "Direct fetch failed (HTTPSConnectionPool(host='ddugky.gov.in', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"HTTPSConnection(host='ddugky.gov.in', port=443): Failed to resolve 'ddugky.gov.in' ([Errno -5] No address associated with hostname)\"))); reader fallback failed (422 Client Error: Unprocessable Entity for url: https://r.jina.ai/https://ddugky.gov.in/)",
       "scheme_id": "ddu-gky"
     },
     "https://eseva.mp.gov.in/": {
       "last_change": "fetch_failed",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
-      "last_error": "Direct fetch failed (HTTPSConnectionPool(host='eseva.mp.gov.in', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='eseva.mp.gov.in', port=443) at 0x7f227cd69d60>, 'Connection to eseva.mp.gov.in timed out. (connect timeout=10)'))); reader fallback failed (422 Client Error: Unprocessable Entity for url: https://r.jina.ai/https://eseva.mp.gov.in/)",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
+      "last_error": "Direct fetch failed (HTTPSConnectionPool(host='eseva.mp.gov.in', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='eseva.mp.gov.in', port=443) at 0x7ff9b008d100>, 'Connection to eseva.mp.gov.in timed out. (connect timeout=10)'))); reader fallback failed (422 Client Error: Unprocessable Entity for url: https://r.jina.ai/https://eseva.mp.gov.in/)",
       "scheme_id": "discovery"
     },
     "https://ladlilaxmi.mp.gov.in/": {
       "last_change": "fetch_failed",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
-      "last_error": "Direct fetch failed (HTTPSConnectionPool(host='ladlilaxmi.mp.gov.in', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='ladlilaxmi.mp.gov.in', port=443) at 0x7f227b2f9940>, 'Connection to ladlilaxmi.mp.gov.in timed out. (connect timeout=10)'))); reader fallback failed (422 Client Error: Unprocessable Entity for url: https://r.jina.ai/https://ladlilaxmi.mp.gov.in/)",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
+      "last_error": "Direct fetch failed (HTTPSConnectionPool(host='ladlilaxmi.mp.gov.in', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='ladlilaxmi.mp.gov.in', port=443) at 0x7ff9b008d1f0>, 'Connection to ladlilaxmi.mp.gov.in timed out. (connect timeout=10)'))); reader fallback failed (422 Client Error: Unprocessable Entity for url: https://r.jina.ai/https://ladlilaxmi.mp.gov.in/)",
       "scheme_id": "ladli-laxmi"
     },
     "https://ladlilaxmi.mp.gov.in/Application/Public/Rules.aspx": {
       "last_change": "fetch_failed",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
-      "last_error": "Direct fetch failed (HTTPSConnectionPool(host='ladlilaxmi.mp.gov.in', port=443): Max retries exceeded with url: /Application/Public/Rules.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='ladlilaxmi.mp.gov.in', port=443) at 0x7f227b2faba0>, 'Connection to ladlilaxmi.mp.gov.in timed out. (connect timeout=10)'))); reader fallback failed (422 Client Error: Unprocessable Entity for url: https://r.jina.ai/https://ladlilaxmi.mp.gov.in/Application/Public/Rules.aspx)",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
+      "last_error": "Direct fetch failed (HTTPSConnectionPool(host='ladlilaxmi.mp.gov.in', port=443): Max retries exceeded with url: /Application/Public/Rules.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='ladlilaxmi.mp.gov.in', port=443) at 0x7ff9b00853a0>, 'Connection to ladlilaxmi.mp.gov.in timed out. (connect timeout=10)'))); reader fallback failed (422 Client Error: Unprocessable Entity for url: https://r.jina.ai/https://ladlilaxmi.mp.gov.in/Application/Public/Rules.aspx)",
       "scheme_id": "ladli-laxmi"
     },
     "https://mpdage.mp.gov.in/": {
       "last_change": "fetch_failed",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
-      "last_error": "Direct fetch failed (HTTPSConnectionPool(host='mpdage.mp.gov.in', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='mpdage.mp.gov.in', port=443) at 0x7f227b2fa2a0>, 'Connection to mpdage.mp.gov.in timed out. (connect timeout=10)'))); reader fallback failed (422 Client Error: Unprocessable Entity for url: https://r.jina.ai/https://mpdage.mp.gov.in/)",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
+      "last_error": "Direct fetch failed (HTTPSConnectionPool(host='mpdage.mp.gov.in', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='mpdage.mp.gov.in', port=443) at 0x7ff9b00acd10>, 'Connection to mpdage.mp.gov.in timed out. (connect timeout=10)'))); reader fallback failed (422 Client Error: Unprocessable Entity for url: https://r.jina.ai/https://mpdage.mp.gov.in/)",
       "scheme_id": "mpdage-agri-machinery"
     },
     "https://mpjalnigam.mp.gov.in/": {
       "last_change": "fetch_failed",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
-      "last_error": "Direct fetch failed (HTTPSConnectionPool(host='mpjalnigam.mp.gov.in', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='mpjalnigam.mp.gov.in', port=443) at 0x7f227b27fe90>, 'Connection to mpjalnigam.mp.gov.in timed out. (connect timeout=10)'))); reader fallback failed (422 Client Error: Unprocessable Entity for url: https://r.jina.ai/https://mpjalnigam.mp.gov.in/)",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
+      "last_error": "Direct fetch failed (HTTPSConnectionPool(host='mpjalnigam.mp.gov.in', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='mpjalnigam.mp.gov.in', port=443) at 0x7ff9b008fda0>, 'Connection to mpjalnigam.mp.gov.in timed out. (connect timeout=10)'))); reader fallback failed (422 Client Error: Unprocessable Entity for url: https://r.jina.ai/https://mpjalnigam.mp.gov.in/)",
       "scheme_id": "jal-jeevan-mission-mp"
     },
     "https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2351975": {
@@ -1051,7 +1011,7 @@
       "fingerprint": "a0aebf06a8e788230a4f64234bc4fa58475e7fd5d94daf583aa78dd9e3ef19ec",
       "kind": "reader_text",
       "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "parent_url": "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=2&Regid=3",
       "published_at": "",
@@ -1064,7 +1024,7 @@
       "fingerprint": "a89d5885707c4e8f9628cdc3c7291c29735815f2d906e0f162c641ae4eb94680",
       "kind": "reader_text",
       "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "parent_url": "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=2&Regid=3",
       "published_at": "",
@@ -1077,7 +1037,7 @@
       "fingerprint": "1f924447df96a0cfa861b36de841184fd7fece7a16b8e88e2ea6d1cf42b5256f",
       "kind": "reader_text",
       "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "parent_url": "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=2&Regid=3",
       "published_at": "",
@@ -1102,7 +1062,7 @@
       "fingerprint": "ce2dbf0ba04ec9ab397e212dec991f552d685df3b63d357a61cced89adff6b75",
       "kind": "reader_text",
       "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "retrieval_method": "reader_proxy",
       "scheme_id": "pm-kisan",
@@ -1112,7 +1072,7 @@
       "fingerprint": "ce2dbf0ba04ec9ab397e212dec991f552d685df3b63d357a61cced89adff6b75",
       "kind": "reader_text",
       "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "retrieval_method": "reader_proxy",
       "scheme_id": "pm-kisan",
@@ -1120,7 +1080,7 @@
     },
     "https://pmayg.nic.in/": {
       "last_change": "fetch_failed",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": "Direct fetch failed (HTTPSConnectionPool(host='pmayg.nic.in', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"HTTPSConnection(host='pmayg.nic.in', port=443): Failed to resolve 'pmayg.nic.in' ([Errno -2] Name or service not known)\"))); reader fallback failed (422 Client Error: Unprocessable Entity for url: https://r.jina.ai/https://pmayg.nic.in/)",
       "scheme_id": "pmay-gramin"
     },
@@ -1128,7 +1088,7 @@
       "fingerprint": "a05bdee3edf1108786f65de500d51f4c261afa7555c250ef1086c589fa583a44",
       "kind": "html",
       "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "retrieval_method": "direct",
       "scheme_id": "pm-fasal-bima",
@@ -1138,7 +1098,7 @@
       "fingerprint": "a05bdee3edf1108786f65de500d51f4c261afa7555c250ef1086c589fa583a44",
       "kind": "html",
       "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "retrieval_method": "direct",
       "scheme_id": "pm-fasal-bima",
@@ -1148,7 +1108,7 @@
       "fingerprint": "ab3199c5c3258a3e8472f27a237b8dc9658f2fc038e6a97d87cb042aec116e85",
       "kind": "reader_text",
       "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "retrieval_method": "reader_proxy",
       "scheme_id": "pm-kisan",
@@ -1158,7 +1118,7 @@
       "fingerprint": "aa3c8fb6e00fb9ebd2faa9bd7e5cd8fd620db17d5dbddf2b271a2530b87f8a55",
       "kind": "reader_text",
       "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "parent_url": "https://pmkisan.gov.in/beneficiarystatus_new.aspx",
       "published_at": "",
@@ -1168,17 +1128,11 @@
       "title": "Bad Request"
     },
     "https://pmkisan.gov.in/Documents/ADDITIONAL-FAQ-IN-RESPECTIVE-OF-THE-PM2.pdf": {
-      "fingerprint": "ea07e75d7d0e2e21267cd4f3692f4bc93ffb754ddac0be221cc369b84d250fb3",
-      "kind": "reader_text",
-      "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
-      "last_error": null,
-      "parent_url": "https://pmkisan.gov.in/beneficiarystatus_new.aspx",
-      "published_at": "",
-      "resource_type": "linked_pdf",
-      "retrieval_method": "reader_proxy",
-      "scheme_id": "pm-kisan",
-      "title": "ADDITIONAL-FAQ-IN-RESPECTIVE-OF-THE-PM2.pdf"
+      "fingerprint": "fb1dbe4aef36daf14c5feece188e02306b93b1b1a8a1cb320664c5818a56d660",
+      "last_change": "fetch_failed",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
+      "last_error": "Direct fetch failed (HTTPSConnectionPool(host='pmkisan.gov.in', port=443): Max retries exceeded with url: /Documents/ADDITIONAL-FAQ-IN-RESPECTIVE-OF-THE-PM2.pdf (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)')))); reader fallback failed (429 Client Error: Too Many Requests for url: https://r.jina.ai/https://pmkisan.gov.in/Documents/ADDITIONAL-FAQ-IN-RESPECTIVE-OF-THE-PM2.pdf)",
+      "scheme_id": "pm-kisan"
     },
     "https://pmkisan.gov.in/Documents/Aadhaar%20seeding%20of%20database%20of%20beneficiaries.pdf": {
       "fingerprint": "89b6f9bc203b1ad7d4b0de193f6fb9df693687f85e17b59311568ab88bb05e2f",
@@ -1194,16 +1148,10 @@
     },
     "https://pmkisan.gov.in/Documents/FAQPMKISAN.PDF": {
       "fingerprint": "7552d8fe5a31747ff50c0b977c6011d74a73e9b377650212ef5144473f9e379e",
-      "kind": "reader_text",
-      "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
-      "last_error": null,
-      "parent_url": "https://pmkisan.gov.in/beneficiarystatus_new.aspx",
-      "published_at": "",
-      "resource_type": "linked_pdf",
-      "retrieval_method": "reader_proxy",
-      "scheme_id": "pm-kisan",
-      "title": "FAQPMKISAN.PDF"
+      "last_change": "fetch_failed",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
+      "last_error": "Direct fetch failed (HTTPSConnectionPool(host='pmkisan.gov.in', port=443): Max retries exceeded with url: /Documents/FAQPMKISAN.PDF (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)')))); reader fallback failed (429 Client Error: Too Many Requests for url: https://r.jina.ai/https://pmkisan.gov.in/Documents/FAQPMKISAN.PDF)",
+      "scheme_id": "pm-kisan"
     },
     "https://pmkisan.gov.in/Documents/FTG.pdf": {
       "fingerprint": "1c68e2e9caafce784b8f52bb92f04f9d4d715914a788c01e10a8e5567cab6ef1",
@@ -1245,7 +1193,7 @@
       "fingerprint": "7597a6ca07980f25100cccd5c12ab03cd068641bf1d75216ca0e20a4261d6df2",
       "kind": "reader_text",
       "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "parent_url": "https://pmkisan.gov.in/beneficiarystatus_new.aspx",
       "published_at": "",
@@ -1256,16 +1204,10 @@
     },
     "https://pmkisan.gov.in/Documents/RevisedFAQ.pdf": {
       "fingerprint": "01cb1a337a5d558919fd103b13e5fbb5aa8f36771182b96f7316484b2eb83d60",
-      "kind": "reader_text",
-      "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
-      "last_error": null,
-      "parent_url": "https://pmkisan.gov.in/beneficiarystatus_new.aspx",
-      "published_at": "",
-      "resource_type": "linked_pdf",
-      "retrieval_method": "reader_proxy",
-      "scheme_id": "pm-kisan",
-      "title": "RevisedFAQ.pdf"
+      "last_change": "fetch_failed",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
+      "last_error": "Direct fetch failed (HTTPSConnectionPool(host='pmkisan.gov.in', port=443): Max retries exceeded with url: /Documents/RevisedFAQ.pdf (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)')))); reader fallback failed (429 Client Error: Too Many Requests for url: https://r.jina.ai/https://pmkisan.gov.in/Documents/RevisedFAQ.pdf)",
+      "scheme_id": "pm-kisan"
     },
     "https://pmkisan.gov.in/Documents/SettingupofGrievanceMechanismbyStates.pdf": {
       "fingerprint": "7cb2cc769531cd312103b3b3dcdb0bdd6f6047fd54fde18f2bcab941ea3ee95b",
@@ -1283,7 +1225,7 @@
       "fingerprint": "278597f1bf32d28ed11a825b7c4e995f8cb85ccac498facd3ee6688a6ab4a3ba",
       "kind": "reader_text",
       "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "retrieval_method": "reader_proxy",
       "scheme_id": "pm-kisan",
@@ -1292,8 +1234,8 @@
     "https://pmkisan.gov.in/beneficiarystatus_new.aspx": {
       "fingerprint": "5977b11890ad12562a01aee75e9891e6a3d85b6155ed62d3a3fdcc81316c4a76",
       "kind": "reader_text",
-      "last_change": "changed",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_change": "unchanged",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "retrieval_method": "reader_proxy",
       "scheme_id": "pm-kisan",
@@ -1303,7 +1245,7 @@
       "fingerprint": "07b6624890f93e271ba06ca44e3d39fe11e90b938b124f9589d7e322b87cff3d",
       "kind": "html",
       "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "retrieval_method": "direct",
       "scheme_id": "cm-kisan-kalyan",
@@ -1339,7 +1281,7 @@
       "fingerprint": "5ca1f242eb8a0bba6e4a6922ec885deff3e3063d27afa8406bf3476ca2e501ac",
       "kind": "html",
       "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "retrieval_method": "direct",
       "scheme_id": "cm-kisan-kalyan",
@@ -1348,8 +1290,8 @@
     "https://sambal.mp.gov.in/": {
       "fingerprint": "1bbc9224e66b667f84755610ccc3f093c8fbb3b3fdf13248b427afa6c8e88f10",
       "kind": "reader_text",
-      "last_change": "baseline",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_change": "unchanged",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "retrieval_method": "reader_proxy",
       "scheme_id": "sambal-2",
@@ -1359,7 +1301,7 @@
       "fingerprint": "a53f92c7a0bbe4ae724319f0cdb5bb3ab0b65591b295d5ad0b1bc58ba7dea1ac",
       "kind": "html",
       "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "retrieval_method": "direct",
       "scheme_id": "swachh-bharat-mission-gramin",
@@ -1367,19 +1309,19 @@
     },
     "https://socialjustice.mp.gov.in/": {
       "last_change": "fetch_failed",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
-      "last_error": "Direct fetch failed (HTTPSConnectionPool(host='socialjustice.mp.gov.in', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='socialjustice.mp.gov.in', port=443) at 0x7f227b2ceb70>, 'Connection to socialjustice.mp.gov.in timed out. (connect timeout=10)'))); reader fallback failed (422 Client Error: Unprocessable Entity for url: https://r.jina.ai/https://socialjustice.mp.gov.in/)",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
+      "last_error": "Direct fetch failed (HTTPSConnectionPool(host='socialjustice.mp.gov.in', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='socialjustice.mp.gov.in', port=443) at 0x7ff9b003f830>, 'Connection to socialjustice.mp.gov.in timed out. (connect timeout=10)'))); reader fallback failed (422 Client Error: Unprocessable Entity for url: https://r.jina.ai/https://socialjustice.mp.gov.in/)",
       "scheme_id": "kanya-vivah-nikah"
     },
     "https://socialjustice.mp.gov.in/social-assistance": {
       "last_change": "fetch_failed",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
-      "last_error": "Direct fetch failed (HTTPSConnectionPool(host='socialjustice.mp.gov.in', port=443): Max retries exceeded with url: /social-assistance (Caused by ConnectTimeoutError(<HTTPSConnection(host='socialjustice.mp.gov.in', port=443) at 0x7f227b2ccd10>, 'Connection to socialjustice.mp.gov.in timed out. (connect timeout=10)'))); reader fallback failed (422 Client Error: Unprocessable Entity for url: https://r.jina.ai/https://socialjustice.mp.gov.in/social-assistance)",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
+      "last_error": "Direct fetch failed (HTTPSConnectionPool(host='socialjustice.mp.gov.in', port=443): Max retries exceeded with url: /social-assistance (Caused by ConnectTimeoutError(<HTTPSConnection(host='socialjustice.mp.gov.in', port=443) at 0x7ff9b008d550>, 'Connection to socialjustice.mp.gov.in timed out. (connect timeout=10)'))); reader fallback failed (422 Client Error: Unprocessable Entity for url: https://r.jina.ai/https://socialjustice.mp.gov.in/social-assistance)",
       "scheme_id": "discovery"
     },
     "https://socialsecurity.mp.gov.in/OnlineServices/Default.aspx": {
       "last_change": "fetch_failed",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": "Direct fetch failed (HTTPSConnectionPool(host='socialsecurity.mp.gov.in', port=443): Max retries exceeded with url: /OnlineServices/Default.aspx (Caused by NewConnectionError(\"HTTPSConnection(host='socialsecurity.mp.gov.in', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\"))); reader fallback failed (422 Client Error: Unprocessable Entity for url: https://r.jina.ai/https://socialsecurity.mp.gov.in/OnlineServices/Default.aspx)",
       "scheme_id": "indira-gandhi-old-age-pension"
     },
@@ -1387,7 +1329,7 @@
       "fingerprint": "42abca09e11919e0312e6c4c3eb02777c2aabad1ba6378c7054bb2d3238ad648",
       "kind": "text",
       "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "parent_url": "https://www.pib.gov.in/ViewRss.aspx?lang=1&reg=48",
       "published_at": "",
@@ -1398,22 +1340,16 @@
     },
     "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2024/oct/doc2024104408901.pdf": {
       "fingerprint": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "kind": "reader_text",
-      "last_change": "changed",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
-      "last_error": null,
-      "parent_url": "https://www.pib.gov.in/ViewRss.aspx?lang=1&reg=48",
-      "published_at": "",
-      "resource_type": "linked_pdf",
-      "retrieval_method": "reader_proxy",
-      "scheme_id": "pm-kisan",
-      "title": "URL Source: https://static.pib.gov.in/WriteReadData/specificdocs/documents/2024/oct/doc2024104408901.pdf"
+      "last_change": "fetch_failed",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
+      "last_error": "Direct fetch failed (Source exceeds 15 MB limit); reader fallback failed (429 Client Error: Too Many Requests for url: https://r.jina.ai/https://static.pib.gov.in/WriteReadData/specificdocs/documents/2024/oct/doc2024104408901.pdf)",
+      "scheme_id": "pm-kisan"
     },
     "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/mar/doc2025324525501.pdf": {
       "fingerprint": "85816c9cf2a7049ceb7c72c2881463c0daf4343b14ca6ef749dd5197fdc806d7",
       "kind": "pdf",
       "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "parent_url": "https://www.pib.gov.in/ViewRss.aspx?lang=1&reg=48",
       "published_at": "",
@@ -1426,7 +1362,7 @@
       "fingerprint": "b3a0595ac4ef0793b96b1e4a38cdae17cce6f711404a185e8928081446f11fc6",
       "kind": "pdf",
       "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "parent_url": "https://www.pib.gov.in/ViewRss.aspx?lang=1&reg=48",
       "published_at": "",
@@ -1439,7 +1375,7 @@
       "fingerprint": "75b87b5f112fb2e7430b63aa4bbab91bf3665b311b2d805decbd6b31fc2eeab2",
       "kind": "html",
       "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "retrieval_method": "direct",
       "scheme_id": "swachh-bharat-mission-gramin",
@@ -1449,7 +1385,7 @@
       "fingerprint": "a56e3f718960290f24434515bbec3e57720ec65bc14e5f4aea984e9fdd188dea",
       "kind": "html",
       "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "parent_url": "https://swachhbharatmission.ddws.gov.in/",
       "published_at": "",
@@ -1460,22 +1396,16 @@
     },
     "https://swachhbharatmission.ddws.gov.in/sites/default/files/home-header-attachment/Empanelled_List_of_NGOs.pdf": {
       "fingerprint": "f2346394a57bd58ee6dcb2271410f934734b0ea6c0f4bdde8b1d89fbc1dd1b73",
-      "kind": "reader_text",
-      "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
-      "last_error": null,
-      "parent_url": "https://swachhbharatmission.ddws.gov.in/",
-      "published_at": "",
-      "resource_type": "linked_pdf",
-      "retrieval_method": "reader_proxy",
-      "scheme_id": "swachh-bharat-mission-gramin",
-      "title": "Empanelled_List_of_NGOs.pdf"
+      "last_change": "fetch_failed",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
+      "last_error": "Direct fetch failed (PDF contains no selectable text; OCR/manual review is needed); reader fallback failed (429 Client Error: Too Many Requests for url: https://r.jina.ai/https://swachhbharatmission.ddws.gov.in/sites/default/files/home-header-attachment/Empanelled_List_of_NGOs.pdf)",
+      "scheme_id": "swachh-bharat-mission-gramin"
     },
     "https://swachhbharatmission.ddws.gov.in/sites/default/files/home-header-attachment/Guide_Line_Sanitation_CSR.pdf": {
       "fingerprint": "22f0e5ee07d3ec6e59d8b4fe5d3ed2fd695d857ad5d7993dfe8a12378c082604",
       "kind": "pdf",
       "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "parent_url": "https://swachhbharatmission.ddws.gov.in/",
       "published_at": "",
@@ -1485,10 +1415,10 @@
       "title": ""
     },
     "https://swachhbharatmission.ddws.gov.in/sites/default/files/home-header-attachment/Implementation_of_CSR_Projects.pdf": {
-      "fingerprint": "958e0b7c1bf475966b72fcace2f589a18a67167d9deb0487510501f106f784ab",
+      "fingerprint": "166b1e81bd5d7ebfb1b1c8939b1816402323ff3e230e7ee59364aeffe4128e8e",
       "kind": "reader_text",
-      "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_change": "changed",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "parent_url": "https://swachhbharatmission.ddws.gov.in/",
       "published_at": "",
@@ -1501,7 +1431,7 @@
       "fingerprint": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "kind": "reader_text",
       "last_change": "unchanged",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "parent_url": "https://swachhbharatmission.ddws.gov.in/",
       "published_at": "",
@@ -1513,8 +1443,8 @@
     "https://www.pib.gov.in/ViewRss.aspx?lang=1&reg=48": {
       "fingerprint": "c0045afee8d2ddfe6f9f6faad2b91fdb3109080b4b4edb2ddde93114a2a68486",
       "kind": "reader_text",
-      "last_change": "changed",
-      "last_checked_at": "2026-12-20T07:46:18+00:00",
+      "last_change": "unchanged",
+      "last_checked_at": "2026-12-20T07:50:52+00:00",
       "last_error": null,
       "retrieval_method": "reader_proxy",
       "scheme_id": "pm-kisan",
