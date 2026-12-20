@@ -60,3 +60,8 @@ def test_requires_https_direct_urls(url):
 def test_requires_verified_hindi_and_two_links_before_rendering():
     with pytest.raises(ValueError):
         render_hindi_posts(record(name="Kisan Yojana"))
+
+
+def test_rejects_non_government_application_domain():
+    with pytest.raises(ValueError):
+        render_hindi_posts(record(application_url="https://fake-scheme-blog.com/apply"))
