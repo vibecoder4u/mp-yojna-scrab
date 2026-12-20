@@ -1,0 +1,206 @@
+import json
+
+import pytest
+import requests
+
+from source_extractor import (
+    collect_registry_sources,
+    extract_facts,
+    extract_dates,
+    fetch_source,
+    is_government_url,
+    scan_registry,
+)
+
+
+class FakeResponse:
+    def __init__(self, text, *, url="https://example.gov.in/page", content_type="text/html"):
+        self.text = text
+        self.content = text.encode("utf-8")
+        self.url = url
+        self.headers = {"Content-Type": content_type}
+        self.encoding = "utf-8"
+
+    def raise_for_status(self):
+        return None
+
+
+def test_only_https_government_domains_are_accepted():
+    assert is_government_url("https://pmkisan.gov.in/")
+    assert is_government_url("https://district.nic.in/notice")
+    assert not is_government_url("http://pmkisan.gov.in/")
+    assert not is_government_url("https://pmkisan.gov.in.example.com/")
+    assert not is_government_url("https://example.com/fake-gov")
+
+
+def test_extracts_html_title_headings_and_visible_content():
+    html = """<!doctype html><html><head><title>Scheme notice</title>
+    <script>fake application closed</script></head><body>
+    <h1>नई योजना की सूचना</h1><p>आवेदन की अंतिम तारीख 30 जनवरी 2027 है।</p>
+    <style>.hidden{display:none}</style></body></html>"""
+    response = FakeResponse(html, url="https://scheme.gov.in/")
+    class Session:
+        def get(self, *args, **kwargs):
+            return response
+
+    parsed = fetch_source("https://scheme.gov.in/", session=Session(), allow_reader_fallback=False)
+    assert parsed["title"] == "Scheme notice"
+    assert "नई योजना की सूचना" in parsed["headings"]
+    assert "30 जनवरी 2027" in parsed["text"]
+    assert "fake application closed" not in parsed["text"]
+    assert parsed["retrieval_method"] == "direct"
+
+
+def test_reader_fallback_keeps_original_source_and_marks_review_only():
+    class Session:
+        def __init__(self):
+            self.calls = 0
+        def get(self, url, **kwargs):
+            self.calls += 1
+            if self.calls == 1:
+                raise requests.exceptions.SSLError("TLS certificate chain failure")
+            return FakeResponse(
+                "Title: सरकारी सूचना\nURL Source: https://scheme.gov.in/\n"
+                "Markdown Content:\nनई योजना में आवेदन की अंतिम तारीख 30 जनवरी 2027 है।"
+                " पात्रता और दस्तावेज की जानकारी यहां दी गई है।",
+                url="https://r.jina.ai/https://scheme.gov.in/",
+                content_type="text/plain",
+            )
+
+    parsed = fetch_source("https://scheme.gov.in/", session=Session())
+    assert parsed["source_url"] == "https://scheme.gov.in/"
+    assert parsed["retrieval_method"] == "reader_proxy"
+    assert "30 जनवरी 2027" in parsed["text"]
+    assert parsed["direct_error"]
+
+
+def test_refuses_non_government_urls_without_network_call():
+    class Session:
+        def get(self, *args, **kwargs):
+            raise AssertionError("Should not call network for an unapproved URL")
+
+    with pytest.raises(Exception, match="non-government"):
+        fetch_source("https://example.com/fake", session=Session())
+
+
+def test_extracts_amount_dates_and_relevant_hindi_evidence():
+    text = (
+        "योजना के अंतर्गत पात्र किसानों को ₹2,000 की सहायता दी जाएगी। "
+        "आवेदन की अंतिम तारीख 30 जनवरी 2027 है। "
+        "आवेदन के लिए आधार और बैंक पासबुक जरूरी है।"
+    )
+    facts = extract_facts(text)
+    assert "₹2,000" in facts["amounts_found"]
+    assert "2027-01-30" in facts["dates_found"]
+    assert facts["benefit_evidence"]
+    assert facts["deadline_evidence"]
+    assert facts["application_evidence"]
+
+
+def test_extracts_common_english_dates_and_ignores_impossible_dates():
+    assert "2027-01-30" in extract_dates("Application closes on 30th January 2027")
+    assert "2027-01-30" in extract_dates("Application closes on 30/01/2027")
+    assert extract_dates("Application closes on 31/02/2027") == []
+
+
+def test_registry_collects_unique_scheme_and_discovery_sources(tmp_path):
+    registry = {
+        "schemes": [
+            {
+                "id": "pm-kisan",
+                "name_hi": "प्रधानमंत्री किसान सम्मान निधि",
+                "scheme_info_url": "https://pmkisan.gov.in/",
+                "sources": ["https://www.pib.gov.in/notice.pdf", "https://pmkisan.gov.in/"],
+            }
+        ],
+        "discovery_sources": [
+            {"name_hi": "योजना सूची", "url": "https://cmhelpline.mp.gov.in/schemes.aspx"}
+        ],
+    }
+    path = tmp_path / "registry.json"
+    path.write_text(json.dumps(registry, ensure_ascii=False), encoding="utf-8")
+    sources = collect_registry_sources(path)
+    assert len(sources) == 3
+    assert {s["scheme_id"] for s in sources} == {"pm-kisan", "discovery"}
+
+
+def test_scan_baselines_then_queues_changed_source_without_copying_full_page(tmp_path):
+    registry_path = tmp_path / "registry.json"
+    registry_path.write_text(json.dumps({
+        "schemes": [{
+            "id": "pm-kisan",
+            "name_hi": "प्रधानमंत्री किसान सम्मान निधि",
+            "scheme_info_url": "https://pmkisan.gov.in/",
+            "sources": []
+        }],
+        "discovery_sources": []
+    }, ensure_ascii=False), encoding="utf-8")
+    state_path = tmp_path / "state.json"
+    queue_path = tmp_path / "queue.json"
+
+    class Session:
+        def __init__(self):
+            self.html = (
+                "<html><head><title>PM-KISAN</title></head><body><h1>PM-KISAN update</h1>"
+                "<p>Eligible farmers can check beneficiary status. This page contains official "
+                "instructions for the PM-KISAN scheme and its registration process.</p></body></html>"
+            )
+        def get(self, url, **kwargs):
+            return FakeResponse(self.html, url=url)
+
+    session = Session()
+    first = scan_registry(
+        registry_path=registry_path, state_path=state_path, queue_path=queue_path, session=session
+    )
+    assert first["new_baselines"] == 1
+    assert first["review_candidates"] == 0
+
+    session.html = (
+        "<html><head><title>PM-KISAN new notice</title></head><body><h1>PM-KISAN update</h1>"
+        "<p>Eligible farmers can check beneficiary status. This page contains official "
+        "instructions for the PM-KISAN scheme and its registration process.</p>"
+        "<p>Government notice: PM-KISAN 25th instalment will be released on 15 January 2027. "
+        "Eligible farmers should check the official status. New instalment information is published.</p>"
+        "</body></html>"
+    )
+    second = scan_registry(
+        registry_path=registry_path, state_path=state_path, queue_path=queue_path, session=session
+    )
+    assert second["changed_sources"] == 1
+    assert second["review_candidates"] == 1
+
+    queue = json.loads(queue_path.read_text(encoding="utf-8"))
+    item = queue["items"][0]
+    assert item["publication_status"] == "review_required"
+    assert item["event_candidates"]
+    assert item["source_url"] == "https://pmkisan.gov.in/"
+    state = json.loads(state_path.read_text(encoding="utf-8"))
+    assert "text" not in state["sources"]["https://pmkisan.gov.in/"]
+    assert state["sources"]["https://pmkisan.gov.in/"]["fingerprint"]
+
+
+def test_scanner_does_not_treat_a_first_scan_as_a_new_notice(tmp_path):
+    registry_path = tmp_path / "registry.json"
+    registry_path.write_text(json.dumps({
+        "schemes": [{
+            "id": "example", "name_hi": "उदाहरण योजना",
+            "scheme_info_url": "https://scheme.gov.in/"
+        }],
+        "discovery_sources": []
+    }, ensure_ascii=False), encoding="utf-8")
+    state_path = tmp_path / "state.json"
+    queue_path = tmp_path / "queue.json"
+
+    class Session:
+        def get(self, url, **kwargs):
+            return FakeResponse(
+                "<html><title>Notice</title><body><p>New application and eligibility "
+                "information for this government scheme is available now.</p></body></html>",
+                url=url,
+            )
+
+    result = scan_registry(
+        registry_path=registry_path, state_path=state_path, queue_path=queue_path, session=Session()
+    )
+    assert result["new_baselines"] == 1
+    assert result["review_candidates"] == 0
