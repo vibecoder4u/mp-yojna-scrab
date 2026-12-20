@@ -795,3 +795,56 @@ def test_hindi_draft_does_not_repeat_same_action_and_status_link():
         beneficiary_status_label_hi="अपनी किस्त और लाभार्थी स्थिति देखें",
     )
     assert draft.count(url) == 1
+
+
+
+def test_same_linked_notice_is_fetched_only_once_from_multiple_parent_pages(tmp_path, monkeypatch):
+    registry_path = tmp_path / "registry.json"
+    registry_path.write_text(json.dumps({
+        "schemes": [{
+            "id": "example",
+            "name_hi": "उदाहरण योजना",
+            "scheme_info_url": "https://scheme.gov.in/page-a",
+            "sources": ["https://scheme.gov.in/page-b"],
+        }],
+        "discovery_sources": [],
+    }, ensure_ascii=False), encoding="utf-8")
+    calls = []
+
+    class InvalidPdfResponse:
+        url = "https://scheme.gov.in/notices/shared.pdf"
+        headers = {"Content-Type": "application/pdf"}
+        encoding = "utf-8"
+        content = b"not-a-real-pdf"
+        text = ""
+
+        def raise_for_status(self):
+            return None
+
+    class Session:
+        def get(self, url, **kwargs):
+            calls.append(url)
+            if url.endswith("/page-a") or url.endswith("/page-b"):
+                return FakeResponse(
+                    "<html><title>Scheme information</title><body><p>Official scheme information with enough readable text for the source scanner to establish a baseline.</p>"
+                    "<a href='/notices/shared.pdf'>सरकारी नोटिस डाउनलोड करें</a></body></html>",
+                    url=url,
+                )
+            if url == "https://scheme.gov.in/notices/shared.pdf":
+                return InvalidPdfResponse()
+            raise AssertionError(f"Unexpected URL: {url}")
+
+    real_fetch = extractor.fetch_source
+
+    def no_proxy_fetch(url, *, session=requests):
+        return real_fetch(url, session=session, allow_reader_fallback=False)
+
+    monkeypatch.setattr(extractor, "fetch_source", no_proxy_fetch)
+    result = scan_registry(
+        registry_path=registry_path,
+        state_path=tmp_path / "state.json",
+        queue_path=tmp_path / "queue.json",
+        session=Session(),
+    )
+    assert result["sources_total"] == 3
+    assert calls.count("https://scheme.gov.in/notices/shared.pdf") == 1
