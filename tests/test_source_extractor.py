@@ -523,3 +523,58 @@ def test_registry_sources_propagate_official_action_link_metadata(tmp_path):
     pmkisan_source = next(s for s in sources if s["url"] == "https://www.pib.gov.in/PressReleasePage.aspx?PRID=99999")
     assert pmkisan_source["action_url"] == "https://pmkisan.gov.in/beneficiarystatus_new.aspx"
     assert pmkisan_source["beneficiary_status_url"] == "https://pmkisan.gov.in/beneficiarystatus_new.aspx"
+
+
+
+def test_pmkisan_rss_feed_rejects_unrelated_pib_press_releases():
+    source = {"scheme_id": "pm-kisan"}
+    assert extractor._feed_entry_matches_scheme(source, {
+        "label": "PM-KISAN 25th instalment announcement",
+        "description": "Government to release the 25th instalment of PM-KISAN.",
+    })
+    assert not extractor._feed_entry_matches_scheme(source, {
+        "label": "Prime Minister greets citizens on Gita Jayanti",
+        "description": "The Prime Minister greeted the citizens on the occasion.",
+    })
+
+
+def test_review_queue_deduplicates_same_notice_url(tmp_path):
+    registry_path = tmp_path / "registry.json"
+    registry_path.write_text(json.dumps({
+        "schemes": [{
+            "id": "example", "name_hi": "उदाहरण योजना",
+            "scheme_info_url": "https://scheme.gov.in/press-releases"
+        }],
+        "discovery_sources": []
+    }, ensure_ascii=False), encoding="utf-8")
+    state_path = tmp_path / "state.json"
+    queue_path = tmp_path / "queue.json"
+    source_url = "https://scheme.gov.in/press-releases"
+
+    # Seed an old duplicate candidate pair for the same notice URL.
+    queue_path.write_text(json.dumps({
+        "schema_version": 1,
+        "items": [
+            {"candidate_id": "old-1", "scheme_id": "example", "source_url": source_url,
+             "title": "पुरानी सूचना", "detected_at": "2026-12-19T00:00:00+00:00"},
+            {"candidate_id": "old-2", "scheme_id": "example", "source_url": source_url,
+             "title": "पुराना डुप्लिकेट", "detected_at": "2026-12-19T00:00:00+00:00"},
+        ],
+    }, ensure_ascii=False), encoding="utf-8")
+
+    class Session:
+        def get(self, url, **kwargs):
+            return FakeResponse(
+                "<html><title>सरकारी प्रेस विज्ञप्ति</title><body>"
+                "<p>Government press release and scheme notification with sufficient readable text.</p>"
+                "</body></html>",
+                url=url,
+            )
+
+    result = scan_registry(
+        registry_path=registry_path, state_path=state_path, queue_path=queue_path, session=Session()
+    )
+    queue = json.loads(queue_path.read_text(encoding="utf-8"))
+    same_url = [x for x in queue["items"] if x.get("source_url") == source_url]
+    assert len(same_url) == 1
+    assert result["review_candidates"] == 1
