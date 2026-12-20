@@ -556,6 +556,50 @@ def _candidate_key(url: str, fingerprint: str) -> str:
     return hashlib.sha256(f"{url}\n{fingerprint}".encode("utf-8")).hexdigest()
 
 
+_NOTICE_LINK = re.compile(
+    r"press.?release|notification|notices?|circular|government.?order|office.?order|"
+    r"gazette|announcement|latest.?news|what.?s.?new|download.?notice|"
+    r"प्रेस विज्ञप्ति|अधिसूचना|परिपत्र|शासन.?आदेश|कार्यालय.?आदेश|नोटिस|सूचना|घोषणा|किस्त",
+    re.I,
+)
+
+
+def _resource_kind(label: str, url: str) -> str | None:
+    path = urlparse(url).path.lower()
+    combined = f"{label} {path}"
+    if path.endswith(".pdf"):
+        return "linked_pdf"
+    if "rss" in path or "feed" in path:
+        return "feed"
+    if _NOTICE_LINK.search(combined):
+        return "official_notice"
+    return None
+
+
+def _is_notice_candidate(
+    source: dict[str, str],
+    extracted: dict[str, Any],
+    events: list[dict[str, Any]],
+) -> bool:
+    if events:
+        return True
+    url = str(source.get("url") or "")
+    path = urlparse(url).path.lower()
+    title = str(extracted.get("title") or source.get("resource_title") or "")
+    resource_type = str(source.get("resource_type") or "")
+    if resource_type in {"feed_entry", "official_notice"}:
+        return True
+    if re.search(r"pressrelease|press-release|notice|notification|circular|government.?order|office.?order|specificdocs|gazette", path, re.I):
+        return True
+    if re.search(r"press release|notification|notice|circular|government order|office order|अधिसूचना|प्रेस विज्ञप्ति|शासन आदेश|परिपत्र", title, re.I):
+        return True
+    # A PDF/linked document by itself is not necessarily an announcement:
+    # only specific notice-like names are candidate-worthy.
+    if resource_type == "linked_pdf" and _NOTICE_LINK.search(f"{title} {path}"):
+        return True
+    return False
+
+
 def scan_registry(
     *,
     registry_path: Path = REGISTRY_DEFAULT,
@@ -574,7 +618,17 @@ def scan_registry(
         raise RuntimeError("Unsupported source review queue schema")
 
     checked_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
-    queue_by_key = {item.get("candidate_id"): item for item in queue["items"] if isinstance(item, dict)}
+    # Drop stale generic homepage/feed-directory alerts created by the earlier
+    # crawler. The review queue should contain actual notices or explicit events.
+    queue_by_key = {
+        item.get("candidate_id"): item
+        for item in queue["items"]
+        if isinstance(item, dict) and (
+            item.get("event_candidates")
+            or _NOTICE_LINK.search(str(item.get("source_url") or ""))
+            or re.search(r"pressrelease|press-release|notice|notification|circular|specificdocs|gazette", urlparse(str(item.get("source_url") or "")).path, re.I)
+        )
+    }
     success_count = 0
     error_count = 0
     baseline_count = 0
@@ -592,10 +646,56 @@ def scan_registry(
     with ThreadPoolExecutor(max_workers=5) as executor:
         fetched = list(executor.map(fetch_one, sources))
 
-    # Government portals commonly attach the authoritative circular as a PDF.
-    # Discover only direct HTTPS PDF links on approved government domains.
+    # Discover linked circulars, official notices and RSS entries, not just PDFs.
+    # This is deliberately bounded to avoid crawling whole government portals.
     existing_urls = {item["url"] for item in sources}
-    discovered_pdfs: list[dict[str, str]] = []
+    discovered_resources: list[dict[str, str]] = []
+    for source, (extracted_result, fetch_error) in zip(sources, fetched):
+        if fetch_error or not extracted_result:
+            continue
+        per_parent = 0
+        resources = list(extracted_result.get("resources", []))
+        for entry in extracted_result.get("feed_entries", []):
+            if entry.get("link"):
+                resources.append({
+                    "label": entry.get("title", ""),
+                    "url": entry["link"],
+                    "resource_type": "feed_entry",
+                })
+        for resource in resources:
+            raw_url = str(resource.get("url") or "").strip()
+            if not raw_url:
+                continue
+            absolute = urljoin(source["url"], raw_url)
+            if not is_government_url(absolute) or absolute in existing_urls:
+                continue
+            label = str(resource.get("label") or "")
+            resource_type = str(resource.get("resource_type") or _resource_kind(label, absolute) or "")
+            if resource_type not in {"linked_pdf", "feed", "official_notice", "feed_entry"}:
+                continue
+            # RSS item links are already individual notices. For all other
+            # links, crawl only notice/document endpoints, never every menu link.
+            existing_urls.add(absolute)
+            discovered_resources.append({
+                "url": absolute,
+                "scheme_id": source["scheme_id"],
+                "scheme_name": source["scheme_name"],
+                "resource_title": label[:300],
+                "resource_type": resource_type,
+                "parent_url": source["url"],
+            })
+            per_parent += 1
+            if per_parent >= 5 or len(discovered_resources) >= 50:
+                break
+        if len(discovered_resources) >= 50:
+            break
+
+    if discovered_resources:
+        with ThreadPoolExecutor(max_workers=5) as executor:
+            linked_fetched = list(executor.map(fetch_one, discovered_resources))
+        sources.extend(discovered_resources)
+        fetched.extend(linked_fetched)
+
     for source, (extracted_result, fetch_error) in zip(sources, fetched):
         if fetch_error or not extracted_result:
             continue
@@ -637,15 +737,17 @@ def scan_registry(
             success_count += 1
             fingerprint = hashlib.sha256(extracted["text"].encode("utf-8")).hexdigest()
             previous_fingerprint = prior.get("fingerprint") if isinstance(prior, dict) else None
-            change = "baseline" if not previous_fingerprint else (
-                "unchanged" if previous_fingerprint == fingerprint else "changed"
-            )
+            if not previous_fingerprint:
+                change = "new_resource" if source.get("resource_type") in {"feed_entry", "official_notice"} else "baseline"
+            else:
+                change = "unchanged" if previous_fingerprint == fingerprint else "changed"
             state["sources"][url] = {
                 "scheme_id": source["scheme_id"],
                 "fingerprint": fingerprint,
                 "title": extracted["title"][:300],
                 "kind": extracted["kind"],
                 "retrieval_method": extracted["retrieval_method"],
+                **({"resource_type": source["resource_type"], "parent_url": source.get("parent_url")} if source.get("resource_type") else {}),
                 "last_checked_at": checked_at,
                 "last_change": change,
                 "last_error": None,
@@ -666,13 +768,19 @@ def scan_registry(
                 except Exception:
                     events = []
 
-            if change == "changed" or events:
+            facts = extract_facts(extracted["text"])
+            notice_candidate = _is_notice_candidate(source, extracted, events)
+            if change in {"changed", "new_resource"}:
                 if change == "changed":
                     changed_count += 1
-                elif change == "baseline":
+                elif change == "new_resource":
                     baseline_count += 1
-                facts = extract_facts(extracted["text"])
-                title = extracted["title"] or (extracted["headings"][0] if extracted["headings"] else source["scheme_name"])
+            if (change in {"changed", "new_resource"} and notice_candidate) or events:
+                title = (
+                    extracted["title"]
+                    or str(source.get("resource_title") or "")
+                    or (extracted["headings"][0] if extracted["headings"] else source["scheme_name"])
+                )
                 candidate = {
                     "candidate_id": _candidate_key(url, fingerprint),
                     "scheme_id": source["scheme_id"],
@@ -680,14 +788,17 @@ def scan_registry(
                     "title": title[:300],
                     "source_url": url,
                     "detected_at": checked_at,
-                    "change_type": "new_pmkisan_instalment_event" if events else "government_source_changed",
+                    "change_type": "new_pmkisan_instalment_event" if events else (
+                        "new_official_notice" if change == "new_resource" else "government_notice_changed"
+                    ),
                     "retrieval_method": extracted["retrieval_method"],
+                    "resource_type": source.get("resource_type", extracted["kind"]),
                     "publication_status": "review_required",
                     "facts": facts,
                     "event_candidates": events,
                     "draft_telegram_hi": build_hindi_draft(source["scheme_name"], url, facts, events),
                     "draft_whatsapp_hi": build_hindi_draft(source["scheme_name"], url, facts, events),
-                    "evidence_note": "यह स्रोत बदला है। नीचे दिए गए अंश समीक्षा के लिए हैं; इन्हें स्वयं में सरकारी पुष्टि या प्रकाशन-अनुमति न मानें।",
+                    "evidence_note": "यह आधिकारिक स्रोत/नोटिस स्वचालित रूप से निकाला गया है। तारीख, राशि, पात्रता और लागू होने की स्थिति मूल दस्तावेज़ में जाँचें।",
                 }
                 queue_by_key[candidate["candidate_id"]] = candidate
             elif change == "baseline":
@@ -699,6 +810,8 @@ def scan_registry(
                 "status": change,
                 "retrieval_method": extracted["retrieval_method"],
                 "kind": extracted["kind"],
+                "resource_type": source.get("resource_type", ""),
+                "parent_url": source.get("parent_url", ""),
                 "fingerprint": fingerprint,
             })
         except Exception as exc:
