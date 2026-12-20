@@ -225,8 +225,9 @@ def test_hindi_draft_contains_only_cautious_extracted_signals_and_source_link():
         [],
     )
     assert "प्रधानमंत्री किसान सम्मान निधि" in draft
-    assert "2027-01-15" in draft
-    assert "₹2,000" in draft
+    # Generic change alerts must not publish loose values as confirmed facts.
+    assert "2027-01-15" not in draft
+    assert "₹2,000" not in draft
     assert "https://pmkisan.gov.in/" in draft
     assert "स्वचालित समीक्षा-मसौदा" in draft
 
@@ -343,3 +344,143 @@ def test_first_scan_still_queues_a_new_instalment_above_saved_baseline(tmp_path,
     assert candidate["change_type"] == "new_pmkisan_instalment_event"
     assert candidate["event_candidates"][0]["instalment"] == 25
     assert "25वीं किस्त" in candidate["draft_telegram_hi"]
+
+
+
+def test_extracts_rss_feed_entries_and_linked_official_notice():
+    xml = """<?xml version='1.0' encoding='utf-8'?>
+    <rss version='2.0'><channel><title>PIB Press Releases</title>
+      <item>
+        <title>PM-KISAN 25th Instalment Announcement</title>
+        <description>The Government will release the 25th instalment of PM-KISAN.</description>
+        <link>https://www.pib.gov.in/PressReleasePage.aspx?PRID=99999</link>
+        <pubDate>Sun, 20 Dec 2026 09:00:00 +0530</pubDate>
+      </item>
+    </channel></rss>"""
+
+    class Session:
+        def get(self, url, **kwargs):
+            return FakeResponse(xml, url=url, content_type="application/rss+xml")
+
+    parsed = fetch_source(
+        "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3",
+        session=Session(),
+        allow_reader_fallback=False,
+    )
+    assert parsed["kind"] == "rss"
+    assert parsed["feed_entries"][0]["title"].startswith("PM-KISAN 25th")
+    assert parsed["resources"][0]["resource_type"] == "feed_entry"
+    assert parsed["resources"][0]["url"].startswith("https://www.pib.gov.in/PressReleasePage")
+
+
+def test_html_links_keep_anchor_text_for_notice_discovery():
+    class Session:
+        def get(self, url, **kwargs):
+            return FakeResponse(
+                "<html><body><a href='/press/notice.aspx'>PM-KISAN 25th instalment press release</a>"
+                "<a href='/login'>Login</a></body></html>",
+                url=url,
+            )
+
+    parsed = fetch_source("https://scheme.gov.in/", session=Session(), allow_reader_fallback=False)
+    notice = next(item for item in parsed["resources"] if item["url"].endswith("notice.aspx"))
+    assert "25th instalment" in notice["label"]
+    assert all(item["url"] != "/login" for item in parsed["resources"])
+
+
+def test_fact_extraction_drops_page_counter_currency_fragments_and_unrelated_dates():
+    facts = extract_facts(
+        "Posted On: 10 January 2027\n"
+        "Page number Rs.\n2 appears in the footer.\n"
+        "The 25th instalment release date is 15 January 2027.\n"
+        "Eligible farmers will receive ₹2,000 per instalment."
+    )
+    assert facts["dates_found"] == ["2027-01-15"]
+    assert facts["amounts_found"] == ["₹2,000"]
+    assert facts["date_evidence"]
+    assert facts["amount_evidence"]
+
+
+def test_source_change_on_generic_homepage_does_not_create_publishable_candidate(tmp_path):
+    registry_path = tmp_path / "registry.json"
+    registry_path.write_text(json.dumps({
+        "schemes": [{
+            "id": "example", "name_hi": "उदाहरण योजना",
+            "scheme_info_url": "https://scheme.gov.in/"
+        }],
+        "discovery_sources": []
+    }, ensure_ascii=False), encoding="utf-8")
+    state_path, queue_path = tmp_path / "state.json", tmp_path / "queue.json"
+
+    class Session:
+        def __init__(self):
+            self.html = (
+                "<html><title>Scheme home</title><body>"
+                "<p>Official government scheme overview and general application information.</p>"
+                "</body></html>"
+            )
+        def get(self, url, **kwargs):
+            return FakeResponse(self.html, url=url)
+
+    session = Session()
+    scan_registry(registry_path=registry_path, state_path=state_path, queue_path=queue_path, session=session)
+    session.html += "<p>Last updated on 15 January 2027. Footer navigation changed.</p>"
+    result = scan_registry(
+        registry_path=registry_path, state_path=state_path, queue_path=queue_path, session=session
+    )
+    assert result["changed_sources"] == 1
+    assert result["review_candidates"] == 0
+
+
+def test_rss_article_is_discovered_and_queued_as_a_new_pmkisan_notice(tmp_path, monkeypatch):
+    baseline_path = tmp_path / "pmkisan_baseline.json"
+    baseline_path.write_text(json.dumps({"latest_confirmed_instalment": 24}), encoding="utf-8")
+    monkeypatch.setattr(extractor, "PMKISAN_BASELINE_PATH", baseline_path)
+
+    registry_path = tmp_path / "registry.json"
+    registry_path.write_text(json.dumps({
+        "schemes": [{
+            "id": "pm-kisan",
+            "name_hi": "प्रधानमंत्री किसान सम्मान निधि",
+            "scheme_info_url": "https://pib.gov.in/RssMain.aspx?ModId=6",
+            "sources": []
+        }],
+        "discovery_sources": []
+    }, ensure_ascii=False), encoding="utf-8")
+
+    xml = """<?xml version='1.0' encoding='utf-8'?>
+    <rss version='2.0'><channel><title>PIB Press Releases</title>
+      <item>
+        <title>PM-KISAN 25th Instalment Announcement</title>
+        <description>PM-KISAN 25th instalment to be released on 15 January 2027.</description>
+        <link>https://www.pib.gov.in/PressReleasePage.aspx?PRID=99999</link>
+        <pubDate>Sun, 20 Dec 2026 09:00:00 +0530</pubDate>
+      </item>
+    </channel></rss>"""
+
+    class Session:
+        def get(self, url, **kwargs):
+            if "RssMain.aspx" in url:
+                return FakeResponse(xml, url=url, content_type="application/rss+xml")
+            if "PressReleasePage.aspx" in url:
+                html = (
+                    "<html><head><title>PM-KISAN 25th Instalment Announcement</title></head><body>"
+                    "<h1>PM-KISAN 25th Instalment</h1>"
+                    "<p>The Government will release the 25th instalment of PM-KISAN on "
+                    "15 January 2027. Eligible farmers should check official status.</p>"
+                    "</body></html>"
+                )
+                return FakeResponse(html, url=url)
+            raise AssertionError(url)
+
+    state_path, queue_path = tmp_path / "state.json", tmp_path / "queue.json"
+    result = scan_registry(
+        registry_path=registry_path, state_path=state_path, queue_path=queue_path, session=Session()
+    )
+    assert result["sources_total"] == 2
+    assert result["review_candidates"] == 1
+    queue = json.loads(queue_path.read_text(encoding="utf-8"))
+    candidate = queue["items"][0]
+    assert candidate["change_type"] == "new_pmkisan_instalment_event"
+    assert candidate["event_candidates"][0]["instalment"] == 25
+    assert candidate["source_url"].startswith("https://www.pib.gov.in/PressReleasePage")
