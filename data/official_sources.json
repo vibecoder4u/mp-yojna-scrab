@@ -166,6 +166,89 @@
       "source_checked_on": "2026-12-20",
       "auto_publish": "never_without_district_notice",
       "notes_hi": "यह सामूहिक विवाह कार्यक्रम से जुड़ी योजना है। सामान्य वेबसाइट लिंक को ऑनलाइन आवेदन फॉर्म बताना गलत होगा; जिले की आयोजन सूचना और आवेदन कार्यालय का पता साथ दें।"
+    },
+    {
+      "id": "pmay-gramin",
+      "name_hi": "प्रधानमंत्री आवास योजना-ग्रामीण",
+      "department_hi": "पंचायत एवं ग्रामीण विकास विभाग, मध्यप्रदेश शासन / ग्रामीण विकास मंत्रालय, भारत सरकार",
+      "level": "central_for_mp",
+      "scheme_info_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=556&pointvalue=15&status=BySchemeFor",
+      "application_or_service_url": "https://pmayg.nic.in/",
+      "action_label_hi": "प्रधानमंत्री आवास योजना-ग्रामीण का सरकारी पोर्टल देखें",
+      "application_mode": "ग्राम पंचायत/जनपद पंचायत के माध्यम से पात्रता सूची और ग्राम सभा से सत्यापित प्रतीक्षा सूची की जानकारी लें",
+      "current_window": "not_open_application",
+      "current_window_note_hi": "यह सामान्य खुला ऑनलाइन फॉर्म नहीं है। पात्रता सूची, आवास-प्लस सूची और ग्राम सभा सत्यापन की प्रक्रिया लागू होती है।",
+      "sources": [
+        "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=556&pointvalue=15&status=BySchemeFor",
+        "https://pmayg.nic.in/"
+      ],
+      "source_checked_on": "2026-12-20",
+      "auto_publish": "review_required",
+      "notes_hi": "CM Helpline के योजना रिकॉर्ड में आवेदन/संपर्क ग्राम पंचायत या जनपद पंचायत बताया गया है। पात्रता सूची और चयन प्रक्रिया को समझाकर लिखें; घर बैठे सीधा आवेदन खुला है ऐसा दावा न करें। रिकॉर्ड में कुछ पुराने लक्ष्य-वर्ष वाले शब्द हैं, इसलिए राशि और योजना-चरण नवीनतम आदेश से सत्यापित करें।"
+    },
+    {
+      "id": "sambal-2",
+      "name_hi": "मुख्यमंत्री जनकल्याण (संबल 2.0) योजना",
+      "department_hi": "श्रम विभाग, मध्यप्रदेश शासन",
+      "level": "state",
+      "scheme_info_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=694&pointvalue=2&status=byschemefor",
+      "application_or_service_url": "https://sambal.mp.gov.in/",
+      "action_label_hi": "संबल 2.0 का सरकारी पंजीयन पोर्टल खोलें",
+      "application_mode": "MPOnline, लोक सेवा केंद्र या कॉमन सर्विस सेंटर के माध्यम से पंजीयन/सेवा",
+      "current_window": "service_route_check_current_rules",
+      "current_window_note_hi": "पोर्टल और पंजीयन सेवा उपलब्ध होना किसी नए विशेष लाभ या सहायता दावा की तारीख नहीं बताता। पात्रता और लाभ की राशि वर्तमान आदेश से जाँचें।",
+      "sources": [
+        "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=694&pointvalue=2&status=byschemefor",
+        "https://sambal.mp.gov.in/"
+      ],
+      "source_checked_on": "2026-12-20",
+      "auto_publish": "review_required",
+      "notes_hi": "CM Helpline योजना रिकॉर्ड में पंजीयन के लिए MPOnline/लोक सेवा केंद्र/CSC का उल्लेख है। रिकॉर्ड की लाभ राशि वाली जानकारी 2025 की है; बिना नए आदेश के राशि पोस्ट न करें।"
+    },
+    {
+      "id": "jal-jeevan-mission-mp",
+      "name_hi": "जल जीवन मिशन — मध्यप्रदेश ग्रामीण पेयजल परियोजनाएँ",
+      "department_hi": "लोक स्वास्थ्य यांत्रिकी विभाग / मध्यप्रदेश जल निगम मर्यादित",
+      "level": "central_for_mp",
+      "scheme_info_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=576&pointvalue=15&status=BySchemeFor",
+      "application_or_service_url": "https://mpjalnigam.mp.gov.in/",
+      "action_label_hi": "अपने क्षेत्र की पेयजल परियोजना और सरकारी सूचनाएँ देखें",
+      "application_mode": "स्वीकृत समूह जल प्रदाय योजना में शामिल गाँवों के लिए परियोजना क्रियान्वयन इकाई/संबंधित अधिकारी से जानकारी लें; इसे व्यक्तिगत ऑनलाइन अनुदान आवेदन न बताएं",
+      "current_window": "not_an_individual_application_window",
+      "current_window_note_hi": "यह गाँव/समूह आधारित पेयजल अवसंरचना कार्यक्रम है, सामान्य व्यक्ति का खुला अनुदान फॉर्म नहीं।",
+      "sources": [
+        "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=576&pointvalue=15&status=BySchemeFor",
+        "https://mpjalnigam.mp.gov.in/"
+      ],
+      "source_checked_on": "2026-12-20",
+      "auto_publish": "review_required",
+      "notes_hi": "CM Helpline के रिकॉर्ड के अनुसार लाभ स्वीकृत परियोजना में शामिल गाँवों के ग्रामीण परिवारों को मिलता है। मध्यप्रदेश जल निगम की वेबसाइट पर परियोजना, आदेश और परिपत्र प्रकाशित होते हैं; गाँव-विशेष की स्थिति जाँचे बिना हर गाँव में नल कनेक्शन पूरा होने का दावा न करें।"
+    }
+  ],
+  "discovery_sources": [
+    {
+      "name_hi": "मध्यप्रदेश शासन — योजना खोज सूची",
+      "url": "https://cmhelpline.mp.gov.in/schemes.aspx",
+      "purpose_hi": "विभाग और योजना के नाम से आधिकारिक योजना-विवरण खोजने का सरकारी सूचकांक; हर चुनी योजना का अलग विवरण खोलकर सत्यापन जरूरी।",
+      "checked_on": "2026-12-20"
+    },
+    {
+      "name_hi": "मध्यप्रदेश शासन — प्रमुख योजनाओं का डैशबोर्ड",
+      "url": "https://cmhelpline.mp.gov.in/SchemeDashboard.aspx",
+      "purpose_hi": "किसान, महिला, छात्र, बुजुर्ग और युवा श्रेणियों की योजनाएँ खोजने के लिए।",
+      "checked_on": "2026-12-20"
+    },
+    {
+      "name_hi": "एमपी ई-सेवा",
+      "url": "https://eseva.mp.gov.in/",
+      "purpose_hi": "सरकारी सेवाओं, योजनाओं और नागरिक आवेदन की आधिकारिक सेवा निर्देशिका।",
+      "checked_on": "2026-12-20"
+    },
+    {
+      "name_hi": "सामाजिक न्याय विभाग — सामाजिक सहायता योजनाएँ",
+      "url": "https://socialjustice.mp.gov.in/social-assistance",
+      "purpose_hi": "पेंशन, विवाह सहायता और सामाजिक सुरक्षा योजनाओं की विभागीय सूची।",
+      "checked_on": "2026-12-20"
     }
   ]
 }
