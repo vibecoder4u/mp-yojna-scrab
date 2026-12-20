@@ -578,3 +578,54 @@ def test_review_queue_deduplicates_same_notice_url(tmp_path):
     same_url = [x for x in queue["items"] if x.get("source_url") == source_url]
     assert len(same_url) == 1
     assert result["review_candidates"] == 1
+
+
+
+def test_existing_review_candidates_receive_new_official_action_link_metadata(tmp_path):
+    registry_path = tmp_path / "registry.json"
+    registry_path.write_text(json.dumps({
+        "schemes": [{
+            "id": "pm-kisan",
+            "name_hi": "प्रधानमंत्री किसान सम्मान निधि",
+            "scheme_info_url": "https://pmkisan.gov.in/",
+            "application_or_service_url": "https://pmkisan.gov.in/beneficiarystatus_new.aspx",
+            "action_label_hi": "किस्त की स्थिति देखें",
+            "beneficiary_status_url": "https://pmkisan.gov.in/beneficiarystatus_new.aspx",
+            "beneficiary_status_label_hi": "किस्त / लाभार्थी स्थिति देखें",
+            "sources": [],
+        }],
+        "discovery_sources": [],
+    }, ensure_ascii=False), encoding="utf-8")
+    queue_path = tmp_path / "queue.json"
+    queue_path.write_text(json.dumps({
+        "schema_version": 1,
+        "items": [{
+            "candidate_id": "existing-event",
+            "scheme_id": "pm-kisan",
+            "scheme_name_hi": "प्रधानमंत्री किसान सम्मान निधि",
+            "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=99999",
+            "title": "25वीं किस्त",
+            "event_candidates": [{"instalment": 25, "event_type": "upcoming"}],
+            "draft_telegram_hi": "PM-KISAN घोषणा",
+            "detected_at": "2026-12-20T00:00:00+00:00",
+        }],
+    }, ensure_ascii=False), encoding="utf-8")
+
+    class Session:
+        def get(self, url, **kwargs):
+            return FakeResponse(
+                "<html><title>PM-KISAN</title><body><p>Official PM-KISAN scheme information and beneficiary service details.</p></body></html>",
+                url=url,
+            )
+
+    result = scan_registry(
+        registry_path=registry_path,
+        state_path=tmp_path / "state.json",
+        queue_path=queue_path,
+        session=Session(),
+    )
+    updated_queue = json.loads(queue_path.read_text(encoding="utf-8"))
+    candidate = next(item for item in updated_queue["items"] if item["candidate_id"] == "existing-event")
+    assert result["review_candidates"] == 1
+    assert candidate["beneficiary_status_url"] == "https://pmkisan.gov.in/beneficiarystatus_new.aspx"
+    assert candidate["beneficiary_status_url"] in candidate["draft_telegram_hi"]
