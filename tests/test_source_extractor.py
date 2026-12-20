@@ -2,6 +2,7 @@ import json
 
 import pytest
 import requests
+import source_extractor as extractor
 
 from source_extractor import (
     build_hindi_draft,
@@ -302,3 +303,43 @@ def test_pmkisan_baseline_filters_24th_and_allows_new_25th_notice_then_release()
         [{"instalment": 25, "event_type": "released", "event_date": "2027-01-15"}],
         state, "https://pib.gov.in/release", "2027-01-16T00:00:00Z"
     ) == []
+
+
+def test_first_scan_still_queues_a_new_instalment_above_saved_baseline(tmp_path, monkeypatch):
+    baseline_path = tmp_path / "pmkisan_baseline.json"
+    baseline_path.write_text(json.dumps({"latest_confirmed_instalment": 24}), encoding="utf-8")
+    monkeypatch.setattr(extractor, "PMKISAN_BASELINE_PATH", baseline_path)
+
+    registry_path = tmp_path / "registry.json"
+    registry_path.write_text(json.dumps({
+        "schemes": [{
+            "id": "pm-kisan",
+            "name_hi": "प्रधानमंत्री किसान सम्मान निधि",
+            "scheme_info_url": "https://pmkisan.gov.in/",
+            "sources": []
+        }],
+        "discovery_sources": []
+    }, ensure_ascii=False), encoding="utf-8")
+
+    class Session:
+        def get(self, url, **kwargs):
+            html = (
+                "<html><head><title>PM-KISAN 25th Instalment Notice</title></head><body>"
+                "<h1>PM-KISAN 25th Instalment</h1>"
+                "<p>The government will release the 25th instalment of PM-KISAN on "
+                "15 January 2027. Eligible farmers should check their official status "
+                "and complete the required verification.</p></body></html>"
+            )
+            return FakeResponse(html, url=url)
+
+    state_path, queue_path = tmp_path / "state.json", tmp_path / "queue.json"
+    result = scan_registry(
+        registry_path=registry_path, state_path=state_path, queue_path=queue_path, session=Session()
+    )
+    assert result["new_baselines"] == 1
+    assert result["review_candidates"] == 1
+    queue = json.loads(queue_path.read_text(encoding="utf-8"))
+    candidate = queue["items"][0]
+    assert candidate["change_type"] == "new_pmkisan_instalment_event"
+    assert candidate["event_candidates"][0]["instalment"] == 25
+    assert "25वीं किस्त" in candidate["draft_telegram_hi"]
