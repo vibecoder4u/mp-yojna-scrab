@@ -57,18 +57,19 @@
       "department_hi": "कृषि अभियांत्रिकी संचालनालय, मध्यप्रदेश शासन",
       "level": "state",
       "scheme_info_url": "https://mpdage.mp.gov.in/",
-      "application_or_service_url": "https://dbt.mpdage.org/index.htm",
-      "action_label_hi": "कृषि यंत्र अनुदान पोर्टल खोलें",
+      "application_or_service_url": "https://dbt.mpdage.mp.gov.in/",
+      "action_label_hi": "कृषि यंत्र या सिंचाई उपकरण के लिए आवेदन पोर्टल खोलें",
       "application_mode": "यंत्र, योजना, जिले और आवेदन चरण के अनुसार ऑनलाइन आवेदन",
       "current_window": "round_specific",
       "current_window_note_hi": "हर यंत्र/अनुदान चरण की तारीख अलग हो सकती है। संबंधित वर्ष और यंत्र के लिए ताजा सूचना, आरंभ और अंतिम तारीख जाँचे बिना आवेदन खुला न लिखें।",
       "sources": [
         "https://mpdage.mp.gov.in/",
-        "https://dbt.mpdage.org/index.htm"
+        "https://dbt.mpdage.mp.gov.in/",
+        "https://dbt.mpdage.mp.gov.in/Modules/Static/Frm_RulesForSubsidy.aspx"
       ],
       "source_checked_on": "2026-12-20",
       "auto_publish": "never_without_current_notice",
-      "notes_hi": "विभागीय वेबसाइट पर 2026-27 की सूचनाएँ और DBT आवेदन प्रवेश उपलब्ध हैं। पोर्टल का खुलना किसी खास यंत्र की लॉटरी/आवेदन विंडो खुलने का प्रमाण नहीं है।"
+      "notes_hi": "विभागीय वेबसाइट पर 2026-27 की सूचनाएँ और DBT पोर्टल का आवेदन प्रवेश उपलब्ध है। DBT पोर्टल पर यंत्रवार पात्रता, भूमि स्वामित्व, पिछली सब्सिडी की समय-सीमा, जरूरी दस्तावेज और खरीद की शर्तें दी गई हैं। आवेदन पोर्टल खुला होना किसी खास यंत्र/लॉटरी की नई आवेदन विंडो का प्रमाण नहीं है।"
     },
     {
       "id": "pm-kisan",
