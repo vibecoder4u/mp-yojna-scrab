@@ -216,6 +216,15 @@ def publish_source_candidate(candidate_id: str, payload: SourceCandidatePublishI
         raise HTTPException(409, "Candidate source is not an approved HTTPS government domain")
     if source_url not in payload.telegram_text:
         raise HTTPException(422, "Telegram text must retain the original official source link")
+    action_url = str(candidate.get("beneficiary_status_url") or candidate.get("action_url") or "").strip()
+    if action_url:
+        if not action_url.startswith("https://") or not any(
+            (action_url.split("/", 3)[2].lower()).endswith(suffix)
+            for suffix in (".gov.in", ".nic.in", ".mpdage.org")
+        ):
+            raise HTTPException(409, "Candidate action link is not an approved HTTPS government URL")
+        if action_url not in payload.telegram_text:
+            raise HTTPException(422, "Telegram text must retain the official service/status link")
 
     content_hash = hashlib.sha256(payload.telegram_text.encode("utf-8")).hexdigest()
     reserved_at = datetime.now(timezone.utc).isoformat()
@@ -435,7 +444,10 @@ async function loadSources(){
    let detailed=[...(f.date_evidence||[]),...(f.amount_evidence||[])];
    let allEvidence=[...new Set([...detailed,...ev])];
    let evidence=allEvidence.length?'<ul>'+allEvidence.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>':'<p class="muted">कोई स्पष्ट तथ्य-अंश स्वचालित रूप से नहीं मिला।</p>';
-   return '<div class="item"><b>'+esc(x.scheme_name_hi||x.scheme_id)+'</b> <span class="status">'+esc(state)+'</span><br><b>'+esc(x.title||'नई सरकारी सूचना')+'</b><p class="muted">'+esc(warning)+'<br><a href="'+esc(x.source_url)+'" target="_blank" rel="noopener">मूल सरकारी सूचना खोलें</a></p><details><summary>निकाले गए संकेत और मूल अंश देखें</summary><p>'+signals.join('<br>')+'</p>'+evidence+'</details><textarea id="source-draft-'+id+'" style="min-height:150px">'+draft+'</textarea><label><input id="source-confirm-'+id+'" type="checkbox" style="width:auto"> मैंने मूल सरकारी सूचना खोलकर तारीख और तथ्य जाँच लिए हैं।</label><button onclick="publishSourceCandidate(\''+id+'\')">जाँचा हुआ अपडेट Telegram पर भेजें</button></div>';
+   let actionUrl=x.beneficiary_status_url||x.action_url||'', actionLabel=x.beneficiary_status_label_hi||x.action_label_hi||'सरकारी सेवा खोलें';
+   let links='<a href="'+esc(x.source_url)+'" target="_blank" rel="noopener">मूल सरकारी सूचना खोलें</a>';
+   if(actionUrl) links+=' · <a href="'+esc(actionUrl)+'" target="_blank" rel="noopener">'+esc(actionLabel)+'</a>';
+   return '<div class="item"><b>'+esc(x.scheme_name_hi||x.scheme_id)+'</b> <span class="status">'+esc(state)+'</span><br><b>'+esc(x.title||'नई सरकारी सूचना')+'</b><p class="muted">'+esc(warning)+'<br>'+links+'</p><details><summary>निकाले गए संकेत और मूल अंश देखें</summary><p>'+signals.join('<br>')+'</p>'+evidence+'</details><textarea id="source-draft-'+id+'" style="min-height:150px">'+draft+'</textarea><label><input id="source-confirm-'+id+'" type="checkbox" style="width:auto"> मैंने मूल सरकारी सूचना और सरकारी सेवा लिंक खोलकर तथ्य जाँच लिए हैं।</label><button onclick="publishSourceCandidate(\''+id+'\')">जाँचा हुआ अपडेट Telegram पर भेजें</button></div>';
   }).join(''):'अभी कोई नया बदला हुआ स्रोत नहीं मिला।';
  }catch(e){box.textContent='स्रोत अपडेट लोड नहीं हुए: '+e.message}
 }
