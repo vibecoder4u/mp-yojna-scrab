@@ -13,6 +13,9 @@ def payload(**overrides):
     data = {
         "name": "परीक्षण योजना",
         "official_source_url": "https://example.gov.in/scheme",
+        "application_url": "https://example.gov.in/apply",
+        "application_link_label": "सरकारी आवेदन की जानकारी",
+        "application_process": "आवेदन की प्रक्रिया सरकारी पोर्टल पर देखें।",
         "source_checked_on": "2026-12-20",
         "purpose": "किसानों के लिए",
     }
@@ -49,3 +52,17 @@ def test_unapproved_scheme_cannot_publish():
     r = client.post("/api/schemes", json=payload())
     result = client.post(f"/api/schemes/{r.json()['id']}/publish")
     assert result.status_code == 503 or result.status_code == 409
+
+
+def test_approval_rejects_english_copy():
+    r = client.post("/api/schemes", json=payload(benefit="Financial support for farmers"))
+    approved = client.post(f"/api/schemes/{r.json()['id']}/approve")
+    assert approved.status_code == 409
+    assert "सरल हिंदी" in approved.json()["detail"]
+
+
+def test_approval_requires_direct_https_action_link():
+    r = client.post("/api/schemes", json=payload(application_url=""))
+    scheme_id = r.json()["id"]
+    approved = client.post(f"/api/schemes/{scheme_id}/approve")
+    assert approved.status_code == 409
