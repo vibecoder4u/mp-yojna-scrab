@@ -320,6 +320,8 @@ def fetch_source(url: str, *, session: Any = requests, allow_reader_fallback: bo
             raise SourceFetchError("Reader fallback returned too little readable text")
         title_match = re.search(r"(?im)^Title:\s*(.+)$", text)
         title = title_match.group(1).strip() if title_match else ""
+        if title.lower().startswith(("url source:", "http://", "https://")):
+            title = ""
         text = re.sub(r"(?im)^(Title|URL Source|Markdown Content):.*$", "", text).strip()
         links = re.findall(r"https?://[^\s)\]>]+", text)
         resources = _resources_from_text(text, links)
@@ -662,8 +664,17 @@ def _keep_queued_candidate(item: dict[str, Any]) -> bool:
         or re.search(r"pressrelease|press-release|notice|notification|circular|specificdocs|gazette", urlparse(source_url).path, re.I)
     ):
         return False
+    facts = item.get("facts") or {}
+    has_evidence = bool(
+        facts.get("evidence_snippets")
+        or facts.get("date_evidence")
+        or facts.get("amount_evidence")
+        or item.get("event_candidates")
+    )
+    if not has_evidence:
+        return False
     if item.get("scheme_id") == "pm-kisan":
-        evidence = " ".join(str(x) for x in (item.get("facts") or {}).get("evidence_snippets", []))
+        evidence = " ".join(str(x) for x in facts.get("evidence_snippets", []))
         evidence += " " + str(item.get("title") or "")
         return _feed_entry_matches_scheme({"scheme_id": "pm-kisan"}, {"label": evidence})
     return True
@@ -885,7 +896,13 @@ def scan_registry(
                 changed_count += 1
             elif change in {"baseline", "new_resource"}:
                 baseline_count += 1
-            if (change in {"changed", "new_resource"} and notice_candidate) or events:
+            has_relevant_evidence = bool(
+                facts.get("evidence_snippets")
+                or facts.get("date_evidence")
+                or facts.get("amount_evidence")
+                or events
+            )
+            if ((change in {"changed", "new_resource"} and notice_candidate) or events) and has_relevant_evidence:
                 title = (
                     extracted["title"]
                     or str(source.get("resource_title") or "")
