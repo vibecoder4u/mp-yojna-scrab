@@ -578,6 +578,8 @@ def scan_registry(
             if change == "changed" or events:
                 if change == "changed":
                     changed_count += 1
+                elif change == "baseline":
+                    baseline_count += 1
                 facts = extract_facts(extracted["text"])
                 title = extracted["title"] or (extracted["headings"][0] if extracted["headings"] else source["scheme_name"])
                 candidate = {
