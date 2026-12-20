@@ -63,3 +63,32 @@ The `hindi_writer.py` module:
 - never treats an empty application window as an open application period.
 
 A source URL being reachable does not mean that applications are open. A current dated official notice is required before stating an opening date, deadline, extension or "apply now". Items without that evidence remain in manual review.
+
+
+## PM-KISAN instalment monitor
+
+`pmkisan_instalment_monitor.py` checks two first-party sources:
+- PM-KISAN official portal: https://pmkisan.gov.in/
+- PIB official press-release RSS: https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3
+
+It recognises an explicit instalment number together with official release/announcement wording, and separates:
+- **Upcoming announcement** — the government says an instalment will be released.
+- **Released** — an official source says the instalment has been released/transferred.
+
+It does not use news-site predictions, infer a payment date from a press-release publication date, or claim that a farmer's individual account has been credited. It supports English and Hindi instalment/date wording. New alerts are written to `data/pmkisan_monitor_state.json`; an event is queued only once, and an upcoming notice and later release are treated as separate updates.
+
+### Scheduled operation
+
+The GitHub Actions workflow checks twice daily at **08:17 and 18:17 India time** and can also be started manually from the Actions tab. It serialises monitor runs and commits the JSON state back to `main`, so the history survives the temporary GitHub runner.
+
+For Telegram delivery, add these repository **Actions secrets** (Settings → Secrets and variables → Actions):
+- `TELEGRAM_BOT_TOKEN`
+- `TELEGRAM_CHAT_ID`
+
+The bot must be an administrator of the target channel with permission to post. Do not put credentials in source files or commit them. If either secret is missing, newly detected alerts remain in the JSON outbox and are not lost; they can be delivered after both secrets are configured.
+
+### Local check
+
+`python pmkisan_instalment_monitor.py --no-send` scans sources and records any new notice without sending Telegram messages. Run `python -m pytest -q` to run the full test suite.
+
+The initial baseline is the **24th instalment**, confirmed released on **30 October 2026** by PIB. The monitor therefore ignores that older release and waits for an official 25th-instalment notice. The monitor covers only this PM-KISAN instalment signal at this stage; it does not check an individual's beneficiary/payment status and cannot guarantee that a source will never change its page structure. Check the Actions run logs for source warnings or failed scans.
