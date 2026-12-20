@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "reviewed_on": "2026-12-20",
+  "purpose": "Official-source registry for Madhya Pradesh scheme research. This is a source map, not proof that applications are currently open.",
+  "publishing_rules": {
+    "primary_sources_only": true,
+    "news_is_discovery_only": true,
+    "require_current_dated_notice_for_opening_or_closing_dates": true,
+    "portal_available_does_not_mean_applications_open": true,
+    "never_infer_deadlines_or_benefit_amounts": true,
+    "always_include_action_link_and_official_evidence_link": true,
+    "if_no_direct_online_application": "Explain the verified offline/assisted route and link to the official scheme instructions. Do not label an information page as an application form.",
+    "initial_mode": "manual_review"
+  },
+  "schemes": [
+    {
+      "id": "ladli-behna",
+      "name_hi": "मुख्यमंत्री लाड़ली बहना योजना",
+      "department_hi": "महिला एवं बाल विकास विभाग, मध्यप्रदेश शासन",
+      "level": "state",
+      "scheme_info_url": "https://cmladlibahna.mp.gov.in/",
+      "application_or_service_url": "https://cmladlibahna.mp.gov.in/",
+      "action_label_hi": "योजना की सरकारी जानकारी और आवेदन प्रक्रिया देखें",
+      "application_mode": "ग्राम पंचायत / वार्ड कार्यालय / निर्धारित शिविर के माध्यम से आवेदन प्रविष्टि",
+      "current_window": "not_verified",
+      "current_window_note_hi": "पोर्टल उपलब्ध है, लेकिन इससे नई आवेदन अवधि खुली होने की पुष्टि नहीं होती। नई तारीख केवल ताजा सरकारी आदेश या सूचना से लिखें।",
+      "sources": [
+        "https://cmladlibahna.mp.gov.in/",
+        "https://cmladlibahna.mp.gov.in/kiryanban.html"
+      ],
+      "source_checked_on": "2026-12-20",
+      "auto_publish": "never_without_current_notice",
+      "notes_hi": "आधिकारिक पोर्टल पर पात्रता, आधार-समग्र e-KYC, बैंक खाते और शिविर/स्थानीय कार्यालय के माध्यम से आवेदन प्रक्रिया दी गई है। नई आवेदन खिड़की की तारीख अलग से सत्यापित करनी होगी।"
+    },
+    {
+      "id": "cm-kisan-kalyan",
+      "name_hi": "मुख्यमंत्री किसान कल्याण योजना",
+      "department_hi": "राजस्व विभाग, मध्यप्रदेश शासन",
+      "level": "state",
+      "scheme_info_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=606&pointvalue=606&status=BySchemeID",
+      "application_or_service_url": "https://saara.mp.gov.in/",
+      "action_label_hi": "सरकारी पोर्टल पर हितग्राही की जानकारी देखें",
+      "application_mode": "मुख्यमंत्री किसान कल्याण संबंधी आवेदन/प्रक्रिया के लिए संबंधित पटवारी या राजस्व कार्यालय से संपर्क; पोर्टल को सीधे नए आवेदन फॉर्म के रूप में न बताएं",
+      "current_window": "not_verified",
+      "current_window_note_hi": "इस योजना के लिए कोई नई खुली आवेदन अवधि इस जाँच में पुष्ट नहीं हुई।",
+      "sources": [
+        "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=606&pointvalue=606&status=BySchemeID",
+        "https://saara.mp.gov.in/"
+      ],
+      "source_checked_on": "2026-12-20",
+      "auto_publish": "review_required",
+      "notes_hi": "CM Helpline का योजना-विवरण पात्रता और आवेदन प्रक्रिया का प्राथमिक स्रोत है। लाभ राशि/किस्त के दावे प्रकाशित करने से पहले नवीनतम शासन आदेश या भुगतान सूचना जाँचें।"
+    },
+    {
+      "id": "mpdage-agri-machinery",
+      "name_hi": "ई-कृषि यंत्र अनुदान (MPDAGE)",
+      "department_hi": "कृषि अभियांत्रिकी संचालनालय, मध्यप्रदेश शासन",
+      "level": "state",
+      "scheme_info_url": "https://mpdage.mp.gov.in/",
+      "application_or_service_url": "https://dbt.mpdage.org/index.htm",
+      "action_label_hi": "कृषि यंत्र अनुदान पोर्टल खोलें",
+      "application_mode": "यंत्र, योजना, जिले और आवेदन चरण के अनुसार ऑनलाइन आवेदन",
+      "current_window": "round_specific",
+      "current_window_note_hi": "हर यंत्र/अनुदान चरण की तारीख अलग हो सकती है। संबंधित वर्ष और यंत्र के लिए ताजा सूचना, आरंभ और अंतिम तारीख जाँचे बिना आवेदन खुला न लिखें।",
+      "sources": [
+        "https://mpdage.mp.gov.in/",
+        "https://dbt.mpdage.org/index.htm"
+      ],
+      "source_checked_on": "2026-12-20",
+      "auto_publish": "never_without_current_notice",
+      "notes_hi": "विभागीय वेबसाइट पर 2026-27 की सूचनाएँ और DBT आवेदन प्रवेश उपलब्ध हैं। पोर्टल का खुलना किसी खास यंत्र की लॉटरी/आवेदन विंडो खुलने का प्रमाण नहीं है।"
+    },
+    {
+      "id": "pm-kisan",
+      "name_hi": "प्रधानमंत्री किसान सम्मान निधि (PM-KISAN)",
+      "department_hi": "कृषि एवं किसान कल्याण विभाग, भारत सरकार",
+      "level": "central_for_mp",
+      "scheme_info_url": "https://pmkisan.gov.in/",
+      "application_or_service_url": "https://pmkisan.gov.in/",
+      "action_label_hi": "किसान कॉर्नर में नया पंजीकरण या लाभार्थी स्थिति देखें",
+      "application_mode": "आधिकारिक पोर्टल के किसान कॉर्नर में उपलब्ध पंजीकरण/स्थिति सेवाएँ; पात्रता व सत्यापन लागू",
+      "current_window": "service_available_check_scheme_rules",
+      "current_window_note_hi": "पोर्टल पर पंजीकरण सेवा दिखना किसी नई किस्त या अलग आवेदन अभियान की तारीख नहीं है। किस्त की खबर के लिए ताजा सरकारी घोषणा जाँचें।",
+      "sources": [
+        "https://pmkisan.gov.in/",
+        "https://pmkisan.gov.in/beneficiarystatus_new.aspx"
+      ],
+      "source_checked_on": "2026-12-20",
+      "auto_publish": "review_required",
+      "notes_hi": "मुख्य पोर्टल पर नया किसान पंजीकरण, e-KYC और लाभार्थी स्थिति जैसी सेवाएँ दी गई हैं। सत्र/किस्त, पात्रता और अपवर्जन शर्तें पोस्ट में लिखने से पहले मौजूदा दिशा-निर्देश से मिलाएँ।"
+    },
+    {
+      "id": "pm-fasal-bima",
+      "name_hi": "प्रधानमंत्री फसल बीमा योजना",
+      "department_hi": "कृषि एवं किसान कल्याण मंत्रालय, भारत सरकार",
+      "level": "central_for_mp",
+      "scheme_info_url": "https://pmfby.gov.in/",
+      "application_or_service_url": "https://pmfby.gov.in/",
+      "action_label_hi": "फसल बीमा पोर्टल पर नामांकन और स्थिति की जानकारी देखें",
+      "application_mode": "फसल, मौसम, राज्य अधिसूचना और बीमा अवधि के अनुसार नामांकन",
+      "current_window": "season_specific",
+      "current_window_note_hi": "रबी/खरीफ, फसल, जिला और अधिसूचित अवधि के अनुसार अंतिम तारीख बदलती है। मध्यप्रदेश की ताजा अधिसूचना के बिना कोई तारीख न दें।",
+      "sources": [
+        "https://pmfby.gov.in/",
+        "https://pmfby.gov.in/landingPage/"
+      ],
+      "source_checked_on": "2026-12-20",
+      "auto_publish": "never_without_current_notice",
+      "notes_hi": "आधिकारिक पोर्टल पर किसान नामांकन, आवेदन स्थिति और फसल नुकसान की सूचना की सेवाएँ हैं। किसी मौसम की अंतिम तारीख राज्य/फसल की अधिसूचना से ही तय करें।"
+    },
+    {
+      "id": "ladli-laxmi",
+      "name_hi": "मुख्यमंत्री लाड़ली लक्ष्मी योजना",
+      "department_hi": "महिला एवं बाल विकास विभाग, मध्यप्रदेश शासन",
+      "level": "state",
+      "scheme_info_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=246&pointvalue=2&status=byschemefor",
+      "application_or_service_url": "https://ladlilaxmi.mp.gov.in/",
+      "action_label_hi": "लाड़ली लक्ष्मी की सरकारी वेबसाइट खोलें",
+      "application_mode": "लोक सेवा केंद्र, इंटरनेट कैफे या आंगनवाड़ी कार्यकर्ता के माध्यम से आवेदन/पंजीयन प्रक्रिया",
+      "current_window": "not_applicable_or_not_verified",
+      "current_window_note_hi": "यह सामान्यतः पात्र बालिका के पंजीयन से जुड़ी योजना है; वर्तमान दिशा-निर्देश और पात्रता की पुष्टि के बिना पुराने लाभ/राशि को वर्तमान न बताएं।",
+      "sources": [
+        "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=246&pointvalue=2&status=byschemefor",
+        "https://ladlilaxmi.mp.gov.in/"
+      ],
+      "source_checked_on": "2026-12-20",
+      "auto_publish": "review_required",
+      "notes_hi": "CM Helpline पर पात्रता, आवेदन माध्यम और दस्तावेजों का विवरण है। उपलब्ध योजना-विवरण की अपडेट तिथि पुरानी हो सकती है; आर्थिक लाभ और संशोधित शर्तें नवीनतम आदेश से दोबारा जाँचें।"
+    },
+    {
+      "id": "social-security-pension",
+      "name_hi": "सामाजिक सुरक्षा / राष्ट्रीय सामाजिक सहायता पेंशन योजनाएँ",
+      "department_hi": "सामाजिक न्याय एवं दिव्यांगजन सशक्तिकरण विभाग, मध्यप्रदेश शासन",
+      "level": "state_and_centrally_sponsored",
+      "scheme_info_url": "https://socialjustice.mp.gov.in/",
+      "application_or_service_url": "https://socialsecurity.mp.gov.in/",
+      "action_label_hi": "पेंशन पोर्टल खोलें",
+      "application_mode": "योजना के अनुसार ऑनलाइन पेंशन पोर्टल या ग्राम पंचायत/लोक सेवा केंद्र/निर्धारित अधिकारी के कार्यालय में आवेदन",
+      "current_window": "service_route_check_each_scheme",
+      "current_window_note_hi": "पेंशन की अलग-अलग श्रेणियों की पात्रता और राशि अलग हो सकती है। किसी एक पेंशन की शर्त दूसरी पर लागू न करें।",
+      "sources": [
+        "https://socialjustice.mp.gov.in/",
+        "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=356&pointvalue=x&status=JanSeva"
+      ],
+      "source_checked_on": "2026-12-20",
+      "auto_publish": "review_required",
+      "notes_hi": "पेंशन के प्रकार के अनुसार आयु, BPL, दिव्यांगता और अन्य शर्तें बदलती हैं। राशि और पात्रता को संबंधित योजना के ताजा आदेश/पोर्टल से ही लें।"
+    },
+    {
+      "id": "kanya-vivah-nikah",
+      "name_hi": "मुख्यमंत्री कन्या विवाह / निकाह योजना",
+      "department_hi": "सामाजिक न्याय एवं दिव्यांगजन सशक्तिकरण विभाग, मध्यप्रदेश शासन",
+      "level": "state",
+      "scheme_info_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=373&pointvalue=4&status=BySchemeFor",
+      "application_or_service_url": "https://socialjustice.mp.gov.in/",
+      "action_label_hi": "योजना की सरकारी जानकारी और विभागीय संपर्क देखें",
+      "application_mode": "निर्धारित सामूहिक विवाह कार्यक्रम और स्थानीय निकाय/संबंधित कार्यालय की प्रक्रिया",
+      "current_window": "event_date_required",
+      "current_window_note_hi": "आवेदन/कार्यक्रम की तारीख जिला और आयोजन के अनुसार हो सकती है। जिला प्रशासन की ताजा सूचना के बिना किसी तारीख को खुला न बताएं।",
+      "sources": [
+        "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=373&pointvalue=4&status=BySchemeFor",
+        "https://socialjustice.mp.gov.in/"
+      ],
+      "source_checked_on": "2026-12-20",
+      "auto_publish": "never_without_district_notice",
+      "notes_hi": "यह सामूहिक विवाह कार्यक्रम से जुड़ी योजना है। सामान्य वेबसाइट लिंक को ऑनलाइन आवेदन फॉर्म बताना गलत होगा; जिले की आयोजन सूचना और आवेदन कार्यालय का पता साथ दें।"
+    }
+  ]
+}
