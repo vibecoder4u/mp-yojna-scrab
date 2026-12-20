@@ -363,6 +363,49 @@ def extract_facts(text: str) -> dict[str, Any]:
     }
 
 
+def build_hindi_draft(
+    scheme_name: str,
+    source_url: str,
+    facts: dict[str, Any],
+    events: list[dict[str, Any]],
+) -> str:
+    """Build a cautious Hindi review draft without copying source paragraphs."""
+    if events:
+        try:
+            from pmkisan_instalment_monitor import format_hindi_alert
+            draft = format_hindi_alert(events[0])
+            return draft + "\n\n⚠️ स्वचालित मसौदा: मूल सरकारी सूचना खोलकर तारीख और घोषणा की पुष्टि के बाद ही प्रकाशित करें।"
+        except Exception:
+            pass
+
+    lines = [
+        f"📢 {scheme_name}",
+        "",
+        "इस योजना से जुड़ी सरकारी वेबसाइट पर नई जानकारी/बदलाव मिला है।",
+    ]
+    dates = facts.get("dates_found") or []
+    amounts = facts.get("amounts_found") or []
+    if dates:
+        lines.append("\n📅 स्रोत में मिली तारीखें: " + ", ".join(dates[:5]))
+    if amounts:
+        lines.append("\n💰 स्रोत में मिली राशि/लाभ के संकेत: " + ", ".join(amounts[:5]))
+    if facts.get("eligibility_evidence"):
+        lines.append("\n👥 पात्रता से जुड़ी जानकारी में बदलाव हो सकता है।")
+    if facts.get("benefit_evidence"):
+        lines.append("\n🎁 लाभ/राशि से जुड़ी जानकारी में बदलाव हो सकता है।")
+    if facts.get("deadline_evidence"):
+        lines.append("\n⏳ आवेदन की अंतिम तारीख से जुड़ी जानकारी जाँचें।")
+    if facts.get("application_evidence"):
+        lines.append("\n📝 आवेदन/पंजीयन संबंधी निर्देशों में बदलाव हो सकता है।")
+    lines.extend([
+        "",
+        f"🔗 मूल सरकारी सूचना: {source_url}",
+        "",
+        "⚠️ यह स्वचालित समीक्षा-मसौदा है। तारीख, पात्रता और लाभ की पुष्टि मूल आदेश से करने के बाद ही इसे साझा करें।",
+    ])
+    return "\n".join(lines)
+
+
 def _candidate_key(url: str, fingerprint: str) -> str:
     return hashlib.sha256(f"{url}\n{fingerprint}".encode("utf-8")).hexdigest()
 
@@ -442,6 +485,8 @@ def scan_registry(
                     "publication_status": "review_required",
                     "facts": facts,
                     "event_candidates": events,
+                    "draft_telegram_hi": build_hindi_draft(source["scheme_name"], url, facts, events),
+                    "draft_whatsapp_hi": build_hindi_draft(source["scheme_name"], url, facts, events),
                     "evidence_note": "यह स्रोत बदला है। नीचे दिए गए अंश समीक्षा के लिए हैं; इन्हें स्वयं में सरकारी पुष्टि या प्रकाशन-अनुमति न मानें।",
                 }
                 queue_by_key[candidate["candidate_id"]] = candidate
