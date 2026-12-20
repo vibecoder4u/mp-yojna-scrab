@@ -573,8 +573,9 @@ def scan_registry(
                 except Exception:
                     events = []
 
-            if change == "changed":
-                changed_count += 1
+            if change == "changed" or events:
+                if change == "changed":
+                    changed_count += 1
                 facts = extract_facts(extracted["text"])
                 title = extracted["title"] or (extracted["headings"][0] if extracted["headings"] else source["scheme_name"])
                 candidate = {
@@ -584,7 +585,7 @@ def scan_registry(
                     "title": title[:300],
                     "source_url": url,
                     "detected_at": checked_at,
-                    "change_type": "government_source_changed",
+                    "change_type": "new_pmkisan_instalment_event" if events else "government_source_changed",
                     "retrieval_method": extracted["retrieval_method"],
                     "publication_status": "review_required",
                     "facts": facts,
