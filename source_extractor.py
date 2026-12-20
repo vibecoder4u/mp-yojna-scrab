@@ -702,15 +702,27 @@ def scan_registry(
                 continue
             # RSS item links are already individual notices. For all other
             # links, crawl only notice/document endpoints, never every menu link.
-            existing_urls.add(absolute)
-            discovered_resources.append({
+            parent_prior = state["sources"].get(source["url"], {})
+            parent_fingerprint = hashlib.sha256(extracted_result["text"].encode("utf-8")).hexdigest()
+            parent_changed = bool(
+                isinstance(parent_prior, dict)
+                and parent_prior.get("fingerprint")
+                and parent_prior.get("fingerprint") != parent_fingerprint
+            )
+            discovered = {
                 "url": absolute,
                 "scheme_id": source["scheme_id"],
                 "scheme_name": source["scheme_name"],
                 "resource_title": label[:300],
                 "resource_type": resource_type,
                 "parent_url": source["url"],
-            })
+                "parent_page_changed": parent_changed,
+            }
+            if resource.get("published_at"):
+                discovered["published_at"] = str(resource["published_at"])[:100]
+            if resource.get("description"):
+                discovered["feed_description"] = str(resource["description"])[:1000]
+            discovered_resources.append(discovered)
             per_parent += 1
             if per_parent >= 5 or len(discovered_resources) >= 50:
                 break
@@ -740,7 +752,11 @@ def scan_registry(
                     source.get("resource_type") == "feed_entry"
                     and _is_recent_feed_entry(str(source.get("published_at") or ""), checked_at)
                 )
-                change = "new_resource" if is_new_feed_item else "baseline"
+                newly_linked_notice = (
+                    bool(source.get("parent_page_changed"))
+                    and source.get("resource_type") in {"feed_entry", "official_notice"}
+                )
+                change = "new_resource" if (is_new_feed_item or newly_linked_notice) else "baseline"
             else:
                 change = "unchanged" if previous_fingerprint == fingerprint else "changed"
             state["sources"][url] = {
@@ -762,11 +778,13 @@ def scan_registry(
             events: list[dict[str, Any]] = []
             # Reuse the dedicated instalment parser, but still preserve evidence
             # and review-only status for every extracted government notice.
-            if source["scheme_id"] == "pm-kisan":
+            source_path = urlparse(url).path.lower()
+            is_feed_index = extracted["kind"] == "rss" or bool(re.search(r"rss|viewrss|feed", source_path, re.I))
+            if source["scheme_id"] == "pm-kisan" and not is_feed_index:
                 try:
                     from pmkisan_instalment_monitor import detect_instalment_events
                     events = detect_instalment_events(
-                        extracted["title"] or source["scheme_name"],
+                        extracted["title"] or str(source.get("resource_title") or source["scheme_name"]),
                         extracted["text"],
                         url,
                     )
