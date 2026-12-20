@@ -28,6 +28,8 @@ PIB_RSS_URLS = (
     "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3",
 )
 PIB_RSS_URL = PIB_RSS_URLS[0]
+PIB_RSS_LANDING_URL = "https://www.pib.gov.in/ViewRss.aspx?lang=1&reg=48"
+PIB_RSS_HINDI_URL = "https://www.pib.gov.in/RssMain.aspx?ModId=6&Lang=2&Regid=3"
 DEFAULT_STATE = Path("data/pmkisan_monitor_state.json")
 ALLOWED_HOSTS = {"pmkisan.gov.in", "www.pmkisan.gov.in", "pib.gov.in", "www.pib.gov.in"}
 USER_AGENT = "MPYojana-PMKISAN-Monitor/1.0 (+https://github.com/vibecoder4u/mp-yojna-scrab)"
@@ -350,12 +352,21 @@ def send_telegram(text: str, token: str, chat_id: str, *, session: Any = request
 def _fetch(session: Any, url: str) -> str:
     if not is_official_url(url):
         raise ValueError(f"Refusing to fetch non-official URL: {url}")
-    response = session.get(url, headers={
+    headers = {
         "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,application/rss+xml,*/*;q=0.8",
         "Accept-Language": "en-IN,en;q=0.9,hi;q=0.8",
-        "Referer": "https://www.pib.gov.in/ViewRss.aspx?lang=1&reg=3",
-    }, timeout=25)
+        "Referer": PIB_RSS_LANDING_URL,
+    }
+    try:
+        response = session.get(url, headers=headers, timeout=25)
+    except requests.exceptions.SSLError as first_error:
+        # Some Ubuntu runners have a newer OS CA bundle than certifi. Retry
+        # with the system trust store, never with certificate verification off.
+        system_ca = Path("/etc/ssl/certs/ca-certificates.crt")
+        if not system_ca.exists():
+            raise first_error
+        response = session.get(url, headers=headers, timeout=25, verify=str(system_ca))
     response.raise_for_status()
     final_url = getattr(response, "url", url) or url
     if not is_official_url(final_url):
@@ -375,6 +386,8 @@ def _first_success(session: Any, urls: Iterable[str], label: str) -> tuple[str, 
 
 def scan_official_sources(*, session: Any = requests) -> tuple[list[dict[str, Any]], list[str]]:
     """Read the official PM-KISAN portal and PIB press-release RSS feed."""
+    if session is requests:
+        session = requests.Session()
     events: list[dict[str, Any]] = []
     successes: list[str] = []
     errors: list[str] = []
@@ -388,12 +401,30 @@ def scan_official_sources(*, session: Any = requests) -> tuple[list[dict[str, An
         errors.append(f"PM-KISAN portal: {exc}")
 
     try:
-        feed_url, feed_text, failed_hosts = _first_success(session, PIB_RSS_URLS, "PIB RSS")
+        # Load the official PIB RSS directory first so ASP.NET session cookies
+        # are retained for the feed request.
+        try:
+            _fetch(session, PIB_RSS_LANDING_URL)
+        except Exception as exc:
+            errors.append(f"PIB RSS directory: {exc}")
+
+        feed_items: list[dict[str, str]] = []
+        feed_url = ""
+        feed_urls = (*PIB_RSS_URLS, PIB_RSS_HINDI_URL)
+        feed_errors: list[str] = []
+        for candidate_url in feed_urls:
+            try:
+                candidate_text = _fetch(session, candidate_url)
+                parsed_items = parse_feed(candidate_text)
+                if not parsed_items:
+                    raise ValueError("PIB feed contained no parsable entries")
+                feed_url, feed_items = candidate_url, parsed_items
+                break
+            except Exception as exc:
+                feed_errors.append(f"{candidate_url}: {exc}")
+        if not feed_url:
+            raise RuntimeError("No official PIB RSS feed could be read: " + " | ".join(feed_errors))
         successes.append(feed_url)
-        errors.extend(failed_hosts)
-        feed_items = parse_feed(feed_text)
-        if not feed_items:
-            raise ValueError("PIB RSS feed contained no parsable entries")
         for item in feed_items[:30]:
             url = item.get("link", "")
             combined = f"{item.get('title', '')} {item.get('description', '')}"
