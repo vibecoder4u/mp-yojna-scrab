@@ -16,6 +16,7 @@ def payload(**overrides):
         "application_url": "https://example.gov.in/apply",
         "application_link_label": "सरकारी आवेदन की जानकारी",
         "application_process": "आवेदन की प्रक्रिया सरकारी पोर्टल पर देखें।",
+        "source_reference_text": "सरकारी सूचना में योजना की पात्रता और आवेदन प्रक्रिया का विवरण दिया गया है।",
         "source_checked_on": "2026-12-20",
         "purpose": "किसानों के लिए",
     }
