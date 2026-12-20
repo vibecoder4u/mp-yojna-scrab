@@ -36,6 +36,21 @@ try:
 except ImportError:  # PDF extraction remains optional for local minimal installs.
     PdfReader = None  # type: ignore[assignment,misc]
 
+try:
+    import fitz  # PyMuPDF: render scanned PDF pages for OCR.
+except ImportError:
+    fitz = None  # type: ignore[assignment]
+
+try:
+    import pytesseract
+except ImportError:
+    pytesseract = None  # type: ignore[assignment]
+
+try:
+    from PIL import Image
+except ImportError:
+    Image = None  # type: ignore[assignment,misc]
+
 REGISTRY_DEFAULT = Path("data/official_sources.json")
 STATE_DEFAULT = Path("data/source_monitor_state.json")
 QUEUE_DEFAULT = Path("data/source_review_queue.json")
@@ -202,18 +217,62 @@ def _resources_from_text(text: str, links: list[str] | None = None) -> list[dict
     return resources
 
 
-def _extract_pdf(raw: bytes) -> tuple[str, str, list[str]]:
+def _extract_pdf(raw: bytes) -> tuple[str, str, list[str], bool]:
+    """Extract selectable PDF text, then OCR scanned pages when tools exist.
+
+    OCR is deliberately bounded to 25 pages. The workflow installs Hindi and
+    English Tesseract language packs. A failure is explicit; we never publish
+    a blank/guessed interpretation of a scanned document.
+    """
     if PdfReader is None:
         raise SourceFetchError("PDF received but pypdf is not installed")
     try:
         reader = PdfReader(io.BytesIO(raw), strict=False)
+        pdf_pages = list(reader.pages[:80])
         pages: list[str] = []
-        for page in reader.pages[:80]:
-            pages.append(page.extract_text(extraction_mode="layout") or page.extract_text() or "")
+        ocr_page_indexes: list[int] = []
+        for index, page in enumerate(pdf_pages):
+            page_text = page.extract_text(extraction_mode="layout") or page.extract_text() or ""
+            pages.append(page_text)
+            if len(normalise_text(page_text)) < 45:
+                ocr_page_indexes.append(index)
         text = normalise_text("\n".join(pages))
-        if not text:
-            raise SourceFetchError("PDF contains no selectable text; OCR/manual review is needed")
-        return "", text, []
+        if not ocr_page_indexes:
+            if not text:
+                raise SourceFetchError("PDF contains no readable text")
+            return "", text, [], False
+
+        if fitz is None or pytesseract is None or Image is None:
+            if text:
+                return "", text, [], False
+            raise SourceFetchError(
+                "PDF is scanned and OCR dependencies are unavailable; install PyMuPDF, Pillow and pytesseract"
+            )
+
+        ocr_pages: list[str] = []
+        try:
+            rendered = fitz.open(stream=raw, filetype="pdf")
+            for index in ocr_page_indexes[:25]:
+                if index >= len(rendered):
+                    continue
+                page = rendered[index]
+                pixmap = page.get_pixmap(matrix=fitz.Matrix(1.8, 1.8), alpha=False)
+                image = Image.open(io.BytesIO(pixmap.tobytes("png")))
+                # Hindi + English is important for MP and central notices.
+                # The GitHub workflow installs both language packs.
+                page_text = pytesseract.image_to_string(image, lang="hin+eng", config="--psm 6")
+                if normalise_text(page_text):
+                    ocr_pages.append(page_text)
+            rendered.close()
+        except Exception as exc:
+            if text:
+                return "", text, [], False
+            raise SourceFetchError(f"Scanned PDF OCR failed: {exc}") from exc
+
+        combined = normalise_text("\n".join(pages + ocr_pages))
+        if len(combined) < 30:
+            raise SourceFetchError("PDF contains no selectable text and OCR returned no readable text")
+        return "", combined, [], bool(ocr_pages)
     except SourceFetchError:
         raise
     except Exception as exc:
@@ -237,9 +296,9 @@ def _decode_response(response: Any, original_url: str, retrieval_method: str) ->
     resources: list[dict[str, str]] = []
     feed_entries: list[dict[str, str]] = []
     if is_pdf:
-        title, text, headings = _extract_pdf(raw)
+        title, text, headings, ocr_used = _extract_pdf(raw)
         links = []
-        kind = "pdf"
+        kind = "pdf_ocr" if ocr_used else "pdf"
     else:
         decoded = raw.decode(getattr(response, "encoding", None) or "utf-8", errors="replace")
         looks_like_feed = bool(
