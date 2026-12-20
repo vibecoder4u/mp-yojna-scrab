@@ -211,6 +211,19 @@ def source_health():
     summary = state.get("last_scan_summary") or {}
     if not isinstance(summary, dict):
         summary = {}
+    else:
+        summary = dict(summary)
+    # Queue edits are persisted independently of the last source scan. Report
+    # the live queue count so a manually dismissed false positive is not shown
+    # as still awaiting review.
+    if SOURCE_QUEUE_PATH.exists():
+        try:
+            current_queue = json.loads(SOURCE_QUEUE_PATH.read_text(encoding="utf-8"))
+            current_items = current_queue.get("items", []) if isinstance(current_queue, dict) else []
+            if isinstance(current_items, list):
+                summary["review_candidates"] = len(current_items)
+        except (OSError, json.JSONDecodeError):
+            pass
     failures = []
     for item in state.get("last_source_log", []):
         if not isinstance(item, dict) or item.get("status") != "fetch_failed":
