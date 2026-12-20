@@ -14,6 +14,7 @@ from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field, HttpUrl
 
 from hindi_writer import render_hindi_posts
+from change_tracker import revision_hash
 
 load_dotenv()
 DB_PATH = Path(os.getenv("DATABASE_PATH", "data/mp_yojana.db"))
@@ -47,6 +48,8 @@ CREATE TABLE IF NOT EXISTS publications (
  platform TEXT NOT NULL,
  message_id TEXT DEFAULT '',
  published_at TEXT NOT NULL,
+ revision_hash TEXT DEFAULT '',
+ publication_status TEXT NOT NULL DEFAULT 'sent',
  FOREIGN KEY(scheme_id) REFERENCES schemes(id)
 );
 """
@@ -64,6 +67,18 @@ def db():
         for column in ("application_link_label", "application_process", "source_reference_text"):
             if column not in existing:
                 conn.execute(f"ALTER TABLE schemes ADD COLUMN {column} TEXT DEFAULT ''")
+        publication_columns = {row["name"] for row in conn.execute("PRAGMA table_info(publications)")}
+        for column, definition in (
+            ("revision_hash", "TEXT DEFAULT ''"),
+            ("publication_status", "TEXT NOT NULL DEFAULT 'sent'"),
+        ):
+            if column not in publication_columns:
+                conn.execute(f"ALTER TABLE publications ADD COLUMN {column} {definition}")
+        conn.execute("""
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_publications_unique_revision
+            ON publications(scheme_id, platform, revision_hash)
+            WHERE revision_hash <> ''
+        """)
         yield conn
         conn.commit()
     finally:
@@ -177,18 +192,61 @@ def publish(scheme_id: int):
         if not s["approved"]:
             raise HTTPException(409, "Only approved schemes can be published")
         tg, _ = render_posts(s)
+        current_revision = revision_hash(s)
+        existing = conn.execute(
+            """SELECT publication_status, message_id FROM publications
+               WHERE scheme_id=? AND platform='telegram' AND revision_hash=?""",
+            (scheme_id, current_revision),
+        ).fetchone()
+        if existing:
+            if existing["publication_status"] == "pending":
+                raise HTTPException(409, "A publish attempt is pending or its delivery is uncertain. Check the channel before retrying.")
+            if existing["publication_status"] == "sent":
+                raise HTTPException(409, "This exact scheme version has already been published.")
+            raise HTTPException(409, "This scheme version has a previous publish record; review it before retrying.")
+
+        reserved_at = datetime.now(timezone.utc).isoformat()
+        try:
+            conn.execute(
+                """INSERT INTO publications(scheme_id,platform,message_id,published_at,revision_hash,publication_status)
+                   VALUES(?,?,?,?,?,'pending')""",
+                (scheme_id, "telegram", "", reserved_at, current_revision),
+            )
+            # Persist the reservation before calling Telegram. If the network
+            # drops after Telegram accepts the message, a retry must not duplicate it.
+            conn.commit()
+        except sqlite3.IntegrityError:
+            raise HTTPException(409, "This scheme version is already reserved for publishing.")
+
+    try:
         response = requests.post(
             f"https://api.telegram.org/bot{token}/sendMessage",
             json={"chat_id": chat_id, "text": tg, "disable_web_page_preview": False},
             timeout=20,
         )
-        if not response.ok:
-            raise HTTPException(502, f"Telegram API error: {response.text[:300]}")
-        result = response.json().get("result", {})
-        msg_id = str(result.get("message_id", ""))
-        conn.execute("INSERT INTO publications(scheme_id,platform,message_id,published_at) VALUES(?,?,?,?)",
-                     (scheme_id, "telegram", msg_id, datetime.now(timezone.utc).isoformat()))
-        return {"published": True, "message_id": msg_id}
+    except requests.RequestException as exc:
+        # Keep the reservation: Telegram may have accepted the message before
+        # the connection failed. A human should check the channel first.
+        raise HTTPException(502, "Telegram delivery is uncertain. Check the channel before attempting another send.") from exc
+
+    if not response.ok:
+        with db() as conn:
+            conn.execute(
+                """DELETE FROM publications
+                   WHERE scheme_id=? AND platform='telegram' AND revision_hash=? AND publication_status='pending'""",
+                (scheme_id, current_revision),
+            )
+        raise HTTPException(502, f"Telegram API error: {response.text[:300]}")
+
+    result = response.json().get("result", {})
+    msg_id = str(result.get("message_id", ""))
+    with db() as conn:
+        conn.execute(
+            """UPDATE publications SET message_id=?, publication_status='sent', published_at=?
+               WHERE scheme_id=? AND platform='telegram' AND revision_hash=? AND publication_status='pending'""",
+            (msg_id, datetime.now(timezone.utc).isoformat(), scheme_id, current_revision),
+        )
+    return {"published": True, "message_id": msg_id, "revision": current_revision}
 
 @app.get("/", response_class=HTMLResponse)
 def dashboard():
