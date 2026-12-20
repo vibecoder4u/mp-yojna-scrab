@@ -21,6 +21,7 @@ from change_tracker import revision_hash
 load_dotenv()
 DB_PATH = Path(os.getenv("DATABASE_PATH", "data/mp_yojana.db"))
 SOURCE_QUEUE_PATH = Path(os.getenv("SOURCE_REVIEW_QUEUE_PATH", "data/source_review_queue.json"))
+SOURCE_STATE_PATH = Path(os.getenv("SOURCE_MONITOR_STATE_PATH", "data/source_monitor_state.json"))
 app = FastAPI(title="MP Yojana", version="0.1.0", description="Verified scheme publishing desk")
 
 SCHEMA = """
@@ -188,6 +189,51 @@ def list_source_candidates():
         row["local_publication_status"] = published.get(row.get("candidate_id"), "not_published")
         result.append(row)
     return result
+
+
+@app.get("/api/source-health")
+def source_health():
+    """Expose scan freshness, coverage and source failures to the local dashboard."""
+    if not SOURCE_STATE_PATH.exists():
+        return {
+            "available": False,
+            "status": "not_run",
+            "last_scan_at": None,
+            "summary": {},
+            "fetch_failures": [],
+        }
+    try:
+        state = json.loads(SOURCE_STATE_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise HTTPException(500, f"Cannot read source monitor state: {exc}") from exc
+    if not isinstance(state, dict):
+        raise HTTPException(500, "Source monitor state has an invalid structure")
+    summary = state.get("last_scan_summary") or {}
+    if not isinstance(summary, dict):
+        summary = {}
+    failures = []
+    for item in state.get("last_source_log", []):
+        if not isinstance(item, dict) or item.get("status") != "fetch_failed":
+            continue
+        url = str(item.get("url") or "")
+        host = url.split("/", 3)[2].lower() if url.startswith("https://") else ""
+        if not any(host.endswith(suffix) for suffix in (".gov.in", ".nic.in", ".mpdage.org")):
+            continue
+        failures.append({
+            "scheme_id": str(item.get("scheme_id") or ""),
+            "url": url,
+            "error": str(item.get("error") or "Source fetch failed")[:400],
+        })
+    failed_count = int(summary.get("sources_failed") or len(failures))
+    ok_count = int(summary.get("sources_ok") or 0)
+    status = "healthy" if ok_count and not failed_count else ("partial" if ok_count else "unavailable")
+    return {
+        "available": True,
+        "status": status,
+        "last_scan_at": state.get("last_scan_at"),
+        "summary": summary,
+        "fetch_failures": failures[:20],
+    }
 
 
 @app.post("/api/source-candidates/{candidate_id}/publish")
@@ -395,7 +441,7 @@ button.secondary{background:#46545e}pre{white-space:pre-wrap;overflow-wrap:anywh
 @media(max-width:760px){.grid{grid-template-columns:1fr}}
 </style><header><h1>MP Yojana — Scheme Publishing Desk</h1><div>मध्य प्रदेश की योजनाओं की जानकारी • स्रोत पहले, प्रकाशन बाद में</div></header>
 <main>
-<section class="card"><h2>स्वचालित सरकारी स्रोत अपडेट</h2><p class="muted">सरकारी वेबसाइट/नोटिस में बदलाव मिलने पर यहाँ हिंदी समीक्षा-मसौदा दिखेगा। मूल सरकारी स्रोत जाँचने के बाद ही प्रकाशित करें।</p><div id="sourceItems">स्कैन से प्राप्त अपडेट लोड हो रहे हैं…</div><button class="secondary" onclick="loadSources()">अपडेट सूची ताज़ा करें</button></section>
+<section class="card"><h2>स्वचालित सरकारी स्रोत अपडेट</h2><p class="muted">सरकारी वेबसाइट/नोटिस में बदलाव मिलने पर यहाँ हिंदी समीक्षा-मसौदा दिखेगा। मूल सरकारी स्रोत जाँचने के बाद ही प्रकाशित करें।</p><div id="sourceHealth" class="muted">स्कैन की स्थिति लोड हो रही है…</div><button class="secondary" onclick="loadSourceHealth()">स्रोत स्थिति ताज़ा करें</button><div id="sourceItems">स्कैन से प्राप्त अपडेट लोड हो रहे हैं…</div><button class="secondary" onclick="loadSources()">अपडेट सूची ताज़ा करें</button></section>
 <div class="grid" style="margin-top:18px"><section class="card"><h2>नई योजना जोड़ें</h2><form id="f">
 <label>योजना का नाम *</label><input name="name" required>
 <label>विभाग</label><input name="department">
@@ -426,6 +472,24 @@ async function choose(id){selected=id;let r=await fetch('/api/schemes/'+id+'/pos
 async function approve(){if(!selected)return alert('पहले योजना चुनें');let r=await fetch('/api/schemes/'+selected+'/approve',{method:'POST'}),j=await r.json();alert(r.ok?'योजना मंजूर हुई':(j.detail||'त्रुटि'));load()}
 async function publish(){if(!selected)return alert('पहले योजना चुनें');let r=await fetch('/api/schemes/'+selected+'/publish',{method:'POST'}),j=await r.json();alert(r.ok?'Telegram पर प्रकाशित हुई। Message ID: '+j.message_id:(j.detail||'त्रुटि'))}
 function copyText(id){navigator.clipboard.writeText(document.getElementById(id).textContent)}
+async function loadSourceHealth(){
+ let box=document.getElementById('sourceHealth');
+ try{
+  let r=await fetch('/api/source-health'),j=await r.json();
+  if(!r.ok) throw new Error(j.detail||'स्थिति लोड नहीं हुई');
+  if(!j.available){box.textContent='अभी तक कोई स्रोत स्कैन रिकॉर्ड उपलब्ध नहीं है।';return}
+  let s=j.summary||{}, status=j.status==='healthy'?'सभी स्रोत उपलब्ध':(j.status==='partial'?'कुछ स्रोत उपलब्ध नहीं हैं':'कोई स्रोत उपलब्ध नहीं');
+  let dateText=j.last_scan_at?new Date(j.last_scan_at).toLocaleString('hi-IN'):'उपलब्ध नहीं';
+  let html='<p><b>अंतिम स्कैन:</b> '+esc(dateText)+'<br><b>स्थिति:</b> '+esc(status)+'</p>';
+  html+='<p><b>सफल स्रोत:</b> '+esc(s.sources_ok||0)+' / '+esc(s.sources_total||0)+' · <b>विफल:</b> '+esc(s.sources_failed||0)+' · <b>बदले:</b> '+esc(s.changed_sources||0)+' · <b>समीक्षा:</b> '+esc(s.review_candidates||0)+' · <b>OCR PDF:</b> '+esc(s.pdf_ocr_sources||0)+'</p>';
+  if((j.fetch_failures||[]).length){
+   html+='<details><summary>विफल स्रोत देखें ('+j.fetch_failures.length+')</summary><ul>';
+   html+=j.fetch_failures.map(x=>'<li><b>'+esc(x.scheme_id)+'</b> · <a href="'+esc(x.url)+'" target="_blank" rel="noopener">मूल स्रोत</a><br>'+esc(x.error)+'</li>').join('');
+   html+='</ul></details>';
+  }
+  box.innerHTML=html;
+ }catch(e){box.textContent='स्रोत स्थिति उपलब्ध नहीं: '+e.message}
+}
 async function loadSources(){
  let box=document.getElementById('sourceItems');
  try{
@@ -461,5 +525,6 @@ async function publishSourceCandidate(id){
  if(r.ok)loadSources();
 }
 load();
+loadSourceHealth();
 loadSources();
 </script></html>""")
