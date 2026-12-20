@@ -1,8 +1,8 @@
 """Compose original, concise Hindi scheme posts from verified structured facts.
 
-The source page's raw body is deliberately never consumed by this module.
-Editors/AI may extract facts upstream, but each value passed here must be
-a checked, simplified Hindi summary backed by an official source.
+The source page's raw body is never shown in the post. A short source excerpt
+may be supplied only for verbatim-copy detection. Each public fact field must
+already be a checked, simplified Hindi summary backed by an official source.
 """
 from __future__ import annotations
 
