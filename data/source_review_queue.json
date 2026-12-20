@@ -1,6 +1,192 @@
 {
   "items": [
     {
+      "candidate_id": "74b28b733f41ae0eb84ee314a8eb13fdff2368ab8c0d2b884eac016089f4e069",
+      "change_type": "government_notice_changed",
+      "detected_at": "2026-12-20T07:46:18+00:00",
+      "draft_telegram_hi": "📢 प्रधानमंत्री किसान सम्मान निधि (PM-KISAN)\n\nयोजना से संबंधित एक सरकारी पेज/नोटिस में बदलाव मिला है।\nइससे अपने-आप यह साबित नहीं होता कि आवेदन खुले हैं या लाभ/किस्त की नई घोषणा हुई है।\n\n🔗 मूल सरकारी सूचना: https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2352036\n\n⚠️ यह स्वचालित समीक्षा-मसौदा है। कोई तारीख, राशि या आवेदन-स्थिति लिखने से पहले मूल आदेश/नोटिस खोलकर उसका संदर्भ जाँचें।",
+      "draft_whatsapp_hi": "📢 प्रधानमंत्री किसान सम्मान निधि (PM-KISAN)\n\nयोजना से संबंधित एक सरकारी पेज/नोटिस में बदलाव मिला है।\nइससे अपने-आप यह साबित नहीं होता कि आवेदन खुले हैं या लाभ/किस्त की नई घोषणा हुई है।\n\n🔗 मूल सरकारी सूचना: https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2352036\n\n⚠️ यह स्वचालित समीक्षा-मसौदा है। कोई तारीख, राशि या आवेदन-स्थिति लिखने से पहले मूल आदेश/नोटिस खोलकर उसका संदर्भ जाँचें।",
+      "event_candidates": [],
+      "evidence_note": "यह आधिकारिक स्रोत/नोटिस स्वचालित रूप से निकाला गया है। तारीख, राशि, पात्रता और लागू होने की स्थिति मूल दस्तावेज़ में जाँचें।",
+      "facts": {
+        "amount_evidence": [],
+        "amounts_found": [],
+        "application_evidence": [],
+        "benefit_evidence": [],
+        "date_evidence": [],
+        "dates_found": [],
+        "deadline_evidence": [],
+        "eligibility_evidence": [],
+        "evidence_snippets": []
+      },
+      "parent_source_url": "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3",
+      "publication_status": "review_required",
+      "resource_type": "official_notice",
+      "retrieval_method": "reader_proxy",
+      "scheme_id": "pm-kisan",
+      "scheme_name_hi": "प्रधानमंत्री किसान सम्मान निधि (PM-KISAN)",
+      "source_published_at": "",
+      "source_url": "https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2352036",
+      "title": "प्रधानमंत्री ने राजस्थान के नागौर में घटी दुर्घटना में लोगों की मृत्यु पर शोक व्यक्त किया"
+    },
+    {
+      "candidate_id": "a00fb672e46faeaf953128aa0506fc55d29082b874adc93a1c813cf9c35256d8",
+      "change_type": "government_notice_changed",
+      "detected_at": "2026-12-20T07:46:18+00:00",
+      "draft_telegram_hi": "📢 प्रधानमंत्री किसान सम्मान निधि (PM-KISAN)\n\nयोजना से संबंधित एक सरकारी पेज/नोटिस में बदलाव मिला है।\nइससे अपने-आप यह साबित नहीं होता कि आवेदन खुले हैं या लाभ/किस्त की नई घोषणा हुई है।\n\n🎁 लाभ/राशि से जुड़ा अंश समीक्षा के लिए उपलब्ध है।\n\n🔗 मूल सरकारी सूचना: https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2352035\n\n⚠️ यह स्वचालित समीक्षा-मसौदा है। कोई तारीख, राशि या आवेदन-स्थिति लिखने से पहले मूल आदेश/नोटिस खोलकर उसका संदर्भ जाँचें।",
+      "draft_whatsapp_hi": "📢 प्रधानमंत्री किसान सम्मान निधि (PM-KISAN)\n\nयोजना से संबंधित एक सरकारी पेज/नोटिस में बदलाव मिला है।\nइससे अपने-आप यह साबित नहीं होता कि आवेदन खुले हैं या लाभ/किस्त की नई घोषणा हुई है।\n\n🎁 लाभ/राशि से जुड़ा अंश समीक्षा के लिए उपलब्ध है।\n\n🔗 मूल सरकारी सूचना: https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2352035\n\n⚠️ यह स्वचालित समीक्षा-मसौदा है। कोई तारीख, राशि या आवेदन-स्थिति लिखने से पहले मूल आदेश/नोटिस खोलकर उसका संदर्भ जाँचें।",
+      "event_candidates": [],
+      "evidence_note": "यह आधिकारिक स्रोत/नोटिस स्वचालित रूप से निकाला गया है। तारीख, राशि, पात्रता और लागू होने की स्थिति मूल दस्तावेज़ में जाँचें।",
+      "facts": {
+        "amount_evidence": [],
+        "amounts_found": [],
+        "application_evidence": [],
+        "benefit_evidence": [
+          "### प्रधानमंत्री ने गीता के ज्ञान के शाश्वत आश्रय और संबल प्रदान करने की शक्ति को रेखांकित करते हुए संस्कृत सुभाषितम् साझा किया।"
+        ],
+        "date_evidence": [],
+        "dates_found": [],
+        "deadline_evidence": [],
+        "eligibility_evidence": [],
+        "evidence_snippets": [
+          "### प्रधानमंत्री ने गीता के ज्ञान के शाश्वत आश्रय और संबल प्रदान करने की शक्ति को रेखांकित करते हुए संस्कृत सुभाषितम् साझा किया।"
+        ]
+      },
+      "parent_source_url": "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3",
+      "publication_status": "review_required",
+      "resource_type": "official_notice",
+      "retrieval_method": "reader_proxy",
+      "scheme_id": "pm-kisan",
+      "scheme_name_hi": "प्रधानमंत्री किसान सम्मान निधि (PM-KISAN)",
+      "source_published_at": "",
+      "source_url": "https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2352035",
+      "title": "प्रधानमंत्री ने गीता जयंती पर नागरिकों को शुभकामनाएँ दीं"
+    },
+    {
+      "candidate_id": "4a1de5ac425542dc90e867462b361ed9269b6723adfeb377a2d396e39a7a1a52",
+      "change_type": "government_notice_changed",
+      "detected_at": "2026-12-20T07:46:18+00:00",
+      "draft_telegram_hi": "📢 प्रधानमंत्री किसान सम्मान निधि (PM-KISAN)\n\nयोजना से संबंधित एक सरकारी पेज/नोटिस में बदलाव मिला है।\nइससे अपने-आप यह साबित नहीं होता कि आवेदन खुले हैं या लाभ/किस्त की नई घोषणा हुई है।\n\n🎁 लाभ/राशि से जुड़ा अंश समीक्षा के लिए उपलब्ध है।\n\n🔗 मूल सरकारी सूचना: https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2352035\n\n⚠️ यह स्वचालित समीक्षा-मसौदा है। कोई तारीख, राशि या आवेदन-स्थिति लिखने से पहले मूल आदेश/नोटिस खोलकर उसका संदर्भ जाँचें।",
+      "draft_whatsapp_hi": "📢 प्रधानमंत्री किसान सम्मान निधि (PM-KISAN)\n\nयोजना से संबंधित एक सरकारी पेज/नोटिस में बदलाव मिला है।\nइससे अपने-आप यह साबित नहीं होता कि आवेदन खुले हैं या लाभ/किस्त की नई घोषणा हुई है।\n\n🎁 लाभ/राशि से जुड़ा अंश समीक्षा के लिए उपलब्ध है।\n\n🔗 मूल सरकारी सूचना: https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2352035\n\n⚠️ यह स्वचालित समीक्षा-मसौदा है। कोई तारीख, राशि या आवेदन-स्थिति लिखने से पहले मूल आदेश/नोटिस खोलकर उसका संदर्भ जाँचें।",
+      "event_candidates": [],
+      "evidence_note": "यह आधिकारिक स्रोत/नोटिस स्वचालित रूप से निकाला गया है। तारीख, राशि, पात्रता और लागू होने की स्थिति मूल दस्तावेज़ में जाँचें।",
+      "facts": {
+        "amount_evidence": [],
+        "amounts_found": [],
+        "application_evidence": [],
+        "benefit_evidence": [
+          "### प्रधानमंत्री ने गीता के ज्ञान के शाश्वत आश्रय और संबल प्रदान करने की शक्ति को रेखांकित करते हुए संस्कृत सुभाषितम् साझा किया।"
+        ],
+        "date_evidence": [],
+        "dates_found": [],
+        "deadline_evidence": [],
+        "eligibility_evidence": [],
+        "evidence_snippets": [
+          "### प्रधानमंत्री ने गीता के ज्ञान के शाश्वत आश्रय और संबल प्रदान करने की शक्ति को रेखांकित करते हुए संस्कृत सुभाषितम् साझा किया।"
+        ]
+      },
+      "parent_source_url": "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3",
+      "publication_status": "review_required",
+      "resource_type": "official_notice",
+      "retrieval_method": "reader_proxy",
+      "scheme_id": "pm-kisan",
+      "scheme_name_hi": "प्रधानमंत्री किसान सम्मान निधि (PM-KISAN)",
+      "source_published_at": "",
+      "source_url": "https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2352035",
+      "title": "प्रधानमंत्री ने गीता जयंती पर नागरिकों को शुभकामनाएँ दीं"
+    },
+    {
+      "candidate_id": "10a211a058bcefdfab81ff903ccdca6351f8312366c649fd7c82c0a3fd65faa2",
+      "change_type": "government_notice_changed",
+      "detected_at": "2026-12-20T07:46:18+00:00",
+      "draft_telegram_hi": "📢 प्रधानमंत्री किसान सम्मान निधि (PM-KISAN)\n\nयोजना से संबंधित एक सरकारी पेज/नोटिस में बदलाव मिला है।\nइससे अपने-आप यह साबित नहीं होता कि आवेदन खुले हैं या लाभ/किस्त की नई घोषणा हुई है।\n\n🔗 मूल सरकारी सूचना: https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2352036\n\n⚠️ यह स्वचालित समीक्षा-मसौदा है। कोई तारीख, राशि या आवेदन-स्थिति लिखने से पहले मूल आदेश/नोटिस खोलकर उसका संदर्भ जाँचें।",
+      "draft_whatsapp_hi": "📢 प्रधानमंत्री किसान सम्मान निधि (PM-KISAN)\n\nयोजना से संबंधित एक सरकारी पेज/नोटिस में बदलाव मिला है।\nइससे अपने-आप यह साबित नहीं होता कि आवेदन खुले हैं या लाभ/किस्त की नई घोषणा हुई है।\n\n🔗 मूल सरकारी सूचना: https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2352036\n\n⚠️ यह स्वचालित समीक्षा-मसौदा है। कोई तारीख, राशि या आवेदन-स्थिति लिखने से पहले मूल आदेश/नोटिस खोलकर उसका संदर्भ जाँचें।",
+      "event_candidates": [],
+      "evidence_note": "यह आधिकारिक स्रोत/नोटिस स्वचालित रूप से निकाला गया है। तारीख, राशि, पात्रता और लागू होने की स्थिति मूल दस्तावेज़ में जाँचें।",
+      "facts": {
+        "amount_evidence": [],
+        "amounts_found": [],
+        "application_evidence": [],
+        "benefit_evidence": [],
+        "date_evidence": [],
+        "dates_found": [],
+        "deadline_evidence": [],
+        "eligibility_evidence": [],
+        "evidence_snippets": []
+      },
+      "parent_source_url": "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=2&Regid=3",
+      "publication_status": "review_required",
+      "resource_type": "official_notice",
+      "retrieval_method": "reader_proxy",
+      "scheme_id": "pm-kisan",
+      "scheme_name_hi": "प्रधानमंत्री किसान सम्मान निधि (PM-KISAN)",
+      "source_published_at": "",
+      "source_url": "https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2352036",
+      "title": "प्रधानमंत्री ने राजस्थान के नागौर में घटी दुर्घटना में लोगों की मृत्यु पर शोक व्यक्त किया"
+    },
+    {
+      "candidate_id": "4436dec3fe54a80f459af428ccc8c2d44822c006ab6eb4635b0848efea225109",
+      "change_type": "government_notice_changed",
+      "detected_at": "2026-12-20T07:46:18+00:00",
+      "draft_telegram_hi": "📢 प्रधानमंत्री किसान सम्मान निधि (PM-KISAN)\n\nयोजना से संबंधित एक सरकारी पेज/नोटिस में बदलाव मिला है।\nइससे अपने-आप यह साबित नहीं होता कि आवेदन खुले हैं या लाभ/किस्त की नई घोषणा हुई है।\n\n🎁 लाभ/राशि से जुड़ा अंश समीक्षा के लिए उपलब्ध है।\n\n🔗 मूल सरकारी सूचना: https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2352035\n\n⚠️ यह स्वचालित समीक्षा-मसौदा है। कोई तारीख, राशि या आवेदन-स्थिति लिखने से पहले मूल आदेश/नोटिस खोलकर उसका संदर्भ जाँचें।",
+      "draft_whatsapp_hi": "📢 प्रधानमंत्री किसान सम्मान निधि (PM-KISAN)\n\nयोजना से संबंधित एक सरकारी पेज/नोटिस में बदलाव मिला है।\nइससे अपने-आप यह साबित नहीं होता कि आवेदन खुले हैं या लाभ/किस्त की नई घोषणा हुई है।\n\n🎁 लाभ/राशि से जुड़ा अंश समीक्षा के लिए उपलब्ध है।\n\n🔗 मूल सरकारी सूचना: https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2352035\n\n⚠️ यह स्वचालित समीक्षा-मसौदा है। कोई तारीख, राशि या आवेदन-स्थिति लिखने से पहले मूल आदेश/नोटिस खोलकर उसका संदर्भ जाँचें।",
+      "event_candidates": [],
+      "evidence_note": "यह आधिकारिक स्रोत/नोटिस स्वचालित रूप से निकाला गया है। तारीख, राशि, पात्रता और लागू होने की स्थिति मूल दस्तावेज़ में जाँचें।",
+      "facts": {
+        "amount_evidence": [],
+        "amounts_found": [],
+        "application_evidence": [],
+        "benefit_evidence": [
+          "### प्रधानमंत्री ने गीता के ज्ञान के शाश्वत आश्रय और संबल प्रदान करने की शक्ति को रेखांकित करते हुए संस्कृत सुभाषितम् साझा किया।"
+        ],
+        "date_evidence": [],
+        "dates_found": [],
+        "deadline_evidence": [],
+        "eligibility_evidence": [],
+        "evidence_snippets": [
+          "### प्रधानमंत्री ने गीता के ज्ञान के शाश्वत आश्रय और संबल प्रदान करने की शक्ति को रेखांकित करते हुए संस्कृत सुभाषितम् साझा किया।"
+        ]
+      },
+      "parent_source_url": "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=2&Regid=3",
+      "publication_status": "review_required",
+      "resource_type": "official_notice",
+      "retrieval_method": "reader_proxy",
+      "scheme_id": "pm-kisan",
+      "scheme_name_hi": "प्रधानमंत्री किसान सम्मान निधि (PM-KISAN)",
+      "source_published_at": "",
+      "source_url": "https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2352035",
+      "title": "प्रधानमंत्री ने गीता जयंती पर नागरिकों को शुभकामनाएँ दीं"
+    },
+    {
+      "candidate_id": "0331e4058b519d5505b830f97a72f41466850739b3bc08c827835efc947502f5",
+      "change_type": "government_notice_changed",
+      "detected_at": "2026-12-20T07:46:18+00:00",
+      "draft_telegram_hi": "📢 प्रधानमंत्री किसान सम्मान निधि (PM-KISAN)\n\nयोजना से संबंधित एक सरकारी पेज/नोटिस में बदलाव मिला है।\nइससे अपने-आप यह साबित नहीं होता कि आवेदन खुले हैं या लाभ/किस्त की नई घोषणा हुई है।\n\n🔗 मूल सरकारी सूचना: https://static.pib.gov.in/WriteReadData/specificdocs/documents/2024/oct/doc2024104408901.pdf\n\n⚠️ यह स्वचालित समीक्षा-मसौदा है। कोई तारीख, राशि या आवेदन-स्थिति लिखने से पहले मूल आदेश/नोटिस खोलकर उसका संदर्भ जाँचें।",
+      "draft_whatsapp_hi": "📢 प्रधानमंत्री किसान सम्मान निधि (PM-KISAN)\n\nयोजना से संबंधित एक सरकारी पेज/नोटिस में बदलाव मिला है।\nइससे अपने-आप यह साबित नहीं होता कि आवेदन खुले हैं या लाभ/किस्त की नई घोषणा हुई है।\n\n🔗 मूल सरकारी सूचना: https://static.pib.gov.in/WriteReadData/specificdocs/documents/2024/oct/doc2024104408901.pdf\n\n⚠️ यह स्वचालित समीक्षा-मसौदा है। कोई तारीख, राशि या आवेदन-स्थिति लिखने से पहले मूल आदेश/नोटिस खोलकर उसका संदर्भ जाँचें।",
+      "event_candidates": [],
+      "evidence_note": "यह आधिकारिक स्रोत/नोटिस स्वचालित रूप से निकाला गया है। तारीख, राशि, पात्रता और लागू होने की स्थिति मूल दस्तावेज़ में जाँचें।",
+      "facts": {
+        "amount_evidence": [],
+        "amounts_found": [],
+        "application_evidence": [],
+        "benefit_evidence": [],
+        "date_evidence": [],
+        "dates_found": [],
+        "deadline_evidence": [],
+        "eligibility_evidence": [],
+        "evidence_snippets": []
+      },
+      "parent_source_url": "https://www.pib.gov.in/ViewRss.aspx?lang=1&reg=48",
+      "publication_status": "review_required",
+      "resource_type": "linked_pdf",
+      "retrieval_method": "reader_proxy",
+      "scheme_id": "pm-kisan",
+      "scheme_name_hi": "प्रधानमंत्री किसान सम्मान निधि (PM-KISAN)",
+      "source_published_at": "",
+      "source_url": "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2024/oct/doc2024104408901.pdf",
+      "title": "URL Source: https://static.pib.gov.in/WriteReadData/specificdocs/documents/2024/oct/doc2024104408901.pdf"
+    },
+    {
       "candidate_id": "c48f77a741b69f10160ee7872148a517b3f5264200dbc17b65baf40509b98ace",
       "change_type": "new_official_notice",
       "detected_at": "2026-12-20T07:41:15+00:00",
@@ -409,5 +595,5 @@
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-12-20T07:41:15+00:00"
+  "updated_at": "2026-12-20T07:46:18+00:00"
 }
