@@ -80,3 +80,14 @@ def test_verbatim_source_phrase_is_rejected(tmp_path):
 def test_source_excerpt_is_required_for_copy_check():
     with pytest.raises(ValueError, match="स्रोत का कम-से-कम 8 शब्दों वाला छोटा अंश"):
         render_hindi_posts(record(source_reference_text=""))
+
+
+@pytest.mark.parametrize("changes, message", [
+    ({"opening_date": "2026-02-30"}, "आवेदन शुरू की तारीख"),
+    ({"closing_date": "20-12-2026"}, "अंतिम तारीख की तारीख"),
+    ({"source_checked_on": "2026-13-01"}, "स्रोत जाँच की तारीख"),
+    ({"opening_date": "2027-02-01", "closing_date": "2027-01-31"}, "अंतिम तारीख"),
+])
+def test_invalid_or_impossible_dates_are_rejected(changes, message):
+    with pytest.raises(ValueError, match=message):
+        render_hindi_posts(record(**changes))
