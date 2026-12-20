@@ -601,7 +601,7 @@ def _candidate_key(url: str, fingerprint: str) -> str:
 
 _NOTICE_LINK = re.compile(
     r"press.?release|notification|notices?|circular|government.?order|office.?order|"
-    r"gazette|announcement|latest.?news|what.?s.?new|download.?notice|pm.?kisan|"
+    r"gazette|announcement|latest.?news|what.?s.?new|download.?notice|"
     r"instal+ment|installment|kist|"
     r"प्रेस विज्ञप्ति|अधिसूचना|परिपत्र|शासन.?आदेश|कार्यालय.?आदेश|नोटिस|सूचना|घोषणा|किस्त",
     re.I,
