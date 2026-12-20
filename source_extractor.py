@@ -29,6 +29,7 @@ from typing import Any
 from urllib.parse import quote, urljoin, urlparse
 
 import requests
+import xml.etree.ElementTree as ET
 
 try:
     from pypdf import PdfReader
@@ -807,9 +808,7 @@ def scan_registry(
                     "evidence_note": "यह आधिकारिक स्रोत/नोटिस स्वचालित रूप से निकाला गया है। तारीख, राशि, पात्रता और लागू होने की स्थिति मूल दस्तावेज़ में जाँचें।",
                 }
                 queue_by_key[candidate["candidate_id"]] = candidate
-            elif change == "baseline":
-                baseline_count += 1
-
+            
             source_log.append({
                 "url": url,
                 "scheme_id": source["scheme_id"],
