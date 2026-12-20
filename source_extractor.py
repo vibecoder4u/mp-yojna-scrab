@@ -383,6 +383,10 @@ def collect_registry_sources(registry_path: Path) -> list[dict[str, str]]:
                 "url": url,
                 "scheme_id": scheme_id,
                 "scheme_name": str(scheme.get("name_hi") or scheme_id),
+                "action_url": str(scheme.get("application_or_service_url") or ""),
+                "action_label_hi": str(scheme.get("action_label_hi") or "सरकारी सेवा / जानकारी देखें"),
+                "beneficiary_status_url": str(scheme.get("beneficiary_status_url") or ""),
+                "beneficiary_status_label_hi": str(scheme.get("beneficiary_status_label_hi") or "लाभार्थी स्थिति देखें"),
             }
     for item in registry.get("discovery_sources", []):
         if not isinstance(item, dict):
@@ -485,12 +489,21 @@ def build_hindi_draft(
     source_url: str,
     facts: dict[str, Any],
     events: list[dict[str, Any]],
+    *,
+    action_url: str = "",
+    action_label_hi: str = "सरकारी सेवा / जानकारी देखें",
+    beneficiary_status_url: str = "",
+    beneficiary_status_label_hi: str = "लाभार्थी स्थिति देखें",
 ) -> str:
     """Build a cautious Hindi review draft without copying source paragraphs."""
     if events:
         try:
             from pmkisan_instalment_monitor import format_hindi_alert
             draft = format_hindi_alert(events[0])
+            if beneficiary_status_url:
+                draft += f"\n{beneficiary_status_label_hi}: {beneficiary_status_url}"
+            elif action_url:
+                draft += f"\n{action_label_hi}: {action_url}"
             return draft + "\n\n⚠️ स्वचालित मसौदा: मूल सरकारी सूचना खोलकर तारीख और घोषणा की पुष्टि के बाद ही प्रकाशित करें।"
         except Exception:
             pass
@@ -512,6 +525,12 @@ def build_hindi_draft(
     lines.extend([
         "",
         f"🔗 मूल सरकारी सूचना: {source_url}",
+    ])
+    if action_url:
+        lines.append(f"🔗 {action_label_hi}: {action_url}")
+    if beneficiary_status_url:
+        lines.append(f"🔎 {beneficiary_status_label_hi}: {beneficiary_status_url}")
+    lines.extend([
         "",
         "⚠️ यह स्वचालित समीक्षा-मसौदा है। कोई तारीख, राशि या आवेदन-स्थिति लिखने से पहले मूल आदेश/नोटिस खोलकर उसका संदर्भ जाँचें।",
     ])
@@ -734,6 +753,10 @@ def scan_registry(
                 "resource_type": resource_type,
                 "parent_url": source["url"],
                 "parent_page_changed": parent_changed,
+                "action_url": source.get("action_url", ""),
+                "action_label_hi": source.get("action_label_hi", "सरकारी सेवा / जानकारी देखें"),
+                "beneficiary_status_url": source.get("beneficiary_status_url", ""),
+                "beneficiary_status_label_hi": source.get("beneficiary_status_label_hi", "लाभार्थी स्थिति देखें"),
             }
             if resource.get("published_at"):
                 discovered["published_at"] = str(resource["published_at"])[:100]
@@ -835,11 +858,27 @@ def scan_registry(
                     "resource_type": source.get("resource_type", extracted["kind"]),
                     "parent_source_url": source.get("parent_url", ""),
                     "source_published_at": source.get("published_at", ""),
+                    "action_url": source.get("action_url", ""),
+                    "action_label_hi": source.get("action_label_hi", "सरकारी सेवा / जानकारी देखें"),
+                    "beneficiary_status_url": source.get("beneficiary_status_url", ""),
+                    "beneficiary_status_label_hi": source.get("beneficiary_status_label_hi", "लाभार्थी स्थिति देखें"),
                     "publication_status": "review_required",
                     "facts": facts,
                     "event_candidates": events,
-                    "draft_telegram_hi": build_hindi_draft(source["scheme_name"], url, facts, events),
-                    "draft_whatsapp_hi": build_hindi_draft(source["scheme_name"], url, facts, events),
+                    "draft_telegram_hi": build_hindi_draft(
+                        source["scheme_name"], url, facts, events,
+                        action_url=source.get("action_url", ""),
+                        action_label_hi=source.get("action_label_hi", "सरकारी सेवा / जानकारी देखें"),
+                        beneficiary_status_url=source.get("beneficiary_status_url", ""),
+                        beneficiary_status_label_hi=source.get("beneficiary_status_label_hi", "लाभार्थी स्थिति देखें"),
+                    ),
+                    "draft_whatsapp_hi": build_hindi_draft(
+                        source["scheme_name"], url, facts, events,
+                        action_url=source.get("action_url", ""),
+                        action_label_hi=source.get("action_label_hi", "सरकारी सेवा / जानकारी देखें"),
+                        beneficiary_status_url=source.get("beneficiary_status_url", ""),
+                        beneficiary_status_label_hi=source.get("beneficiary_status_label_hi", "लाभार्थी स्थिति देखें"),
+                    ),
                     "evidence_note": "यह आधिकारिक स्रोत/नोटिस स्वचालित रूप से निकाला गया है। तारीख, राशि, पात्रता और लागू होने की स्थिति मूल दस्तावेज़ में जाँचें।",
                 }
                 queue_by_key[candidate["candidate_id"]] = candidate
