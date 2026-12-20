@@ -47,3 +47,18 @@ These are discovery links, not proof that a particular application window is ope
 
 ## Current limitations
 This first milestone is a local admin dashboard and manual fact-entry workflow. It does not yet crawl portals, extract PDF notices, schedule deadline reminders, or automatically publish unreviewed content. Those are planned follow-on modules. No paid AI API is required.
+
+
+## Official sources and Hindi publishing safeguards
+
+The initial source registry is maintained at `data/official_sources.json`. It separates a scheme-information page from the actual application, registration, beneficiary-status or service destination. It records whether application windows are unverified, seasonal, round-specific or district-event-specific. The registry is a starting set for manual review, not a claim that every listed scheme is currently open.
+
+Read `EDITORIAL_POLICY.md` before preparing posts. The publishing workflow must create a short, original Hindi explanation from structured, verified facts. Do not paste full government pages, PDFs, notices or news articles into a post.
+
+The `hindi_writer.py` module:
+- creates separate Telegram and WhatsApp versions in Hindi;
+- includes a labelled official action/service link and the original government source link;
+- refuses non-Hindi editorial fields and non-HTTPS/non-government links;
+- never treats an empty application window as an open application period.
+
+A source URL being reachable does not mean that applications are open. A current dated official notice is required before stating an opening date, deadline, extension or "apply now". Items without that evidence remain in manual review.
