@@ -1,5 +1,107 @@
 {
-  "items": [],
+  "items": [
+    {
+      "candidate_id": "95e2d2fd0c50d76257e86a29404582fac9171de5a48fc06ebe951610665a2b6c",
+      "change_type": "government_source_changed",
+      "detected_at": "2026-12-20T06:11:44+00:00",
+      "draft_telegram_hi": "📢 प्रधानमंत्री किसान सम्मान निधि (PM-KISAN)\n\nइस योजना से जुड़ी सरकारी वेबसाइट पर नई जानकारी/बदलाव मिला है।\n\n📅 स्रोत में मिली तारीखें: 2026-10-30, 2021-08-09, 2021-05-14, 2019-02-01, 2026-11-02\n\n💰 स्रोत में मिली राशि/लाभ के संकेत: rs.\n2, Rs.10,000, rs,\n\n👥 पात्रता से जुड़ी जानकारी में बदलाव हो सकता है।\n\n🎁 लाभ/राशि से जुड़ी जानकारी में बदलाव हो सकता है।\n\n📝 आवेदन/पंजीयन संबंधी निर्देशों में बदलाव हो सकता है।\n\n🔗 मूल सरकारी सूचना: https://pmkisan.gov.in/\n\n⚠️ यह स्वचालित समीक्षा-मसौदा है। तारीख, पात्रता और लाभ की पुष्टि मूल आदेश से करने के बाद ही इसे साझा करें।",
+      "draft_whatsapp_hi": "📢 प्रधानमंत्री किसान सम्मान निधि (PM-KISAN)\n\nइस योजना से जुड़ी सरकारी वेबसाइट पर नई जानकारी/बदलाव मिला है।\n\n📅 स्रोत में मिली तारीखें: 2026-10-30, 2021-08-09, 2021-05-14, 2019-02-01, 2026-11-02\n\n💰 स्रोत में मिली राशि/लाभ के संकेत: rs.\n2, Rs.10,000, rs,\n\n👥 पात्रता से जुड़ी जानकारी में बदलाव हो सकता है।\n\n🎁 लाभ/राशि से जुड़ी जानकारी में बदलाव हो सकता है।\n\n📝 आवेदन/पंजीयन संबंधी निर्देशों में बदलाव हो सकता है।\n\n🔗 मूल सरकारी सूचना: https://pmkisan.gov.in/\n\n⚠️ यह स्वचालित समीक्षा-मसौदा है। तारीख, पात्रता और लाभ की पुष्टि मूल आदेश से करने के बाद ही इसे साझा करें।",
+      "event_candidates": [],
+      "evidence_note": "यह स्रोत बदला है। नीचे दिए गए अंश समीक्षा के लिए हैं; इन्हें स्वयं में सरकारी पुष्टि या प्रकाशन-अनुमति न मानें।",
+      "facts": {
+        "amounts_found": [
+          "rs.\n2",
+          "Rs.10,000",
+          "rs,"
+        ],
+        "application_evidence": [
+          "* [New Farmer Registration](https://pmkisan.gov.in/RegistrationFormupdated.aspx)",
+          "Biometric-based eKYC option is now available for CSC VLE Logins, PM-KISAN Mobile Application and State Authorized User Logins.",
+          "* [New Farmer Registration](https://pmkisan.gov.in/RegistrationFormupdated.aspx)",
+          "* [Edit / Update Self Registration](https://pmkisan.gov.in/SearchSelfRegisterfarmerDetailsnewUpdated.aspx)"
+        ],
+        "benefit_evidence": [
+          "* [Transfer Of Benefits Through Npci](https://pmkisan.gov.in/Documents/Transfer%20of%20Benefits%20NPCI%2018%20feb%20(1).PDF)",
+          "* (ii) Cases where more than one family member is receiving benefits (e.g., both husband and wife, an adult member and minor, etc.).",
+          "* The benefits for such cases have been temporarily withheld till physical verification is completed.",
+          "Period Wise Number of Farmers Benefited",
+          "* [Voluntary Surrender of PM Kisan Benefits](https://pmkisan.gov.in/pmkisanbenefitsurrender.aspx)"
+        ],
+        "dates_found": [
+          "2026-10-30",
+          "2021-08-09",
+          "2021-05-14",
+          "2019-02-01",
+          "2026-11-02",
+          "2025-06-20"
+        ],
+        "deadline_evidence": [],
+        "eligibility_evidence": [
+          "* [Ineligibility/Corrections/In process](http://pmkmy.gov.in/)",
+          "* Farmers are requested to check their eligibility status on Know Your Status (KYS) of PM KISAN website/ mobile app or Kisan eMitra chatbot for further details.",
+          "* [State Transfer Request](https://pmkisan.gov.in/UpdationOfAddressForIneligible.aspx)",
+          "* [State Government and UT administration will identify the farmer families which are eligible for support as per scheme guidelines.](https://pmkisan.gov.in/)"
+        ],
+        "evidence_snippets": [
+          "* [Guidelines](javascript:void(0);)",
+          "* [Operational Guidelines](javascript:void(0);)",
+          "* [Revised Operational Guidelines![Image 1](https://pmkisan.gov.in/new_images/new.gif)](https://pmkisan.gov.in/Documents/RevisedPM-KISANOperationalGuidelines(English).pdf)",
+          "* [Financing Facility under Agriculture Infrastructure Fund![Image 2](https://pmkisan.gov.in/new_images/new.gif)](https://pmkisan.gov.in/Documents/Operational%20Guidelines%20of%20Financing%20Facility%20under%20Agriculture%20Infrastructure%20Fund.pdf)",
+          "* [Other Guidelines](javascript:void(0);)",
+          "* [Transfer Of Benefits Through Npci](https://pmkisan.gov.in/Documents/Transfer%20of%20Benefits%20NPCI%2018%20feb%20(1).PDF)",
+          "* [Fund Transfer Guidelines](https://pmkisan.gov.in/Documents/FTG.pdf)",
+          "* [Pre-Revised Operational Guidelines](https://pmkisan.gov.in/Documents/OPERATIONAL%20GUIDELINES.pdf)",
+          "* [Amendment In Operational Guidelines](https://pmkisan.gov.in/Documents/Amendment%20to%20OG-converted.pdf)",
+          "* [Clarification To Operational Guidelines](https://pmkisan.gov.in/Documents/clarification_on_OGs_of_PMKISAN.PDF)"
+        ]
+      },
+      "publication_status": "review_required",
+      "retrieval_method": "reader_proxy",
+      "scheme_id": "pm-kisan",
+      "scheme_name_hi": "प्रधानमंत्री किसान सम्मान निधि (PM-KISAN)",
+      "source_url": "https://pmkisan.gov.in/",
+      "title": "PM-Kisan Samman Nidhi"
+    },
+    {
+      "candidate_id": "d24130d8f4e69ccde2aa031d9b99944d58f443b151cec4f2d85047ea8ce74415",
+      "change_type": "government_source_changed",
+      "detected_at": "2026-12-20T06:11:44+00:00",
+      "draft_telegram_hi": "📢 प्रधानमंत्री किसान सम्मान निधि (PM-KISAN)\n\nइस योजना से जुड़ी सरकारी वेबसाइट पर नई जानकारी/बदलाव मिला है।\n\n📅 स्रोत में मिली तारीखें: 2026-12-20\n\n💰 स्रोत में मिली राशि/लाभ के संकेत: rs,\n\n📝 आवेदन/पंजीयन संबंधी निर्देशों में बदलाव हो सकता है।\n\n🔗 मूल सरकारी सूचना: https://www.pib.gov.in/ViewRss.aspx?lang=1&reg=48\n\n⚠️ यह स्वचालित समीक्षा-मसौदा है। तारीख, पात्रता और लाभ की पुष्टि मूल आदेश से करने के बाद ही इसे साझा करें।",
+      "draft_whatsapp_hi": "📢 प्रधानमंत्री किसान सम्मान निधि (PM-KISAN)\n\nइस योजना से जुड़ी सरकारी वेबसाइट पर नई जानकारी/बदलाव मिला है।\n\n📅 स्रोत में मिली तारीखें: 2026-12-20\n\n💰 स्रोत में मिली राशि/लाभ के संकेत: rs,\n\n📝 आवेदन/पंजीयन संबंधी निर्देशों में बदलाव हो सकता है।\n\n🔗 मूल सरकारी सूचना: https://www.pib.gov.in/ViewRss.aspx?lang=1&reg=48\n\n⚠️ यह स्वचालित समीक्षा-मसौदा है। तारीख, पात्रता और लाभ की पुष्टि मूल आदेश से करने के बाद ही इसे साझा करें।",
+      "event_candidates": [],
+      "evidence_note": "यह स्रोत बदला है। नीचे दिए गए अंश समीक्षा के लिए हैं; इन्हें स्वयं में सरकारी पुष्टि या प्रकाशन-अनुमति न मानें।",
+      "facts": {
+        "amounts_found": [
+          "rs,"
+        ],
+        "application_evidence": [
+          "[![Image 7: Download PIB mobile application for android from google play](https://static.pib.gov.in/WriteReadData/specificdocs/photo/2026/apr/ph202648842801.jpeg)](https://play.google.com/store/apps/details?id=in.gov.pib)",
+          "[![Image 8: Download PIB mobile application for IOS from play store](https://www.pib.gov.in/images/ios.png)](https://apps.apple.com/in/app/press-information-bureau-pib/id1234194630)"
+        ],
+        "benefit_evidence": [],
+        "dates_found": [
+          "2026-12-20"
+        ],
+        "deadline_evidence": [],
+        "eligibility_evidence": [],
+        "evidence_snippets": [
+          "* [Press Releases](https://www.pib.gov.in/ViewRss.aspx?lang=1®=48# \"Press Releases\")",
+          "| Press Releases RSS | [https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3](https://www.pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3®=48&lang=1 \"RSS Feed\") |",
+          "[![Image 7: Download PIB mobile application for android from google play](https://static.pib.gov.in/WriteReadData/specificdocs/photo/2026/apr/ph202648842801.jpeg)](https://play.google.com/store/apps/details?id=in.gov.pib)",
+          "[![Image 8: Download PIB mobile application for IOS from play store](https://www.pib.gov.in/images/ios.png)](https://apps.apple.com/in/app/press-information-bureau-pib/id1234194630)",
+          "* [![Image 10: Visit e-Gazette of India (egazette.gov.in), the official platform for publishing government notifications, orders, and legal documents.",
+          "* [![Image 18: Visit e-Gazette of India (egazette.gov.in), the official platform for publishing government notifications, orders, and legal documents.",
+          "* [![Image 26: Visit e-Gazette of India (egazette.gov.in), the official platform for publishing government notifications, orders, and legal documents."
+        ]
+      },
+      "publication_status": "review_required",
+      "retrieval_method": "reader_proxy",
+      "scheme_id": "pm-kisan",
+      "scheme_name_hi": "प्रधानमंत्री किसान सम्मान निधि (PM-KISAN)",
+      "source_url": "https://www.pib.gov.in/ViewRss.aspx?lang=1&reg=48",
+      "title": "RSS Feed | PIB"
+    }
+  ],
   "schema_version": 1,
-  "updated_at": "2026-12-20T06:06:05+00:00"
+  "updated_at": "2026-12-20T06:11:44+00:00"
 }
