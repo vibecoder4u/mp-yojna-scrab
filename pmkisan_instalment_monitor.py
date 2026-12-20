@@ -415,7 +415,11 @@ def scan_official_sources(*, session: Any = requests) -> tuple[list[dict[str, An
         for candidate_url in feed_urls:
             try:
                 candidate_text = _fetch(session, candidate_url)
-                parsed_items = parse_feed(candidate_text)
+                try:
+                    parsed_items = parse_feed(candidate_text)
+                except ET.ParseError as exc:
+                    preview = re.sub(r"\s+", " ", candidate_text[:180]).strip()
+                    raise ValueError(f"response was not RSS/XML; preview={preview!r}") from exc
                 if not parsed_items:
                     raise ValueError("PIB feed contained no parsable entries")
                 feed_url, feed_items = candidate_url, parsed_items
