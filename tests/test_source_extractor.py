@@ -10,6 +10,7 @@ from source_extractor import (
     extract_dates,
     fetch_source,
     is_government_url,
+    record_new_pmkisan_events,
     scan_registry,
 )
 
@@ -272,3 +273,32 @@ def test_scanner_follows_pdf_links_found_inside_official_html(tmp_path):
     assert "https://scheme.gov.in/notices/current.pdf" in calls
     state = json.loads(state_path.read_text(encoding="utf-8"))
     assert state["sources"]["https://scheme.gov.in/notices/current.pdf"]["last_change"] == "fetch_failed"
+
+
+def test_pmkisan_baseline_filters_24th_and_allows_new_25th_notice_then_release():
+    state = {
+        "pmkisan_latest_confirmed_instalment": 24,
+        "pmkisan_seen_events": {},
+    }
+    events = [
+        {"instalment": 24, "event_type": "released", "event_date": "2026-10-30"},
+        {"instalment": 25, "event_type": "upcoming", "event_date": "2027-01-15"},
+    ]
+    fresh = record_new_pmkisan_events(
+        events, state, "https://pib.gov.in/press-release", "2026-12-20T00:00:00Z"
+    )
+    assert [(e["instalment"], e["event_type"]) for e in fresh] == [(25, "upcoming")]
+    assert record_new_pmkisan_events(
+        events, state, "https://pmkisan.gov.in/", "2026-12-21T00:00:00Z"
+    ) == []
+
+    released = record_new_pmkisan_events(
+        [{"instalment": 25, "event_type": "released", "event_date": "2027-01-15"}],
+        state, "https://pib.gov.in/release", "2027-01-15T00:00:00Z"
+    )
+    assert len(released) == 1
+    assert state["pmkisan_latest_confirmed_instalment"] == 25
+    assert record_new_pmkisan_events(
+        [{"instalment": 25, "event_type": "released", "event_date": "2027-01-15"}],
+        state, "https://pib.gov.in/release", "2027-01-16T00:00:00Z"
+    ) == []
