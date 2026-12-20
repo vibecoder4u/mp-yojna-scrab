@@ -61,7 +61,12 @@ def is_official_url(url: str) -> bool:
         parsed = urlparse(url.strip())
     except ValueError:
         return False
-    return parsed.scheme == "https" and (parsed.hostname or "").lower() in ALLOWED_HOSTS
+    host = (parsed.hostname or "").lower().rstrip(".")
+    return parsed.scheme == "https" and (
+        host in ALLOWED_HOSTS
+        or host.endswith(".pmkisan.gov.in")
+        or host.endswith(".pib.gov.in")
+    )
 
 
 def _ascii_digits(value: str) -> str:
