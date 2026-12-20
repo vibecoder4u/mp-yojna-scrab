@@ -12,6 +12,7 @@ content changes create review candidates.
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timezone
 from email.utils import parsedate_to_datetime
 from html import unescape
@@ -433,11 +434,26 @@ def scan_registry(
     changed_count = 0
     source_log: list[dict[str, Any]] = []
 
-    for source in sources:
+    def fetch_one(source: dict[str, str]) -> tuple[dict[str, Any] | None, str | None]:
+        try:
+            return fetch_source(source["url"], session=session), None
+        except Exception as exc:
+            return None, str(exc)[:1000]
+
+    # Fetch several portals concurrently, but apply state changes in registry
+    # order so cache/queue commits remain deterministic.
+    with ThreadPoolExecutor(max_workers=5) as executor:
+        fetched = list(executor.map(fetch_one, sources))
+
+    for source, (extracted_result, fetch_error) in zip(sources, fetched):
         url = source["url"]
         prior = state["sources"].get(url, {})
         try:
-            extracted = fetch_source(url, session=session)
+            if fetch_error:
+                raise SourceFetchError(fetch_error)
+            if extracted_result is None:
+                raise SourceFetchError("Fetcher returned no content")
+            extracted = extracted_result
             success_count += 1
             fingerprint = hashlib.sha256(extracted["text"].encode("utf-8")).hexdigest()
             previous_fingerprint = prior.get("fingerprint") if isinstance(prior, dict) else None
