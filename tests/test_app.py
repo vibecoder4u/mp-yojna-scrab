@@ -258,3 +258,26 @@ def test_source_health_flags_a_scan_older_than_36_hours(tmp_path, monkeypatch):
     result = client.get("/api/source-health")
     assert result.status_code == 200
     assert result.json()["status"] == "stale"
+
+
+
+def test_source_health_uses_current_review_queue_count(tmp_path, monkeypatch):
+    state_path = tmp_path / "state.json"
+    queue_path = tmp_path / "queue.json"
+    monkeypatch.setattr(service, "SOURCE_STATE_PATH", state_path)
+    monkeypatch.setattr(service, "SOURCE_QUEUE_PATH", queue_path)
+    state_path.write_text(__import__("json").dumps({
+        "last_scan_at": "2026-12-20T17:00:32+00:00",
+        "last_scan_summary": {
+            "sources_total": 10,
+            "sources_ok": 10,
+            "sources_failed": 0,
+            "review_candidates": 3,
+        },
+        "last_source_log": [],
+    }), encoding="utf-8")
+    queue_path.write_text(__import__("json").dumps({"items": []}), encoding="utf-8")
+
+    result = client.get("/api/source-health")
+    assert result.status_code == 200
+    assert result.json()["summary"]["review_candidates"] == 0
