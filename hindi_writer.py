@@ -23,6 +23,10 @@ def hindi_ratio(value: str) -> float:
     return devanagari / len(letters)
 
 
+def _word_tokens(value: str) -> list[str]:
+    return re.findall(r"[\\u0900-\\u097f]+|[a-z]+|\\d+", value.lower(), re.IGNORECASE)
+
+
 def hindi_review_issues(scheme: dict[str, Any]) -> list[str]:
     issues: list[str] = []
     if not (scheme.get("name") or "").strip():
@@ -31,6 +35,9 @@ def hindi_review_issues(scheme: dict[str, Any]) -> list[str]:
         value = str(scheme.get(field) or "").strip()
         if value and hindi_ratio(value) < 0.35:
             issues.append(f"{field} का विवरण सरल हिंदी में लिखें")
+    source_excerpt = str(scheme.get("source_reference_text") or "").strip()
+    if len(_word_tokens(source_excerpt)) < 8:
+        issues.append("कॉपी-जाँच के लिए सरकारी स्रोत का कम-से-कम 8 शब्दों वाला छोटा अंश दर्ज करें")
     return issues
 
 
@@ -54,7 +61,7 @@ def copied_phrase_issues(scheme: dict[str, Any], min_words: int = 8) -> list[str
     issues: list[str] = []
     for field in TEXT_FIELDS:
         value = str(scheme.get(field) or "").lower()
-        tokens = token_re.findall(value)
+        tokens = _word_tokens(value)
         if any(tuple(tokens[i:i + min_words]) in source_windows
                for i in range(max(0, len(tokens) - min_words + 1))):
             issues.append(f"{field} में सरकारी स्रोत से लगातार {min_words} या अधिक शब्द मिलते हैं; अपनी भाषा में दोबारा लिखें")
