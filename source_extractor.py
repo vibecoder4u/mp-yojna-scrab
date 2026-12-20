@@ -396,7 +396,7 @@ _KEYWORDS = re.compile(
     re.I,
 )
 _AMOUNT = re.compile(r"(?:₹|Rs\.?|INR)\s*(?:\d{1,3}(?:,\d{2,3})+|\d{3,})(?:\.\d{1,2})?", re.I)
-_MONEY_CONTEXT = re.compile(r"benefit|amount|financial|assistance|subsidy|instal+ment|installment|राशि|लाभ|सहायता|अनुदान|किस्त|भुगतान|पेंशन", re.I)
+_MONEY_CONTEXT = re.compile(r"benefit|amount|financial|assistance|subsidy|instal+ment|installment|farmer|per farmer|each farmer|monthly|annually|प्रति किसान|प्रति माह|प्रति वर्ष|किसान|राशि|लाभ|सहायता|अनुदान|किस्त|भुगतान|पेंशन", re.I)
 _DATE_CONTEXT = re.compile(r"date|deadline|last date|due|release|released|payment|instal+ment|installment|किस्त|तारीख|दिनांक|अंतिम|आवेदन|जारी|भुगतान|आरंभ|शुरू", re.I)
 _DATE_PATTERNS = (
     re.compile(r"\b(\d{1,2})(?:st|nd|rd|th)?\s+(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?,?\s+(20\d{2})\b", re.I),
@@ -695,35 +695,6 @@ def scan_registry(
             linked_fetched = list(executor.map(fetch_one, discovered_resources))
         sources.extend(discovered_resources)
         fetched.extend(linked_fetched)
-
-    for source, (extracted_result, fetch_error) in zip(sources, fetched):
-        if fetch_error or not extracted_result:
-            continue
-        pdfs_from_this_page = 0
-        for link in extracted_result.get("links", []):
-            absolute = urljoin(source["url"], link)
-            if not is_government_url(absolute):
-                continue
-            path = urlparse(absolute).path.lower()
-            if not path.endswith(".pdf") or absolute in existing_urls:
-                continue
-            existing_urls.add(absolute)
-            discovered_pdfs.append({
-                "url": absolute,
-                "scheme_id": source["scheme_id"],
-                "scheme_name": source["scheme_name"],
-            })
-            pdfs_from_this_page += 1
-            if pdfs_from_this_page >= 2 or len(discovered_pdfs) >= 20:
-                break
-        if len(discovered_pdfs) >= 20:
-            break
-
-    if discovered_pdfs:
-        with ThreadPoolExecutor(max_workers=5) as executor:
-            pdf_fetched = list(executor.map(fetch_one, discovered_pdfs))
-        sources.extend(discovered_pdfs)
-        fetched.extend(pdf_fetched)
 
     for source, (extracted_result, fetch_error) in zip(sources, fetched):
         url = source["url"]
