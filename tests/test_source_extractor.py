@@ -37,7 +37,7 @@ def test_only_https_government_domains_are_accepted():
 def test_extracts_html_title_headings_and_visible_content():
     html = """<!doctype html><html><head><title>Scheme notice</title>
     <script>fake application closed</script></head><body>
-    <h1>नई योजना की सूचना</h1><p>आवेदन की अंतिम तारीख 30 जनवरी 2027 है।</p>
+    <h1>नई योजना की सूचना</h1><p>आवेदन की अंतिम तारीख 30 जनवरी 2027 है।</p><a href="/notices/current.pdf">सरकारी आदेश PDF</a>
     <style>.hidden{display:none}</style></body></html>"""
     response = FakeResponse(html, url="https://scheme.gov.in/")
     class Session:
@@ -50,6 +50,7 @@ def test_extracts_html_title_headings_and_visible_content():
     assert "30 जनवरी 2027" in parsed["text"]
     assert "fake application closed" not in parsed["text"]
     assert parsed["retrieval_method"] == "direct"
+    assert parsed["links"] == ["/notices/current.pdf"]
 
 
 def test_reader_fallback_keeps_original_source_and_marks_review_only():
@@ -226,3 +227,48 @@ def test_hindi_draft_contains_only_cautious_extracted_signals_and_source_link():
     assert "₹2,000" in draft
     assert "https://pmkisan.gov.in/" in draft
     assert "स्वचालित समीक्षा-मसौदा" in draft
+
+
+def test_scanner_follows_pdf_links_found_inside_official_html(tmp_path):
+    registry_path = tmp_path / "registry.json"
+    registry_path.write_text(json.dumps({
+        "schemes": [{
+            "id": "example", "name_hi": "उदाहरण योजना",
+            "scheme_info_url": "https://scheme.gov.in/"
+        }],
+        "discovery_sources": []
+    }, ensure_ascii=False), encoding="utf-8")
+    state_path = tmp_path / "state.json"
+    queue_path = tmp_path / "queue.json"
+    calls = []
+
+    class PdfResponse:
+        url = "https://scheme.gov.in/notices/current.pdf"
+        headers = {"Content-Type": "application/pdf"}
+        encoding = "utf-8"
+        content = b"not a valid PDF"
+        text = ""
+        def raise_for_status(self):
+            return None
+
+    class Session:
+        def get(self, url, **kwargs):
+            calls.append(url)
+            if url == "https://scheme.gov.in/":
+                html = (
+                    "<html><title>Scheme page</title><body><h1>Official notice</h1>"
+                    "<p>Official scheme information and application guidance with enough text to extract.</p>"
+                    "<a href='/notices/current.pdf'>Download notice</a></body></html>"
+                )
+                return FakeResponse(html, url=url)
+            if url == "https://scheme.gov.in/notices/current.pdf":
+                return PdfResponse()
+            raise AssertionError(url)
+
+    result = scan_registry(
+        registry_path=registry_path, state_path=state_path, queue_path=queue_path, session=Session()
+    )
+    assert result["sources_total"] == 2
+    assert "https://scheme.gov.in/notices/current.pdf" in calls
+    state = json.loads(state_path.read_text(encoding="utf-8"))
+    assert state["sources"]["https://scheme.gov.in/notices/current.pdf"]["last_change"] == "fetch_failed"
