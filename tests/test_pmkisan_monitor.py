@@ -106,6 +106,8 @@ def test_parses_rss_entries_and_follows_official_pib_article():
 
     class FakeSession:
         def get(self, url, **kwargs):
+            if "ViewRss.aspx" in url:
+                return FakeResponse("<html>PIB RSS directory</html>")
             if url in {"https://pmkisan.gov.in/", "https://www.pmkisan.gov.in/"}:
                 return FakeResponse("<html>PM-KISAN portal, last instalment 24th released.</html>")
             if "pib.gov.in/RssMain" in url:
