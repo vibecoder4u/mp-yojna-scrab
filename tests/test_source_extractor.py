@@ -556,9 +556,9 @@ def test_review_queue_deduplicates_same_notice_url(tmp_path):
         "schema_version": 1,
         "items": [
             {"candidate_id": "old-1", "scheme_id": "example", "source_url": source_url,
-             "title": "पुरानी सूचना", "detected_at": "2026-12-19T00:00:00+00:00"},
+             "title": "पुरानी सूचना", "facts": {"evidence_snippets": ["Government press release contains scheme application details."]}, "detected_at": "2026-12-19T00:00:00+00:00"},
             {"candidate_id": "old-2", "scheme_id": "example", "source_url": source_url,
-             "title": "पुराना डुप्लिकेट", "detected_at": "2026-12-19T00:00:00+00:00"},
+             "title": "पुराना डुप्लिकेट", "facts": {"evidence_snippets": ["Government press release contains scheme application details."]}, "detected_at": "2026-12-19T00:00:00+00:00"},
         ],
     }, ensure_ascii=False), encoding="utf-8")
 
@@ -629,3 +629,37 @@ def test_existing_review_candidates_receive_new_official_action_link_metadata(tm
     assert result["review_candidates"] == 1
     assert candidate["beneficiary_status_url"] == "https://pmkisan.gov.in/beneficiarystatus_new.aspx"
     assert candidate["beneficiary_status_url"] in candidate["draft_telegram_hi"]
+
+
+
+def test_changed_press_release_landing_page_without_relevant_evidence_is_not_queued(tmp_path):
+    registry_path = tmp_path / "registry.json"
+    registry_path.write_text(json.dumps({
+        "schemes": [{
+            "id": "example", "name_hi": "उदाहरण योजना",
+            "scheme_info_url": "https://scheme.gov.in/press-releases"
+        }],
+        "discovery_sources": []
+    }, ensure_ascii=False), encoding="utf-8")
+    state_path, queue_path = tmp_path / "state.json", tmp_path / "queue.json"
+
+    class Session:
+        def __init__(self):
+            self.html = (
+                "<html><title>Press Releases</title><body>"
+                "<p>Government press release archive and navigation for department notices.</p>"
+                "</body></html>"
+            )
+        def get(self, url, **kwargs):
+            return FakeResponse(self.html, url=url)
+
+    session = Session()
+    scan_registry(registry_path=registry_path, state_path=state_path, queue_path=queue_path, session=session)
+    session.html += "<p>Latest page section updated with more archive links and navigation content.</p>"
+    result = scan_registry(
+        registry_path=registry_path, state_path=state_path, queue_path=queue_path, session=session
+    )
+    queue = json.loads(queue_path.read_text(encoding="utf-8"))
+    assert result["changed_sources"] == 1
+    assert result["review_candidates"] == 0
+    assert queue["items"] == []
