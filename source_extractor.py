@@ -508,6 +508,7 @@ def scan_registry(
     for source, (extracted_result, fetch_error) in zip(sources, fetched):
         if fetch_error or not extracted_result:
             continue
+        pdfs_from_this_page = 0
         for link in extracted_result.get("links", []):
             absolute = urljoin(source["url"], link)
             if not is_government_url(absolute):
@@ -521,9 +522,10 @@ def scan_registry(
                 "scheme_id": source["scheme_id"],
                 "scheme_name": source["scheme_name"],
             })
-            if len(discovered_pdfs) >= 80:
+            pdfs_from_this_page += 1
+            if pdfs_from_this_page >= 2 or len(discovered_pdfs) >= 20:
                 break
-        if len(discovered_pdfs) >= 80:
+        if len(discovered_pdfs) >= 20:
             break
 
     if discovered_pdfs:
