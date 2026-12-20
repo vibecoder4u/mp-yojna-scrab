@@ -279,6 +279,26 @@ def _extract_pdf(raw: bytes) -> tuple[str, str, list[str], bool]:
         raise SourceFetchError(f"Could not parse PDF: {exc}") from exc
 
 
+def _decode_text_response(response: Any, raw: bytes, content_type: str) -> str:
+    """Decode Hindi/English government pages without trusting Requests' Latin-1 default."""
+    declared = re.search(r"charset\s*=\s*['\" ]?([A-Za-z0-9._-]+)", content_type, re.I)
+    if declared:
+        try:
+            return raw.decode(declared.group(1), errors="replace")
+        except LookupError:
+            pass
+    # UTF-8 is the normal encoding for current Indian government portals.
+    # Only use a detector/response fallback when the bytes are not valid UTF-8.
+    try:
+        return raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        detected = getattr(response, "apparent_encoding", None) or getattr(response, "encoding", None) or "utf-8"
+        try:
+            return raw.decode(detected, errors="replace")
+        except LookupError:
+            return raw.decode("utf-8", errors="replace")
+
+
 def _decode_response(response: Any, original_url: str, retrieval_method: str) -> dict[str, Any]:
     response.raise_for_status()
     final_url = getattr(response, "url", original_url) or original_url
@@ -300,7 +320,7 @@ def _decode_response(response: Any, original_url: str, retrieval_method: str) ->
         links = []
         kind = "pdf_ocr" if ocr_used else "pdf"
     else:
-        decoded = raw.decode(getattr(response, "encoding", None) or "utf-8", errors="replace")
+        decoded = _decode_text_response(response, raw, content_type)
         looks_like_feed = bool(
             re.search(r"<(?:rss|feed)\b", decoded[:3000], re.I)
             or ("rss" in content_type and "html" not in content_type)
@@ -587,10 +607,16 @@ def build_hindi_draft(
         "",
         f"🔗 मूल सरकारी सूचना: {source_url}",
     ])
-    if action_url:
-        lines.append(f"🔗 {action_label_hi}: {action_url}")
-    if beneficiary_status_url:
-        lines.append(f"🔎 {beneficiary_status_label_hi}: {beneficiary_status_url}")
+    # A scheme may use the same URL for both beneficiary status and service
+    # access. Print each distinct destination once.
+    seen_service_urls: set[str] = set()
+    for label, url in (
+        (action_label_hi, action_url),
+        (beneficiary_status_label_hi, beneficiary_status_url),
+    ):
+        if url and url not in seen_service_urls:
+            lines.append(f"🔗 {label}: {url}")
+            seen_service_urls.add(url)
     lines.extend([
         "",
         "⚠️ यह स्वचालित समीक्षा-मसौदा है। कोई तारीख, राशि या आवेदन-स्थिति लिखने से पहले मूल आदेश/नोटिस खोलकर उसका संदर्भ जाँचें।",
@@ -671,6 +697,12 @@ _NOTICE_LINK = re.compile(
 
 def _resource_kind(label: str, url: str) -> str | None:
     path = urlparse(url).path.lower()
+    # Images, stylesheets, scripts and media are page assets, not scheme notices.
+    if path.endswith((
+        ".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".ico",
+        ".css", ".js", ".map", ".woff", ".woff2", ".ttf", ".mp4", ".mp3",
+    )):
+        return None
     combined = f"{label} {path}"
     if path.endswith(".pdf"):
         return "linked_pdf"
@@ -709,9 +741,26 @@ def _feed_entry_matches_scheme(source: dict[str, Any], resource: dict[str, Any])
         return True
     haystack = normalise_text(
         f"{resource.get('label', '')} {resource.get('description', '')} "
-        f"{resource.get('title', '')}"
+        f"{resource.get('title', '')} {resource.get('url', '')}"
     ).casefold()
     return any(term.casefold() in haystack for term in terms)
+
+
+def _resource_matches_scheme(source: dict[str, Any], resource: dict[str, Any], absolute_url: str) -> bool:
+    """Filter cross-scheme press releases before spending time fetching them.
+
+    PIB is a central-government-wide feed. A PIB article linked from the
+    PM-KISAN feed index is not a PM-KISAN update unless its own title,
+    description or URL identifies PM-KISAN.
+    """
+    host = (urlparse(absolute_url).hostname or "").lower()
+    if host in {"pib.gov.in", "www.pib.gov.in"}:
+        candidate = dict(resource)
+        candidate["url"] = absolute_url
+        return _feed_entry_matches_scheme(source, candidate)
+    if str(resource.get("resource_type") or "") == "feed_entry":
+        return _feed_entry_matches_scheme(source, resource)
+    return True
 
 
 def _keep_queued_candidate(item: dict[str, Any]) -> bool:
@@ -750,6 +799,17 @@ def _is_notice_candidate(
     path = urlparse(url).path.lower()
     title = str(extracted.get("title") or source.get("resource_title") or "")
     resource_type = str(source.get("resource_type") or "")
+    host = (urlparse(url).hostname or "").lower()
+    # PIB hosts carry releases from every ministry. Never assign an unrelated
+    # PIB article to the scheme merely because it was linked from a feed page.
+    if host in {"pib.gov.in", "www.pib.gov.in"} and source.get("scheme_id") != "discovery":
+        evidence = {
+            "title": title,
+            "description": str(extracted.get("text") or "")[:6000],
+            "url": url,
+        }
+        if not _feed_entry_matches_scheme({"scheme_id": source.get("scheme_id")}, evidence):
+            return False
     if resource_type in {"feed_entry", "official_notice"}:
         return True
     if re.search(r"pressrelease|press-release|notice|notification|circular|government.?order|office.?order|specificdocs|gazette", path, re.I):
@@ -851,7 +911,7 @@ def scan_registry(
             resource_type = str(resource.get("resource_type") or _resource_kind(label, absolute) or "")
             if resource_type not in {"linked_pdf", "feed", "official_notice", "feed_entry"}:
                 continue
-            if resource_type == "feed_entry" and not _feed_entry_matches_scheme(source, resource):
+            if not _resource_matches_scheme(source, resource, absolute):
                 continue
             # RSS item links are already individual notices. For all other
             # links, crawl only notice/document endpoints, never every menu link.
@@ -1077,6 +1137,7 @@ def scan_registry(
         "new_baselines": baseline_count,
         "changed_sources": changed_count,
         "review_candidates": len(queue["items"]),
+        "pdf_ocr_sources": sum(1 for item in source_log if item.get("kind") == "pdf_ocr"),
     }
     state["last_source_log"] = source_log
     atomic_write_json(state_path, state)
