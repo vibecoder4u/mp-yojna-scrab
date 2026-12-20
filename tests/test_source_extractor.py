@@ -663,3 +663,51 @@ def test_changed_press_release_landing_page_without_relevant_evidence_is_not_que
     assert result["changed_sources"] == 1
     assert result["review_candidates"] == 0
     assert queue["items"] == []
+
+
+
+def test_scanned_pdf_uses_bounded_hindi_english_ocr(monkeypatch):
+    import fitz
+
+    # A valid one-page PDF with no selectable text exercises the OCR path.
+    pdf = fitz.open()
+    pdf.new_page(width=300, height=200)
+    raw = pdf.tobytes()
+    pdf.close()
+
+    seen = {}
+
+    def fake_ocr(image, **kwargs):
+        seen["lang"] = kwargs.get("lang")
+        seen["config"] = kwargs.get("config")
+        return "पात्र किसानों को योजना का लाभ मिलेगा। आवेदन की अंतिम तारीख 30 जनवरी 2027 है।"
+
+    monkeypatch.setattr(extractor.pytesseract, "image_to_string", fake_ocr)
+    title, text, headings, ocr_used = extractor._extract_pdf(raw)
+
+    assert ocr_used is True
+    assert "पात्र किसानों" in text
+    assert "30 जनवरी 2027" in text
+    assert seen["lang"] == "hin+eng"
+    assert seen["config"] == "--psm 6"
+    assert headings == []
+
+
+def test_pdf_with_selectable_text_does_not_need_ocr(monkeypatch):
+    import fitz
+
+    pdf = fitz.open()
+    page = pdf.new_page(width=300, height=200)
+    page.insert_text((30, 60), "Government scheme notice with selectable application date 30 January 2027")
+    raw = pdf.tobytes()
+    pdf.close()
+
+    def forbidden_ocr(*args, **kwargs):
+        raise AssertionError("OCR must not run when the PDF already has readable text")
+
+    monkeypatch.setattr(extractor.pytesseract, "image_to_string", forbidden_ocr)
+    title, text, headings, ocr_used = extractor._extract_pdf(raw)
+
+    assert ocr_used is False
+    assert "Government scheme notice" in text
+    assert headings == []
