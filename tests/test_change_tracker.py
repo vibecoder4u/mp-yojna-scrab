@@ -70,3 +70,15 @@ def test_state_is_valid_json_and_persists(tmp_path):
     observe_scheme("scheme-1", sample(), cache_path=cache)
     saved = json.loads(cache.read_text(encoding="utf-8"))
     assert saved["scheme-1"]["revision"] == revision_hash(sample())
+
+
+def test_revision_hash_includes_application_route_and_instructions():
+    assert revision_hash(sample()) != revision_hash(
+        sample(application_url="https://example.gov.in/new-apply")
+    )
+    assert revision_hash(sample()) != revision_hash(
+        sample(application_process="ग्राम पंचायत में आवेदन जमा करें।")
+    )
+    assert revision_hash(sample()) != revision_hash(
+        sample(application_link_label="सीधे आवेदन करें")
+    )
