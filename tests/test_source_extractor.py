@@ -711,3 +711,87 @@ def test_pdf_with_selectable_text_does_not_need_ocr(monkeypatch):
     assert ocr_used is False
     assert "Government scheme notice" in text
     assert headings == []
+
+
+
+def test_ignores_static_images_even_when_path_contains_gazette_keyword():
+    assert extractor._resource_kind("e-Gazette banner", "https://static.pib.gov.in/WriteReadData/RelatedLink/Images/e-gazette_0.png") is None
+    assert extractor._resource_kind("Press release logo", "https://example.gov.in/assets/logo.svg") is None
+
+
+def test_pib_article_must_match_assigned_scheme_before_becoming_candidate():
+    source = {
+        "url": "https://pib.gov.in/ViewRss.aspx?lang=1&reg=48",
+        "scheme_id": "pm-kisan",
+        "resource_type": "official_notice",
+    }
+    unrelated = {
+        "title": "प्रधानमंत्री ने गुजरात की दुर्घटना पर शोक व्यक्त किया",
+        "text": "पीएम राष्ट्रीय राहत कोष से मृतकों के परिजनों को सहायता राशि दी जाएगी।",
+        "headings": [],
+    }
+    relevant = {
+        "title": "PM-KISAN 25th instalment announcement",
+        "text": "The Government will release the 25th instalment of PM-KISAN.",
+        "headings": [],
+    }
+    assert extractor._is_notice_candidate(source, unrelated, []) is False
+    assert extractor._is_notice_candidate(source, relevant, []) is True
+
+
+def test_cross_scheme_pib_links_are_filtered_before_fetch():
+    source = {"scheme_id": "pm-kisan"}
+    assert extractor._resource_matches_scheme(
+        source,
+        {"label": "प्रधानमंत्री ने दुर्घटना में मृत लोगों के लिए सहायता घोषित की"},
+        "https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2352179",
+    ) is False
+    assert extractor._resource_matches_scheme(
+        source,
+        {"label": "PM-KISAN 25th instalment announcement"},
+        "https://pib.gov.in/PressReleaseIframePage.aspx?PRID=9999999",
+    ) is True
+    assert extractor._resource_matches_scheme(
+        {"scheme_id": "discovery"},
+        {"label": "राष्ट्रीय प्रेस विज्ञप्ति"},
+        "https://pib.gov.in/PressReleaseIframePage.aspx?PRID=123",
+    ) is True
+
+
+def test_utf8_hindi_is_not_misdecoded_when_requests_defaults_to_latin1():
+    class Response:
+        content = "<html><title>लाड़ली बहना योजना</title><body>आवेदन की अंतिम तारीख 30 जनवरी 2027 है।</body></html>".encode("utf-8")
+        url = "https://scheme.gov.in/"
+        headers = {"Content-Type": "text/html"}
+        encoding = "ISO-8859-1"
+        apparent_encoding = "ISO-8859-1"
+
+        def raise_for_status(self):
+            return None
+
+    class Session:
+        def get(self, *args, **kwargs):
+            return Response()
+
+    parsed = fetch_source(
+        "https://scheme.gov.in/",
+        session=Session(),
+        allow_reader_fallback=False,
+    )
+    assert "लाड़ली बहना योजना" in parsed["title"]
+    assert "आवेदन की अंतिम तारीख" in parsed["text"]
+
+
+def test_hindi_draft_does_not_repeat_same_action_and_status_link():
+    url = "https://pmkisan.gov.in/beneficiarystatus_new.aspx"
+    draft = build_hindi_draft(
+        "प्रधानमंत्री किसान सम्मान निधि",
+        "https://pmkisan.gov.in/",
+        {"evidence_snippets": ["किसानों के लिए आधिकारिक जानकारी उपलब्ध है।"]},
+        [],
+        action_url=url,
+        action_label_hi="किस्त / लाभार्थी स्थिति देखें",
+        beneficiary_status_url=url,
+        beneficiary_status_label_hi="अपनी किस्त और लाभार्थी स्थिति देखें",
+    )
+    assert draft.count(url) == 1
