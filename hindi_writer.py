@@ -43,10 +43,17 @@ def _date_hi(value: str | None) -> str:
 
 
 def _safe_http_url(value: str | None) -> bool:
+    """Accept HTTPS links on official government domains only."""
     if not value:
         return False
     parsed = urlparse(value.strip())
-    return parsed.scheme == "https" and bool(parsed.netloc)
+    host = (parsed.hostname or "").lower().rstrip(".")
+    official_host = (
+        host.endswith(".gov.in")
+        or host.endswith(".nic.in")
+        or host.endswith(".mpdage.org")
+    )
+    return parsed.scheme == "https" and official_host
 
 
 def _value(scheme: dict[str, Any], field: str) -> str:
