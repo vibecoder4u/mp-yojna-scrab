@@ -426,7 +426,13 @@ async function loadSources(){
    let id=esc(x.candidate_id), draft=esc(x.draft_telegram_hi||'');
    let state=x.local_publication_status||'not_published';
    let warning=x.retrieval_method==='reader_proxy'?'यह स्रोत तीसरे पक्ष के रीडर से निकाला गया है; मूल सरकारी पेज स्वयं जाँचें।':'स्रोत सीधे प्राप्त हुआ। फिर भी मूल नोटिस की पुष्टि करें।';
-   return '<div class="item"><b>'+esc(x.scheme_name_hi||x.scheme_id)+'</b> <span class="status">'+esc(state)+'</span><br><b>'+esc(x.title||'नई सरकारी सूचना')+'</b><p class="muted">'+esc(warning)+'<br><a href="'+esc(x.source_url)+'" target="_blank" rel="noopener">मूल सरकारी सूचना खोलें</a></p><textarea id="source-draft-'+id+'" style="min-height:150px">'+draft+'</textarea><label><input id="source-confirm-'+id+'" type="checkbox" style="width:auto"> मैंने मूल सरकारी सूचना खोलकर तारीख और तथ्य जाँच लिए हैं।</label><button onclick="publishSourceCandidate(\''+id+'\')">जाँचा हुआ अपडेट Telegram पर भेजें</button></div>';
+   let f=x.facts||{}, ev=f.evidence_snippets||[], events=x.event_candidates||[];
+   let signals=[];
+   if((f.dates_found||[]).length) signals.push('<b>तारीखें:</b> '+esc(f.dates_found.join(', ')));
+   if((f.amounts_found||[]).length) signals.push('<b>राशि के संकेत:</b> '+esc(f.amounts_found.join(', ')));
+   if(events.length) signals.push('<b>किस्त अपडेट:</b> '+events.map(e=>esc(e.instalment)+'वीं — '+esc(e.event_type)+(e.event_date?' ('+esc(e.event_date)+')':'')).join('; '));
+   let evidence=ev.length?'<ul>'+ev.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>':'<p class="muted">कोई स्पष्ट तथ्य-अंश स्वचालित रूप से नहीं मिला।</p>';
+   return '<div class="item"><b>'+esc(x.scheme_name_hi||x.scheme_id)+'</b> <span class="status">'+esc(state)+'</span><br><b>'+esc(x.title||'नई सरकारी सूचना')+'</b><p class="muted">'+esc(warning)+'<br><a href="'+esc(x.source_url)+'" target="_blank" rel="noopener">मूल सरकारी सूचना खोलें</a></p><details><summary>निकाले गए संकेत और मूल अंश देखें</summary><p>'+signals.join('<br>')+'</p>'+evidence+'</details><textarea id="source-draft-'+id+'" style="min-height:150px">'+draft+'</textarea><label><input id="source-confirm-'+id+'" type="checkbox" style="width:auto"> मैंने मूल सरकारी सूचना खोलकर तारीख और तथ्य जाँच लिए हैं।</label><button onclick="publishSourceCandidate(\''+id+'\')">जाँचा हुआ अपडेट Telegram पर भेजें</button></div>';
   }).join(''):'अभी कोई नया बदला हुआ स्रोत नहीं मिला।';
  }catch(e){box.textContent='स्रोत अपडेट लोड नहीं हुए: '+e.message}
 }
