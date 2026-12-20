@@ -1,0 +1,54 @@
+name: Official scheme source extractor
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "source_extractor.py"
+      - "pmkisan_instalment_monitor.py"
+      - "data/official_sources.json"
+      - ".github/workflows/source-monitor.yml"
+  schedule:
+    # 08:17 and 18:17 Asia/Kolkata (UTC is 02:47 and 12:47).
+    - cron: "47 2,12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: official-source-monitor
+  cancel-in-progress: false
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install extraction dependencies
+        run: python -m pip install "requests>=2.32,<3" "pypdf>=5,<7"
+
+      - name: Scan every registered official source
+        run: python source_extractor.py scan
+
+      - name: Persist fingerprints and review queue
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f data/source_monitor_state.json data/source_review_queue.json
+          if git diff --cached --quiet; then
+            echo "No source state changes to commit."
+            exit 0
+          fi
+          git commit -m "Update official source scan history"
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main
