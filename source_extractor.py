@@ -137,7 +137,11 @@ def _extract_html(raw: str) -> tuple[str, str, list[str], list[str], list[dict[s
     title = " ".join(parser.title_parts).strip()
     headings = [normalise_text(x) for x in parser.headings if normalise_text(x)]
     text = normalise_text("\n".join(parser.parts))
-    return title, text, headings, parser.links, parser.resources
+    resources = [
+        item for item in parser.resources
+        if _resource_kind(item.get("label", ""), item.get("url", ""))
+    ]
+    return title, text, headings, parser.links, resources
 
 
 def _markdown_resources(text: str) -> list[dict[str, str]]:
@@ -237,10 +241,11 @@ def _decode_response(response: Any, original_url: str, retrieval_method: str) ->
         kind = "pdf"
     else:
         decoded = raw.decode(getattr(response, "encoding", None) or "utf-8", errors="replace")
-        if "html" in content_type or re.search(r"<(?:!doctype\s+html|html|body|title)\b", decoded, re.I):
-            title, text, headings, links, resources = _extract_html(decoded)
-            kind = "html"
-        elif decoded.lstrip().startswith(("<?xml", "<rss", "<feed")) or "xml" in content_type or "rss" in content_type:
+        looks_like_feed = bool(
+            re.search(r"<(?:rss|feed)\b", decoded[:3000], re.I)
+            or ("rss" in content_type and "html" not in content_type)
+        )
+        if looks_like_feed:
             try:
                 title, text, feed_entries = _extract_feed(decoded)
             except ET.ParseError as exc:
@@ -250,6 +255,9 @@ def _decode_response(response: Any, original_url: str, retrieval_method: str) ->
             resources = [{"label": item["title"], "url": item["link"], "resource_type": "feed_entry"}
                          for item in feed_entries if item.get("link")]
             kind = "rss" if feed_entries else "xml"
+        elif "html" in content_type or re.search(r"<(?:!doctype\s+html|html|body|head)\b", decoded, re.I):
+            title, text, headings, links, resources = _extract_html(decoded)
+            kind = "html"
         else:
             title, text, headings = "", normalise_text(decoded), []
             links = re.findall(r"https?://[^\s)\]>]+", text)
@@ -767,11 +775,10 @@ def scan_registry(
 
             facts = extract_facts(extracted["text"])
             notice_candidate = _is_notice_candidate(source, extracted, events)
-            if change in {"changed", "new_resource"}:
-                if change == "changed":
-                    changed_count += 1
-                elif change == "new_resource":
-                    baseline_count += 1
+            if change == "changed":
+                changed_count += 1
+            elif change in {"baseline", "new_resource"}:
+                baseline_count += 1
             if (change in {"changed", "new_resource"} and notice_candidate) or events:
                 title = (
                     extracted["title"]
