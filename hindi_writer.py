@@ -7,10 +7,11 @@ a checked, simplified Hindi summary backed by an official source.
 from __future__ import annotations
 
 from datetime import date
+import re
 from typing import Any
 from urllib.parse import urlparse
 
-TEXT_FIELDS = ("name", "purpose", "eligibility", "benefit", "documents", "application_process")
+TEXT_FIELDS = ("name", "purpose", "eligibility", "benefit", "documents", "application_process", "application_link_label")
 DEVANAGARI_START, DEVANAGARI_END = 0x0900, 0x097F
 
 
@@ -30,6 +31,33 @@ def hindi_review_issues(scheme: dict[str, Any]) -> list[str]:
         value = str(scheme.get(field) or "").strip()
         if value and hindi_ratio(value) < 0.35:
             issues.append(f"{field} का विवरण सरल हिंदी में लिखें")
+    return issues
+
+
+def copied_phrase_issues(scheme: dict[str, Any], min_words: int = 8) -> list[str]:
+    """Flag long exact word sequences shared with supplied source reference text.
+
+    This catches verbatim copying, not every possible close paraphrase. A human
+    review is still required for meaning and quality.
+    """
+    source = str(scheme.get("source_reference_text") or "").lower()
+    if not source.strip():
+        return []
+    token_re = re.compile(r"[\\u0900-\\u097f]+|[a-z]+|\\d+", re.IGNORECASE)
+    source_tokens = token_re.findall(source)
+    if len(source_tokens) < min_words:
+        return []
+    source_windows = {
+        tuple(source_tokens[i:i + min_words])
+        for i in range(len(source_tokens) - min_words + 1)
+    }
+    issues: list[str] = []
+    for field in TEXT_FIELDS:
+        value = str(scheme.get(field) or "").lower()
+        tokens = token_re.findall(value)
+        if any(tuple(tokens[i:i + min_words]) in source_windows
+               for i in range(max(0, len(tokens) - min_words + 1))):
+            issues.append(f"{field} में सरकारी स्रोत से लगातार {min_words} या अधिक शब्द मिलते हैं; अपनी भाषा में दोबारा लिखें")
     return issues
 
 
@@ -62,7 +90,7 @@ def _value(scheme: dict[str, Any], field: str) -> str:
 
 def render_hindi_posts(scheme: dict[str, Any]) -> tuple[str, str]:
     """Return Telegram and WhatsApp copy using only editorially-curated fields."""
-    issues = hindi_review_issues(scheme)
+    issues = hindi_review_issues(scheme) + copied_phrase_issues(scheme)
     if issues:
         raise ValueError("; ".join(issues))
 
