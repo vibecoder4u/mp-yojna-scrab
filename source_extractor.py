@@ -26,7 +26,7 @@ import re
 import sys
 import tempfile
 from typing import Any
-from urllib.parse import quote, urlparse
+from urllib.parse import quote, urljoin, urlparse
 
 import requests
 
@@ -54,6 +54,7 @@ class _HTMLText(HTMLParser):
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.parts: list[str] = []
+        self.links: list[str] = []
         self.headings: list[str] = []
         self.title_parts: list[str] = []
         self._in_title = False
@@ -62,6 +63,10 @@ class _HTMLText(HTMLParser):
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         tag = tag.lower()
+        if tag == "a":
+            href = next((value for key, value in attrs if key.lower() == "href" and value), None)
+            if href:
+                self.links.append(href.strip())
         if tag in {"script", "style", "noscript", "svg"}:
             self._skip_depth += 1
         if tag == "title":
@@ -112,14 +117,14 @@ def is_government_url(url: str) -> bool:
     )
 
 
-def _extract_html(raw: str) -> tuple[str, str, list[str]]:
+def _extract_html(raw: str) -> tuple[str, str, list[str], list[str]]:
     parser = _HTMLText()
     parser.feed(raw)
     parser.close()
     title = " ".join(parser.title_parts).strip()
     headings = [normalise_text(x) for x in parser.headings if normalise_text(x)]
     text = normalise_text("\n".join(parser.parts))
-    return title, text, headings
+    return title, text, headings, parser.links
 
 
 def _extract_pdf(raw: bytes) -> tuple[str, str, list[str]]:
@@ -156,17 +161,20 @@ def _decode_response(response: Any, original_url: str, retrieval_method: str) ->
     )
     if is_pdf:
         title, text, headings = _extract_pdf(raw)
+        links = []
         kind = "pdf"
     else:
         decoded = raw.decode(getattr(response, "encoding", None) or "utf-8", errors="replace")
         if "html" in content_type or re.search(r"<(?:!doctype\s+html|html|body|title)\b", decoded, re.I):
-            title, text, headings = _extract_html(decoded)
+            title, text, headings, links = _extract_html(decoded)
             kind = "html"
         elif decoded.lstrip().startswith(("<?xml", "<rss", "<feed")):
             title, text, headings = "", normalise_text(decoded), []
+            links = []
             kind = "xml"
         else:
             title, text, headings = "", normalise_text(decoded), []
+            links = re.findall(r"https?://[^\s)\]>]+", text)
             kind = "text"
     if len(text) < 30:
         raise SourceFetchError("Source returned too little readable text")
@@ -176,6 +184,7 @@ def _decode_response(response: Any, original_url: str, retrieval_method: str) ->
         "title": title,
         "text": text,
         "headings": headings,
+        "links": links,
         "kind": kind,
         "retrieval_method": retrieval_method,
         "content_type": content_type,
@@ -228,6 +237,7 @@ def fetch_source(url: str, *, session: Any = requests, allow_reader_fallback: bo
             "title": title,
             "text": text,
             "headings": [],
+            "links": re.findall(r"https?://[^\s)\]>]+", text),
             "kind": "reader_text",
             "retrieval_method": "reader_proxy",
             "content_type": "text/plain",
@@ -271,7 +281,7 @@ def collect_registry_sources(registry_path: Path) -> list[dict[str, str]]:
         if not isinstance(scheme, dict):
             continue
         scheme_id = str(scheme.get("id") or "unknown")
-        candidates = [scheme.get("scheme_info_url"), *scheme.get("sources", [])]
+        candidates = [scheme.get("scheme_info_url"), scheme.get("application_or_service_url"), *scheme.get("sources", [])]
         for url in candidates:
             if not isinstance(url, str) or not url.strip() or not is_government_url(url):
                 continue
@@ -444,6 +454,37 @@ def scan_registry(
     # order so cache/queue commits remain deterministic.
     with ThreadPoolExecutor(max_workers=5) as executor:
         fetched = list(executor.map(fetch_one, sources))
+
+    # Government portals commonly attach the authoritative circular as a PDF.
+    # Discover only direct HTTPS PDF links on approved government domains.
+    existing_urls = {item["url"] for item in sources}
+    discovered_pdfs: list[dict[str, str]] = []
+    for source, (extracted_result, fetch_error) in zip(sources, fetched):
+        if fetch_error or not extracted_result:
+            continue
+        for link in extracted_result.get("links", []):
+            absolute = urljoin(source["url"], link)
+            if not is_government_url(absolute):
+                continue
+            path = urlparse(absolute).path.lower()
+            if not path.endswith(".pdf") or absolute in existing_urls:
+                continue
+            existing_urls.add(absolute)
+            discovered_pdfs.append({
+                "url": absolute,
+                "scheme_id": source["scheme_id"],
+                "scheme_name": source["scheme_name"],
+            })
+            if len(discovered_pdfs) >= 80:
+                break
+        if len(discovered_pdfs) >= 80:
+            break
+
+    if discovered_pdfs:
+        with ThreadPoolExecutor(max_workers=5) as executor:
+            pdf_fetched = list(executor.map(fetch_one, discovered_pdfs))
+        sources.extend(discovered_pdfs)
+        fetched.extend(pdf_fetched)
 
     for source, (extracted_result, fetch_error) in zip(sources, fetched):
         url = source["url"]
