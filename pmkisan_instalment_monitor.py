@@ -109,8 +109,8 @@ _MONTHS = {
 
 def extract_explicit_date(text: str) -> str | None:
     text = _ascii_digits(text)
-    # 30 October 2026 / 30 Oct 2026
-    for match in re.finditer(r"\b(\d{1,2})\s+([A-Za-z]{3,9})\.?[,]?\s+(20\d{2})\b", text):
+    # 30 October 2026 / 30th Oct 2026
+    for match in re.finditer(r"\b(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]{3,9})\.?[,]?\s+(20\d{2})\b", text):
         month = _MONTHS.get(match.group(2).lower())
         if month:
             try:
@@ -149,7 +149,7 @@ def extract_event_date(context: str) -> str | None:
     """
     text = _ascii_digits(context)
     date_token = (
-        r"(?:\d{1,2}\s+[A-Za-z]{3,9}\.?[,]?\s+20\d{2}|"
+        r"(?:\d{1,2}(?:st|nd|rd|th)?\s+[A-Za-z]{3,9}\.?[,]?\s+20\d{2}|"
         r"[A-Za-z]{3,9}\s+\d{1,2},?\s+20\d{2}|"
         r"\d{1,2}[/-]\d{1,2}[/-]20\d{2})"
     )
@@ -206,7 +206,6 @@ def detect_instalment_events(
             "published_at": published_at,
             "evidence": context[:500],
         }
-        # Prefer the more informative occurrence for repeated mentions.
         previous = events.get(key)
         if previous is None or (not previous.get("event_date") and event_date):
             events[key] = event
@@ -310,22 +309,22 @@ def format_hindi_alert(event: dict[str, Any]) -> str:
     if event["event_type"] == "upcoming":
         headline = f"📢 PM-KISAN: {ordinal} किस्त को लेकर सरकारी घोषणा"
         detail = (
-            f"सरकारी सूचना में PM-KISAN की {number}वीं किस्त जारी करने की बात कही गई है.\n"
-            + (f"घोषित तारीख: {display_date}\n" if date_text else "किस्त जारी होने की तारीख इस सूचना में स्पष्ट नहीं मिली.\n")
-            + "यह घोषणा है; इसे भुगतान पूरा होने की पुष्टि न समझें."
+            f"सरकारी सूचना में PM-KISAN की {number}वीं किस्त जारी करने की बात कही गई है।\n"
+            + (f"घोषित तारीख: {display_date}\n" if date_text else "किस्त जारी होने की तारीख इस सूचना में स्पष्ट नहीं मिली।\n")
+            + "यह घोषणा है; इसे भुगतान पूरा होने की पुष्टि न समझें।"
         )
     else:
         headline = f"✅ PM-KISAN: {ordinal} किस्त जारी"
         detail = (
-            f"सरकारी स्रोत के अनुसार PM-KISAN की {number}वीं किस्त जारी/हस्तांतरित की गई है.\n"
+            f"सरकारी स्रोत के अनुसार PM-KISAN की {number}वीं किस्त जारी/हस्तांतरित की गई है।\n"
             + (f"जारी होने की तारीख: {display_date}\n" if date_text else "")
-            + "पात्र किसान अपनी व्यक्तिगत भुगतान स्थिति आधिकारिक पोर्टल पर देखें."
+            + "पात्र किसान अपनी व्यक्तिगत भुगतान स्थिति आधिकारिक पोर्टल पर देखें।"
         )
     return (
         f"{headline}\n\n{detail}\n\n"
         f"सरकारी सूचना: {event['source_url']}\n"
         f"स्रोत शीर्षक: {title}\n\n"
-        "किसी अनधिकृत व्यक्ति को OTP, बैंक विवरण या पैसे न दें."
+        "किसी अनधिकृत व्यक्ति को OTP, बैंक विवरण या पैसे न दें।"
     )
 
 
