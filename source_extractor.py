@@ -940,6 +940,7 @@ def scan_registry(
             if resource.get("description"):
                 discovered["feed_description"] = str(resource["description"])[:1000]
             discovered_resources.append(discovered)
+            existing_urls.add(absolute)
             per_parent += 1
             if per_parent >= 5 or len(discovered_resources) >= 50:
                 break
