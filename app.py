@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import os
+import json
+import hashlib
 import sqlite3
 from contextlib import contextmanager
 from datetime import date, datetime, timezone
@@ -18,6 +20,7 @@ from change_tracker import revision_hash
 
 load_dotenv()
 DB_PATH = Path(os.getenv("DATABASE_PATH", "data/mp_yojana.db"))
+SOURCE_QUEUE_PATH = Path(os.getenv("SOURCE_REVIEW_QUEUE_PATH", "data/source_review_queue.json"))
 app = FastAPI(title="MP Yojana", version="0.1.0", description="Verified scheme publishing desk")
 
 SCHEMA = """
@@ -52,6 +55,14 @@ CREATE TABLE IF NOT EXISTS publications (
  publication_status TEXT NOT NULL DEFAULT 'sent',
  FOREIGN KEY(scheme_id) REFERENCES schemes(id)
 );
+CREATE TABLE IF NOT EXISTS source_publications (
+ candidate_id TEXT PRIMARY KEY,
+ content_hash TEXT NOT NULL,
+ source_url TEXT NOT NULL,
+ message_id TEXT DEFAULT '',
+ published_at TEXT NOT NULL,
+ publication_status TEXT NOT NULL DEFAULT 'pending'
+);
 """
 
 @contextmanager
@@ -83,6 +94,11 @@ def db():
         conn.commit()
     finally:
         conn.close()
+
+class SourceCandidatePublishIn(BaseModel):
+    telegram_text: str = Field(min_length=30, max_length=3900)
+    confirmed_official_source: bool = False
+
 
 class SchemeIn(BaseModel):
     name: str = Field(min_length=2, max_length=180)
@@ -147,6 +163,114 @@ def list_schemes():
     with db() as conn:
         rows = conn.execute("SELECT * FROM schemes ORDER BY updated_at DESC").fetchall()
         return [scheme_dict(r) for r in rows]
+
+@app.get("/api/source-candidates")
+def list_source_candidates():
+    if not SOURCE_QUEUE_PATH.exists():
+        return []
+    try:
+        queue = json.loads(SOURCE_QUEUE_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise HTTPException(500, f"Cannot read source review queue: {exc}") from exc
+    items = queue.get("items", []) if isinstance(queue, dict) else []
+    if not isinstance(items, list):
+        raise HTTPException(500, "Source review queue has an invalid structure")
+    with db() as conn:
+        published = {
+            row["candidate_id"]: row["publication_status"]
+            for row in conn.execute("SELECT candidate_id, publication_status FROM source_publications")
+        }
+    result = []
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        row = dict(item)
+        row["local_publication_status"] = published.get(row.get("candidate_id"), "not_published")
+        result.append(row)
+    return result
+
+
+@app.post("/api/source-candidates/{candidate_id}/publish")
+def publish_source_candidate(candidate_id: str, payload: SourceCandidatePublishIn):
+    token, chat_id = os.getenv("TELEGRAM_BOT_TOKEN"), os.getenv("TELEGRAM_CHAT_ID")
+    if not token or not chat_id:
+        raise HTTPException(503, "Telegram is not configured. Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID.")
+    if not payload.confirmed_official_source:
+        raise HTTPException(409, "पहले मूल सरकारी सूचना खोलकर तथ्य जाँचें और पुष्टि करें।")
+
+    if not SOURCE_QUEUE_PATH.exists():
+        raise HTTPException(404, "Source review queue does not exist. Run source_extractor.py scan first.")
+    try:
+        queue = json.loads(SOURCE_QUEUE_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise HTTPException(500, f"Cannot read source review queue: {exc}") from exc
+    items = queue.get("items", []) if isinstance(queue, dict) else []
+    candidate = next((item for item in items if item.get("candidate_id") == candidate_id), None)
+    if not candidate:
+        raise HTTPException(404, "Source candidate not found")
+    source_url = str(candidate.get("source_url") or "").strip()
+    if not source_url.startswith("https://") or not any(
+        (source_url.split("/", 3)[2].lower()).endswith(suffix)
+        for suffix in (".gov.in", ".nic.in", ".mpdage.org")
+    ):
+        raise HTTPException(409, "Candidate source is not an approved HTTPS government domain")
+    if source_url not in payload.telegram_text:
+        raise HTTPException(422, "Telegram text must retain the original official source link")
+
+    content_hash = hashlib.sha256(payload.telegram_text.encode("utf-8")).hexdigest()
+    reserved_at = datetime.now(timezone.utc).isoformat()
+    with db() as conn:
+        existing = conn.execute(
+            "SELECT publication_status FROM source_publications WHERE candidate_id=?",
+            (candidate_id,),
+        ).fetchone()
+        if existing:
+            if existing["publication_status"] == "pending":
+                raise HTTPException(409, "A publish attempt is pending or delivery is uncertain. Check the channel before retrying.")
+            if existing["publication_status"] == "sent":
+                raise HTTPException(409, "This source update has already been published.")
+        try:
+            conn.execute(
+                """INSERT INTO source_publications(candidate_id,content_hash,source_url,message_id,published_at,publication_status)
+                   VALUES(?,?,?,'',?,'pending')
+                   ON CONFLICT(candidate_id) DO UPDATE SET content_hash=excluded.content_hash,
+                     source_url=excluded.source_url,message_id='',published_at=excluded.published_at,
+                     publication_status='pending'""",
+                (candidate_id, content_hash, source_url, reserved_at),
+            )
+            conn.commit()
+        except sqlite3.IntegrityError as exc:
+            raise HTTPException(409, "This source update is already reserved for publishing.") from exc
+
+    try:
+        response = requests.post(
+            f"https://api.telegram.org/bot{token}/sendMessage",
+            json={"chat_id": chat_id, "text": payload.telegram_text, "disable_web_page_preview": False},
+            timeout=20,
+        )
+    except requests.RequestException as exc:
+        # Telegram may have accepted the message before the connection failed.
+        # Keep the reservation so the same notice cannot be sent twice blindly.
+        raise HTTPException(502, "Telegram delivery is uncertain. Check the channel before retrying.") from exc
+
+    if not response.ok:
+        with db() as conn:
+            conn.execute(
+                "DELETE FROM source_publications WHERE candidate_id=? AND publication_status='pending'",
+                (candidate_id,),
+            )
+        raise HTTPException(502, f"Telegram API error: {response.text[:300]}")
+
+    result = response.json().get("result", {})
+    message_id = str(result.get("message_id", ""))
+    with db() as conn:
+        conn.execute(
+            """UPDATE source_publications SET message_id=?, published_at=?, publication_status='sent'
+               WHERE candidate_id=? AND publication_status='pending'""",
+            (message_id, datetime.now(timezone.utc).isoformat(), candidate_id),
+        )
+    return {"published": True, "candidate_id": candidate_id, "message_id": message_id}
+
 
 @app.get("/api/schemes/{scheme_id}")
 def get_scheme(scheme_id: int):
@@ -261,7 +385,9 @@ button.secondary{background:#46545e}pre{white-space:pre-wrap;overflow-wrap:anywh
 .item{border-top:1px solid #e1e6e9;padding:12px 0}.muted{color:#5b6870;font-size:14px}.status{font-size:12px;background:#edf2ef;padding:3px 8px;border-radius:20px}
 @media(max-width:760px){.grid{grid-template-columns:1fr}}
 </style><header><h1>MP Yojana — Scheme Publishing Desk</h1><div>मध्य प्रदेश की योजनाओं की जानकारी • स्रोत पहले, प्रकाशन बाद में</div></header>
-<main><div class="grid"><section class="card"><h2>नई योजना जोड़ें</h2><form id="f">
+<main>
+<section class="card"><h2>स्वचालित सरकारी स्रोत अपडेट</h2><p class="muted">सरकारी वेबसाइट/नोटिस में बदलाव मिलने पर यहाँ हिंदी समीक्षा-मसौदा दिखेगा। मूल सरकारी स्रोत जाँचने के बाद ही प्रकाशित करें।</p><div id="sourceItems">स्कैन से प्राप्त अपडेट लोड हो रहे हैं…</div><button class="secondary" onclick="loadSources()">अपडेट सूची ताज़ा करें</button></section>
+<div class="grid" style="margin-top:18px"><section class="card"><h2>नई योजना जोड़ें</h2><form id="f">
 <label>योजना का नाम *</label><input name="name" required>
 <label>विभाग</label><input name="department">
 <label>योजना किसके लिए / उद्देश्य</label><textarea name="purpose"></textarea>
@@ -291,5 +417,28 @@ async function choose(id){selected=id;let r=await fetch('/api/schemes/'+id+'/pos
 async function approve(){if(!selected)return alert('पहले योजना चुनें');let r=await fetch('/api/schemes/'+selected+'/approve',{method:'POST'}),j=await r.json();alert(r.ok?'योजना मंजूर हुई':(j.detail||'त्रुटि'));load()}
 async function publish(){if(!selected)return alert('पहले योजना चुनें');let r=await fetch('/api/schemes/'+selected+'/publish',{method:'POST'}),j=await r.json();alert(r.ok?'Telegram पर प्रकाशित हुई। Message ID: '+j.message_id:(j.detail||'त्रुटि'))}
 function copyText(id){navigator.clipboard.writeText(document.getElementById(id).textContent)}
+async function loadSources(){
+ let box=document.getElementById('sourceItems');
+ try{
+  let r=await fetch('/api/source-candidates'),a=await r.json();
+  if(!r.ok) throw new Error(a.detail||'लोड नहीं हुआ');
+  box.innerHTML=a.length?a.map(x=>{
+   let id=esc(x.candidate_id), draft=esc(x.draft_telegram_hi||'');
+   let state=x.local_publication_status||'not_published';
+   let warning=x.retrieval_method==='reader_proxy'?'यह स्रोत तीसरे पक्ष के रीडर से निकाला गया है; मूल सरकारी पेज स्वयं जाँचें।':'स्रोत सीधे प्राप्त हुआ। फिर भी मूल नोटिस की पुष्टि करें।';
+   return '<div class="item"><b>'+esc(x.scheme_name_hi||x.scheme_id)+'</b> <span class="status">'+esc(state)+'</span><br><b>'+esc(x.title||'नई सरकारी सूचना')+'</b><p class="muted">'+esc(warning)+'<br><a href="'+esc(x.source_url)+'" target="_blank" rel="noopener">मूल सरकारी सूचना खोलें</a></p><textarea id="source-draft-'+id+'" style="min-height:150px">'+draft+'</textarea><label><input id="source-confirm-'+id+'" type="checkbox" style="width:auto"> मैंने मूल सरकारी सूचना खोलकर तारीख और तथ्य जाँच लिए हैं।</label><button onclick="publishSourceCandidate(\''+id+'\')">जाँचा हुआ अपडेट Telegram पर भेजें</button></div>';
+  }).join(''):'अभी कोई नया बदला हुआ स्रोत नहीं मिला।';
+ }catch(e){box.textContent='स्रोत अपडेट लोड नहीं हुए: '+e.message}
+}
+async function publishSourceCandidate(id){
+ let confirmBox=document.getElementById('source-confirm-'+id);
+ if(!confirmBox||!confirmBox.checked){alert('पहले मूल सरकारी सूचना खोलकर तथ्य जाँचें।');return}
+ let textValue=document.getElementById('source-draft-'+id).value.trim();
+ let r=await fetch('/api/source-candidates/'+id+'/publish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({telegram_text:textValue,confirmed_official_source:true})});
+ let j=await r.json();
+ alert(r.ok?'Telegram पर प्रकाशित हुआ। Message ID: '+j.message_id:(j.detail||'प्रकाशन में त्रुटि'));
+ if(r.ok)loadSources();
+}
 load();
+loadSources();
 </script></html>""")
