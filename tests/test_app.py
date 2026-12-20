@@ -196,3 +196,51 @@ def test_reviewed_source_candidate_publishes_once(monkeypatch, tmp_path):
     )
     assert duplicate.status_code == 409
     assert len(calls) == 1
+
+
+
+def test_source_health_reports_scan_summary_and_failed_sources(tmp_path, monkeypatch):
+    state_path = tmp_path / "source_monitor_state.json"
+    monkeypatch.setattr(service, "SOURCE_STATE_PATH", state_path)
+    state_path.write_text(__import__("json").dumps({
+        "last_scan_at": "2026-12-20T17:00:32+00:00",
+        "last_scan_summary": {
+            "sources_total": 73,
+            "sources_ok": 58,
+            "sources_failed": 15,
+            "changed_sources": 7,
+            "review_candidates": 3,
+            "pdf_ocr_sources": 2,
+        },
+        "last_source_log": [
+            {
+                "scheme_id": "pm-kisan",
+                "url": "https://pmkisan.gov.in/",
+                "status": "fetch_failed",
+                "error": "TLS certificate validation failed",
+            },
+            {
+                "scheme_id": "other",
+                "url": "https://example.com/fake",
+                "status": "fetch_failed",
+                "error": "must not be exposed as a government source",
+            },
+        ],
+    }), encoding="utf-8")
+
+    result = client.get("/api/source-health")
+    assert result.status_code == 200
+    body = result.json()
+    assert body["status"] == "partial"
+    assert body["summary"]["sources_ok"] == 58
+    assert body["summary"]["pdf_ocr_sources"] == 2
+    assert len(body["fetch_failures"]) == 1
+    assert body["fetch_failures"][0]["url"] == "https://pmkisan.gov.in/"
+
+
+def test_source_health_handles_no_scan_yet(tmp_path, monkeypatch):
+    monkeypatch.setattr(service, "SOURCE_STATE_PATH", tmp_path / "missing.json")
+    result = client.get("/api/source-health")
+    assert result.status_code == 200
+    assert result.json()["available"] is False
+    assert result.json()["status"] == "not_run"
