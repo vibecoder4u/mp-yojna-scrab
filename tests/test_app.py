@@ -1,0 +1,51 @@
+import os
+from fastapi.testclient import TestClient
+import app as service
+
+def setup_function():
+    service.DB_PATH = __import__("pathlib").Path("data/test_mp_yojana.db")
+    if service.DB_PATH.exists():
+        service.DB_PATH.unlink()
+
+client = TestClient(service.app)
+
+def payload(**overrides):
+    data = {
+        "name": "परीक्षण योजना",
+        "official_source_url": "https://example.gov.in/scheme",
+        "source_checked_on": "2026-12-20",
+        "purpose": "किसानों के लिए",
+    }
+    data.update(overrides)
+    return data
+
+def test_health():
+    assert client.get("/health").json()["ok"] is True
+
+def test_create_and_generate_posts_without_inventing_unknown_facts():
+    r = client.post("/api/schemes", json=payload())
+    assert r.status_code == 200
+    scheme_id = r.json()["id"]
+    posts = client.get(f"/api/schemes/{scheme_id}/posts").json()
+    assert "परीक्षण योजना" in posts["telegram"]
+    assert "अभी दर्ज नहीं है" in posts["telegram"]
+    assert "https://example.gov.in/scheme" in posts["whatsapp"]
+
+def test_rejects_invalid_date():
+    r = client.post("/api/schemes", json=payload(opening_date="20/12/2026"))
+    assert r.status_code == 422
+
+def test_rejects_closing_before_opening():
+    r = client.post("/api/schemes", json=payload(opening_date="2026-12-21", closing_date="2026-12-20"))
+    assert r.status_code == 422
+
+def test_approval_requires_source_check_date():
+    r = client.post("/api/schemes", json=payload(source_checked_on=""))
+    scheme_id = r.json()["id"]
+    approved = client.post(f"/api/schemes/{scheme_id}/approve")
+    assert approved.status_code == 409
+
+def test_unapproved_scheme_cannot_publish():
+    r = client.post("/api/schemes", json=payload())
+    result = client.post(f"/api/schemes/{r.json()['id']}/publish")
+    assert result.status_code == 503 or result.status_code == 409
