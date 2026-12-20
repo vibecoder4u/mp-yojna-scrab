@@ -92,3 +92,20 @@ The bot must be an administrator of the target channel with permission to post. 
 `python pmkisan_instalment_monitor.py --no-send` scans sources and records any new notice without sending Telegram messages. Run `python -m pytest -q` to run the full test suite.
 
 The initial baseline is the **24th instalment**, confirmed released on **30 October 2026** by PIB. The monitor therefore ignores that older release and waits for an official 25th-instalment notice. The monitor covers only this PM-KISAN instalment signal at this stage; it does not check an individual's beneficiary/payment status and cannot guarantee that a source will never change its page structure. Check the Actions run logs for source warnings or failed scans.
+
+
+## Automatic government-source extraction
+
+`source_extractor.py` scans every unique HTTPS government URL in `data/official_sources.json` (scheme information pages, linked source notices and discovery feeds). It extracts visible HTML text/headings, RSS/XML/text and selectable text from PDFs (`pypdf`). It fingerprints each source, saves the initial scan as a baseline, and creates a review candidate only when a later scan changes. Candidate facts include date and amount signals plus short eligibility, benefit, deadline and application evidence snippets. Full website bodies are not stored.
+
+The scanner first attempts direct HTTPS with certificate verification enabled. If a government host blocks automated requests or the runner cannot retrieve it, it can use Jina Reader as a transport fallback. Such candidates are labelled `reader_proxy` and **must be checked by opening the original government link**; the third-party reader is not treated as the authority. Scanned PDFs with no selectable text are marked for OCR/manual review rather than guessed. JavaScript-only pages that cannot be read by HTTP/Reader still need a site-specific adapter or browser automation.
+
+GitHub Actions runs the source scan twice daily (08:17 and 18:17 India time) and on manual dispatch. It commits `data/source_monitor_state.json` and `data/source_review_queue.json` so scan history survives temporary runners. Review candidates are stored in the queue; they are not automatically published just because a page changed.
+
+### Review and Telegram publishing
+
+Run the local dashboard from a checked-out copy of the repository (`uvicorn app:app --reload`) and pull the latest queue from GitHub, or run `python source_extractor.py scan` locally. The dashboard shows detected updates and an editable Hindi draft. Open the original official link, verify the facts, edit the message if necessary, tick the confirmation box and send it to Telegram. The publisher keeps a local SQLite reservation and blocks a second send of the same candidate; an uncertain network delivery remains reserved until the channel is checked.
+
+Set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` in the local `.env` for dashboard publishing. For CI-held credentials, use repository Actions secrets with those names; never commit a token. Keep the dashboard on localhost and do not expose this early MVP publicly because it does not yet have user authentication.
+
+The extractor is a reusable first release, not a guarantee that every government website can always be scraped. Source errors are recorded in the scan summary; do not publish a candidate whose original government page cannot be opened and checked.
