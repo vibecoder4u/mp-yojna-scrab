@@ -24,7 +24,7 @@ def hindi_ratio(value: str) -> float:
 
 
 def _word_tokens(value: str) -> list[str]:
-    return re.findall(r"[\\u0900-\\u097f]+|[a-z]+|\\d+", value.lower(), re.IGNORECASE)
+    return re.findall(r"[\u0900-\u097f]+|[a-z]+|\d+", value.lower(), re.IGNORECASE)
 
 
 def hindi_review_issues(scheme: dict[str, Any]) -> list[str]:
