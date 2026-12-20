@@ -4,6 +4,7 @@ import pytest
 import requests
 
 from source_extractor import (
+    build_hindi_draft,
     collect_registry_sources,
     extract_facts,
     extract_dates,
@@ -204,3 +205,24 @@ def test_scanner_does_not_treat_a_first_scan_as_a_new_notice(tmp_path):
     )
     assert result["new_baselines"] == 1
     assert result["review_candidates"] == 0
+
+
+def test_hindi_draft_contains_only_cautious_extracted_signals_and_source_link():
+    draft = build_hindi_draft(
+        "प्रधानमंत्री किसान सम्मान निधि",
+        "https://pmkisan.gov.in/",
+        {
+            "dates_found": ["2027-01-15"],
+            "amounts_found": ["₹2,000"],
+            "eligibility_evidence": ["source sentence"],
+            "benefit_evidence": ["source sentence"],
+            "deadline_evidence": [],
+            "application_evidence": [],
+        },
+        [],
+    )
+    assert "प्रधानमंत्री किसान सम्मान निधि" in draft
+    assert "2027-01-15" in draft
+    assert "₹2,000" in draft
+    assert "https://pmkisan.gov.in/" in draft
+    assert "स्वचालित समीक्षा-मसौदा" in draft
