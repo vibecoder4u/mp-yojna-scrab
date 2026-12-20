@@ -13,6 +13,8 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field, HttpUrl
 
+from hindi_writer import render_hindi_posts
+
 load_dotenv()
 DB_PATH = Path(os.getenv("DATABASE_PATH", "data/mp_yojana.db"))
 app = FastAPI(title="MP Yojana", version="0.1.0", description="Verified scheme publishing desk")
@@ -29,6 +31,8 @@ CREATE TABLE IF NOT EXISTS schemes (
  opening_date TEXT DEFAULT '',
  closing_date TEXT DEFAULT '',
  application_url TEXT DEFAULT '',
+ application_link_label TEXT DEFAULT '',
+ application_process TEXT DEFAULT '',
  official_source_url TEXT NOT NULL,
  source_checked_on TEXT DEFAULT '',
  status TEXT NOT NULL DEFAULT 'draft',
@@ -54,6 +58,11 @@ def db():
     try:
         conn.execute("PRAGMA foreign_keys=ON")
         conn.executescript(SCHEMA)
+        # SQLite does not add columns when a table already exists.
+        existing = {row["name"] for row in conn.execute("PRAGMA table_info(schemes)")}
+        for column in ("application_link_label", "application_process"):
+            if column not in existing:
+                conn.execute(f"ALTER TABLE schemes ADD COLUMN {column} TEXT DEFAULT ''")
         yield conn
         conn.commit()
     finally:
@@ -69,6 +78,8 @@ class SchemeIn(BaseModel):
     opening_date: str = ""
     closing_date: str = ""
     application_url: str = ""
+    application_link_label: str = ""
+    application_process: str = ""
     official_source_url: str = Field(min_length=8)
     source_checked_on: str = ""
     status: str = "draft"
@@ -86,36 +97,11 @@ def scheme_dict(row):
     return dict(row)
 
 def render_posts(s: dict) -> tuple[str, str]:
-    # Unknown values are explicitly labelled rather than guessed.
-    def val(key, unknown="आधिकारिक सूचना में उपलब्ध विवरण अभी दर्ज नहीं है"):
-        return (s.get(key) or "").strip() or unknown
-    window = "आवेदन की तारीखें आधिकारिक स्रोत से पुष्टि के बाद जोड़ी जाएँगी।"
-    if s.get("opening_date") or s.get("closing_date"):
-        window = f"शुरू: {s.get('opening_date') or 'पुष्टि बाकी'} | अंतिम तारीख: {s.get('closing_date') or 'निर्धारित नहीं / पुष्टि बाकी'}"
-    telegram = (
-        f"📢 {s['name']}\n\n"
-        f"किसके लिए: {val('purpose')}\n"
-        f"पात्रता: {val('eligibility')}\n"
-        f"लाभ: {val('benefit')}\n"
-        f"जरूरी दस्तावेज: {val('documents')}\n"
-        f"आवेदन अवधि: {window}\n\n"
-        f"आवेदन लिंक: {s.get('application_url') or 'आधिकारिक आवेदन लिंक अभी दर्ज नहीं है'}\n"
-        f"आधिकारिक स्रोत: {s['official_source_url']}\n"
-        f"स्रोत जाँच: {s.get('source_checked_on') or 'अभी दर्ज नहीं'}\n\n"
-        "⚠️ आवेदन करने से पहले आधिकारिक पोर्टल पर नवीनतम सूचना अवश्य जाँचें।"
-    )
-    whatsapp = (
-        f"📢 *{s['name']}*\n"
-        f"किसके लिए: {val('purpose')}\n"
-        f"पात्रता: {val('eligibility')}\n"
-        f"लाभ: {val('benefit')}\n"
-        f"दस्तावेज: {val('documents')}\n"
-        f"आवेदन अवधि: {window}\n"
-        f"लिंक: {s.get('application_url') or 'अभी पुष्टि बाकी'}\n"
-        f"स्रोत: {s['official_source_url']}\n"
-        "आवेदन से पहले आधिकारिक सूचना जाँचें।"
-    )
-    return telegram, whatsapp
+    """Render original Hindi copy from structured, editor-reviewed facts."""
+    try:
+        return render_hindi_posts(s)
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
 
 @app.get("/health")
 def health():
@@ -133,8 +119,8 @@ def create_scheme(payload: SchemeIn):
     now = datetime.now(timezone.utc).isoformat()
     with db() as conn:
         cur = conn.execute(
-            """INSERT INTO schemes(name,department,purpose,eligibility,benefit,documents,opening_date,closing_date,application_url,official_source_url,source_checked_on,status,created_at,updated_at)
-            VALUES(:name,:department,:purpose,:eligibility,:benefit,:documents,:opening_date,:closing_date,:application_url,:official_source_url,:source_checked_on,:status,:now,:now)""",
+            """INSERT INTO schemes(name,department,purpose,eligibility,benefit,documents,opening_date,closing_date,application_url,application_link_label,application_process,official_source_url,source_checked_on,status,created_at,updated_at)
+            VALUES(:name,:department,:purpose,:eligibility,:benefit,:documents,:opening_date,:closing_date,:application_url,:application_link_label,:application_process,:official_source_url,:source_checked_on,:status,:now,:now)""",
             {**data, "now": now},
         )
         return {"id": cur.lastrowid, "saved": True}
@@ -161,6 +147,8 @@ def approve_scheme(scheme_id: int):
             raise HTTPException(404, "Scheme not found")
         if not row["official_source_url"] or not row["source_checked_on"]:
             raise HTTPException(409, "Add the official source and source_checked_on date before approval")
+        # Approval requires Hindi editorial copy and two valid HTTPS links.
+        render_posts(dict(row))
         conn.execute("UPDATE schemes SET approved=1,status='verified',updated_at=? WHERE id=?",
                      (datetime.now(timezone.utc).isoformat(), scheme_id))
         return {"approved": True, "id": scheme_id}
@@ -222,7 +210,10 @@ button.secondary{background:#46545e}pre{white-space:pre-wrap;overflow-wrap:anywh
 <label>जरूरी दस्तावेज</label><textarea name="documents"></textarea>
 <label>आवेदन शुरू होने की तारीख</label><input name="opening_date" type="date">
 <label>अंतिम तारीख</label><input name="closing_date" type="date">
-<label>आवेदन लिंक</label><input name="application_url" type="url">
+<label>सरकारी आवेदन / पोर्टल का सीधा लिंक *</label><input name="application_url" type="url" required>
+<label>लिंक किस काम का है? (जैसे आवेदन, स्थिति देखें, सरकारी जानकारी)</label><input name="application_link_label" placeholder="सरकारी आवेदन / पोर्टल की जानकारी">
+<label>आवेदन कैसे करें? (सरल हिंदी में)</label><textarea name="application_process" placeholder="जैसे: ग्राम पंचायत में दस्तावेज जमा करें..."></textarea>
+<p class="muted">सरकारी नोटिस का पूरा पाठ यहाँ कॉपी न करें। तथ्य जाँचकर अपनी सरल हिंदी में समझाएँ।
 <label>आधिकारिक स्रोत URL *</label><input name="official_source_url" type="url" required>
 <label>स्रोत आखिरी बार कब जाँचा? *</label><input name="source_checked_on" type="date" required>
 <button>सेव करें</button></form><p id="notice" class="muted"></p></section>
