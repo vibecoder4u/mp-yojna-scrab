@@ -167,7 +167,7 @@ def _decode_response(response: Any, original_url: str, retrieval_method: str) ->
         else:
             title, text, headings = "", normalise_text(decoded), []
             kind = "text"
-    if len(text) < 80:
+    if len(text) < 30:
         raise SourceFetchError("Source returned too little readable text")
     return {
         "source_url": original_url,
@@ -295,7 +295,7 @@ def collect_registry_sources(registry_path: Path) -> list[dict[str, str]]:
 _KEYWORDS = re.compile(
     r"install?ment|kist|किस्त|notification|press release|अधिसूचना|सूचना|"
     r"application|registration|आवेदन|पंजीयन|पंजीकरण|last date|deadline|अंतिम तिथि|अंतिम तारीख|"
-    r"benefit|लाभ|amount|राशि|eligib|पात्रता|e-?kyc|ई-केवाईसी|released|जारी|extension|विस्तार|"
+    r"benefit|लाभ|amount|राशि|सहायता|मिलेगा|दी जाएगी|प्रदान|eligib|पात्रता|e-?kyc|ई-केवाईसी|released|जारी|extension|विस्तार|"
     r"guideline|दिशा.?निर्देश|संशोधन|परिवर्तन|नई योजना|new scheme",
     re.I,
 )
@@ -356,7 +356,7 @@ def extract_facts(text: str) -> dict[str, Any]:
         "dates_found": dates[:20],
         "amounts_found": amounts[:20],
         "eligibility_evidence": [s[:450] for s in relevant if re.search(r"eligib|पात्र|योग्य|कौन आवेदन|कौन लाभ", s, re.I)][:5],
-        "benefit_evidence": [s[:450] for s in relevant if re.search(r"benefit|लाभ|राशि|रुपये|₹|INR", s, re.I)][:5],
+        "benefit_evidence": [s[:450] for s in relevant if re.search(r"benefit|लाभ|राशि|सहायता|मिलेगा|दी जाएगी|प्रदान|रुपये|₹|INR", s, re.I)][:5],
         "deadline_evidence": [s[:450] for s in relevant if re.search(r"last date|deadline|अंतिम तिथि|अंतिम तारीख|तक आवेदन", s, re.I)][:5],
         "application_evidence": [s[:450] for s in relevant if re.search(r"application|apply|registration|आवेदन|पंजीयन|पंजीकरण", s, re.I)][:5],
         "evidence_snippets": [s[:450] for s in relevant[:MAX_EVIDENCE]],
