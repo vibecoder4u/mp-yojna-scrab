@@ -122,3 +122,6 @@ The extractor is a reusable first release, not a guarantee that every government
 - The dashboard exposes `/api/source-health` and shows the last scan time, successful/failed source counts, new changes, queued reviews, OCR count and individual source errors. A successful partial scan is clearly shown as partial, not healthy.
 
 Before publishing a queued item, check its source title, scheme match, extracted evidence and original URL. Reader-proxy evidence always requires opening the original official page. A scan that reports zero candidates means no qualifying changed notice was detected during that scan; it does not prove that no government announcement exists.
+
+- The local dashboard flags a source scan older than 36 hours as stale and uses the current review-queue file for the pending-review count, so manually dismissed candidates do not remain shown as pending.
+- When several registered pages link to the same official notice, that notice is fetched once per scan rather than once per parent page.
