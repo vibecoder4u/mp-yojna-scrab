@@ -955,6 +955,32 @@ def scan_registry(
                 "status": "fetch_failed", "error": error,
             })
 
+    # Refresh action/status links on older queued candidates as the registry improves.
+    action_by_scheme: dict[str, dict[str, str]] = {}
+    for source in sources:
+        scheme_id = str(source.get("scheme_id") or "")
+        metadata = {
+            key: str(source.get(key) or "")
+            for key in (
+                "action_url", "action_label_hi",
+                "beneficiary_status_url", "beneficiary_status_label_hi",
+            )
+            if source.get(key)
+        }
+        if metadata and scheme_id:
+            action_by_scheme.setdefault(scheme_id, metadata)
+    for candidate in queue_by_key.values():
+        metadata = action_by_scheme.get(str(candidate.get("scheme_id") or ""), {})
+        for key, value in metadata.items():
+            candidate[key] = value
+        status_url = metadata.get("beneficiary_status_url") or metadata.get("action_url", "")
+        status_label = metadata.get("beneficiary_status_label_hi") or metadata.get("action_label_hi", "सरकारी सेवा देखें")
+        if status_url and candidate.get("event_candidates"):
+            for field in ("draft_telegram_hi", "draft_whatsapp_hi"):
+                text_value = str(candidate.get(field) or "")
+                if status_url not in text_value:
+                    candidate[field] = f"{text_value}\n{status_label}: {status_url}".strip()
+
     # Keep only the latest candidate per original notice URL. Different
     # RSS feeds/proxies can return the same PIB article more than once.
     latest_by_source: dict[tuple[str, str], dict[str, Any]] = {}
