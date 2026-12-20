@@ -227,10 +227,20 @@ def source_health():
     failed_count = int(summary.get("sources_failed") or len(failures))
     ok_count = int(summary.get("sources_ok") or 0)
     status = "healthy" if ok_count and not failed_count else ("partial" if ok_count else "unavailable")
+    last_scan_at = state.get("last_scan_at")
+    if last_scan_at:
+        try:
+            scan_time = datetime.fromisoformat(str(last_scan_at).replace("Z", "+00:00"))
+            if scan_time.tzinfo is None:
+                scan_time = scan_time.replace(tzinfo=timezone.utc)
+            if (datetime.now(timezone.utc) - scan_time).total_seconds() > 36 * 60 * 60:
+                status = "stale"
+        except ValueError:
+            status = "stale"
     return {
         "available": True,
         "status": status,
-        "last_scan_at": state.get("last_scan_at"),
+        "last_scan_at": last_scan_at,
         "summary": summary,
         "fetch_failures": failures[:20],
     }
@@ -478,7 +488,7 @@ async function loadSourceHealth(){
   let r=await fetch('/api/source-health'),j=await r.json();
   if(!r.ok) throw new Error(j.detail||'स्थिति लोड नहीं हुई');
   if(!j.available){box.textContent='अभी तक कोई स्रोत स्कैन रिकॉर्ड उपलब्ध नहीं है।';return}
-  let s=j.summary||{}, status=j.status==='healthy'?'सभी स्रोत उपलब्ध':(j.status==='partial'?'कुछ स्रोत उपलब्ध नहीं हैं':'कोई स्रोत उपलब्ध नहीं');
+  let s=j.summary||{}, status=j.status==='healthy'?'सभी स्रोत उपलब्ध':(j.status==='partial'?'कुछ स्रोत उपलब्ध नहीं हैं':(j.status==='stale'?'पिछला स्कैन 36 घंटे से पुराना है':'कोई स्रोत उपलब्ध नहीं'));
   let dateText=j.last_scan_at?new Date(j.last_scan_at).toLocaleString('hi-IN'):'उपलब्ध नहीं';
   let html='<p><b>अंतिम स्कैन:</b> '+esc(dateText)+'<br><b>स्थिति:</b> '+esc(status)+'</p>';
   html+='<p><b>सफल स्रोत:</b> '+esc(s.sources_ok||0)+' / '+esc(s.sources_total||0)+' · <b>विफल:</b> '+esc(s.sources_failed||0)+' · <b>बदले:</b> '+esc(s.changed_sources||0)+' · <b>समीक्षा:</b> '+esc(s.review_candidates||0)+' · <b>OCR PDF:</b> '+esc(s.pdf_ocr_sources||0)+'</p>';
