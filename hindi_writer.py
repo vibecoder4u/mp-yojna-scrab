@@ -68,13 +68,21 @@ def copied_phrase_issues(scheme: dict[str, Any], min_words: int = 8) -> list[str
     return issues
 
 
-def _date_hi(value: str | None) -> str:
+def _validated_date(value: str | None, field: str) -> date | None:
     if not value:
-        return ""
+        return None
     try:
-        return date.fromisoformat(value).strftime("%d-%m-%Y")
-    except ValueError:
-        return value
+        parsed = date.fromisoformat(value)
+    except ValueError as exc:
+        raise ValueError(f"{field} की तारीख YYYY-MM-DD प्रारूप में सही दर्ज करें") from exc
+    if parsed.isoformat() != value:
+        raise ValueError(f"{field} की तारीख YYYY-MM-DD प्रारूप में सही दर्ज करें")
+    return parsed
+
+
+def _date_hi(value: str | None) -> str:
+    parsed = _validated_date(value, "आवेदन")
+    return parsed.strftime("%d-%m-%Y") if parsed else ""
 
 
 def _safe_http_url(value: str | None) -> bool:
@@ -100,6 +108,12 @@ def render_hindi_posts(scheme: dict[str, Any]) -> tuple[str, str]:
     issues = hindi_review_issues(scheme) + copied_phrase_issues(scheme)
     if issues:
         raise ValueError("; ".join(issues))
+
+    opening_date = _validated_date(_value(scheme, "opening_date"), "आवेदन शुरू")
+    closing_date = _validated_date(_value(scheme, "closing_date"), "अंतिम तारीख")
+    _validated_date(_value(scheme, "source_checked_on"), "स्रोत जाँच")
+    if opening_date and closing_date and closing_date < opening_date:
+        raise ValueError("आवेदन की अंतिम तारीख, शुरू होने की तारीख से पहले नहीं हो सकती")
 
     source_url = _value(scheme, "official_source_url")
     action_url = _value(scheme, "application_url")
