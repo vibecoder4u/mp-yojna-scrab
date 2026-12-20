@@ -244,3 +244,17 @@ def test_source_health_handles_no_scan_yet(tmp_path, monkeypatch):
     assert result.status_code == 200
     assert result.json()["available"] is False
     assert result.json()["status"] == "not_run"
+
+
+
+def test_source_health_flags_a_scan_older_than_36_hours(tmp_path, monkeypatch):
+    state_path = tmp_path / "source_monitor_state.json"
+    monkeypatch.setattr(service, "SOURCE_STATE_PATH", state_path)
+    state_path.write_text(__import__("json").dumps({
+        "last_scan_at": "2020-01-01T00:00:00+00:00",
+        "last_scan_summary": {"sources_total": 10, "sources_ok": 10, "sources_failed": 0},
+        "last_source_log": [],
+    }), encoding="utf-8")
+    result = client.get("/api/source-health")
+    assert result.status_code == 200
+    assert result.json()["status"] == "stale"
