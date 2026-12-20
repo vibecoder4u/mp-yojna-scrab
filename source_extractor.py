@@ -680,15 +680,32 @@ def scan_registry(
             continue
         per_parent = 0
         resources = list(extracted_result.get("resources", []))
+        resource_index = {
+            str(item.get("url") or ""): item
+            for item in resources
+            if isinstance(item, dict) and item.get("url")
+        }
         for entry in extracted_result.get("feed_entries", []):
-            if entry.get("link"):
-                resources.append({
+            if not entry.get("link"):
+                continue
+            entry_url = str(entry["link"])
+            if entry_url in resource_index:
+                resource_index[entry_url].update({
                     "label": entry.get("title", ""),
-                    "url": entry["link"],
                     "resource_type": "feed_entry",
                     "published_at": entry.get("published_at", ""),
-                    "feed_description": entry.get("description", "")[:1000],
+                    "description": entry.get("description", "")[:1000],
                 })
+            else:
+                item = {
+                    "label": entry.get("title", ""),
+                    "url": entry_url,
+                    "resource_type": "feed_entry",
+                    "published_at": entry.get("published_at", ""),
+                    "description": entry.get("description", "")[:1000],
+                }
+                resources.append(item)
+                resource_index[entry_url] = item
         for resource in resources:
             raw_url = str(resource.get("url") or "").strip()
             if not raw_url:
