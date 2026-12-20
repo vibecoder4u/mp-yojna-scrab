@@ -85,7 +85,9 @@
       "sources": [
         "https://pmkisan.gov.in/",
         "https://pmkisan.gov.in/beneficiarystatus_new.aspx",
-        "https://pmkisan.gov.in/beneficiarystatus_new.aspx"
+        "https://www.pib.gov.in/ViewRss.aspx?lang=1&reg=48",
+        "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3",
+        "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=2&Regid=3"
       ],
       "source_checked_on": "2026-12-20",
       "auto_publish": "review_required",
@@ -288,6 +290,18 @@
       "name_hi": "सामाजिक न्याय विभाग — सामाजिक सहायता योजनाएँ",
       "url": "https://socialjustice.mp.gov.in/social-assistance",
       "purpose_hi": "पेंशन, विवाह सहायता और सामाजिक सुरक्षा योजनाओं की विभागीय सूची।",
+      "checked_on": "2026-12-20"
+    },
+    {
+      "name_hi": "PIB — भारत सरकार की प्रेस विज्ञप्तियाँ (RSS)",
+      "url": "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3",
+      "purpose_hi": "केंद्र सरकार के मंत्रालयों की नई प्रेस विज्ञप्तियाँ खोजें; किसी योजना से संबंधित दावा मूल विभागीय आदेश/प्रेस विज्ञप्ति में खोलकर सत्यापित करें।",
+      "checked_on": "2026-12-20"
+    },
+    {
+      "name_hi": "PIB — RSS निर्देशिका",
+      "url": "https://www.pib.gov.in/ViewRss.aspx?lang=1&reg=48",
+      "purpose_hi": "सरकारी प्रेस विज्ञप्ति, फोटो और फीचर के RSS स्रोतों की आधिकारिक निर्देशिका।",
       "checked_on": "2026-12-20"
     }
   ]
