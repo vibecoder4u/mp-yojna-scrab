@@ -111,3 +111,14 @@ Run the local dashboard from a checked-out copy of the repository (`uvicorn app:
 Set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` in the local `.env` for dashboard publishing. The scheduled scanner does not need Telegram credentials and does not auto-post. Never commit a token. Keep the dashboard on localhost and do not expose this early MVP publicly because it does not yet have user authentication.
 
 The extractor is a reusable first release, not a guarantee that every government website can always be scraped. Source errors are recorded in the scan summary; do not publish a candidate whose original government page cannot be opened and checked.
+
+
+### Reliability checks added
+
+- Cross-scheme PIB filtering: a central press release is not attached to PM-KISAN (or another scheme) just because it was linked from that scheme's feed page. The article title/content must identify the scheme first.
+- Static images, scripts, stylesheets and media files are excluded from notice discovery, including image paths containing words such as `gazette`.
+- HTML/XML decoding prefers explicitly declared charsets, then valid UTF-8, preventing common Hindi mojibake from an HTTP client's Latin-1 default.
+- If the action link and beneficiary-status link are identical, a Hindi draft prints that destination once.
+- The dashboard exposes `/api/source-health` and shows the last scan time, successful/failed source counts, new changes, queued reviews, OCR count and individual source errors. A successful partial scan is clearly shown as partial, not healthy.
+
+Before publishing a queued item, check its source title, scheme match, extracted evidence and original URL. Reader-proxy evidence always requires opening the original official page. A scan that reports zero candidates means no qualifying changed notice was detected during that scan; it does not prove that no government announcement exists.
