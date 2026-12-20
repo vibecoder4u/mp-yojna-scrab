@@ -1,0 +1,523 @@
+"""Reusable extractor for official government scheme pages and notices.
+
+Direct HTTPS is always attempted first with certificate verification enabled.
+If a portal blocks automated requests or has an incompatible edge/TLS setup,
+the optional Jina Reader fallback fetches the *official HTTPS URL* and returns
+readable text. Proxy-fetched records are always marked review-only.
+
+The scanner stores fingerprints and short evidence excerpts, never whole
+government pages. A first successful scan establishes a baseline; only later
+content changes create review candidates.
+"""
+from __future__ import annotations
+
+import argparse
+from datetime import date, datetime, timezone
+from email.utils import parsedate_to_datetime
+from html import unescape
+from html.parser import HTMLParser
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import re
+import sys
+import tempfile
+from typing import Any
+from urllib.parse import quote, urlparse
+
+import requests
+
+try:
+    from pypdf import PdfReader
+except ImportError:  # PDF extraction remains optional for local minimal installs.
+    PdfReader = None  # type: ignore[assignment,misc]
+
+REGISTRY_DEFAULT = Path("data/official_sources.json")
+STATE_DEFAULT = Path("data/source_monitor_state.json")
+QUEUE_DEFAULT = Path("data/source_review_queue.json")
+READER_BASE = "https://r.jina.ai/"
+USER_AGENT = "MPYojana-Official-Source-Extractor/1.0"
+ALLOWED_SUFFIXES = (".gov.in", ".nic.in", ".mpdage.org")
+MAX_SOURCE_BYTES = 15 * 1024 * 1024
+MAX_EVIDENCE = 10
+MAX_QUEUE_ITEMS = 250
+
+
+class SourceFetchError(RuntimeError):
+    pass
+
+
+class _HTMLText(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.parts: list[str] = []
+        self.headings: list[str] = []
+        self.title_parts: list[str] = []
+        self._in_title = False
+        self._heading_depth = 0
+        self._skip_depth = 0
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        tag = tag.lower()
+        if tag in {"script", "style", "noscript", "svg"}:
+            self._skip_depth += 1
+        if tag == "title":
+            self._in_title = True
+        if tag in {"h1", "h2", "h3", "h4"}:
+            self._heading_depth += 1
+
+    def handle_endtag(self, tag: str) -> None:
+        tag = tag.lower()
+        if tag in {"script", "style", "noscript", "svg"} and self._skip_depth:
+            self._skip_depth -= 1
+        if tag == "title":
+            self._in_title = False
+        if tag in {"h1", "h2", "h3", "h4"} and self._heading_depth:
+            self._heading_depth -= 1
+
+    def handle_data(self, data: str) -> None:
+        value = re.sub(r"\s+", " ", data).strip()
+        if not value or self._skip_depth:
+            return
+        self.parts.append(value)
+        if self._in_title:
+            self.title_parts.append(value)
+        if self._heading_depth:
+            self.headings.append(value)
+
+
+def normalise_text(value: str) -> str:
+    value = unescape(value or "").replace("\x00", " ")
+    value = re.sub(r"[\t\r\f\v]+", " ", value)
+    value = re.sub(r" *\n *", "\n", value)
+    value = re.sub(r" {2,}", " ", value)
+    return value.strip()
+
+
+def is_government_url(url: str) -> bool:
+    try:
+        parsed = urlparse(url.strip())
+        host = (parsed.hostname or "").lower().rstrip(".")
+    except ValueError:
+        return False
+    return (
+        parsed.scheme == "https"
+        and bool(host)
+        and not parsed.username
+        and not parsed.password
+        and any(host.endswith(suffix) for suffix in ALLOWED_SUFFIXES)
+    )
+
+
+def _extract_html(raw: str) -> tuple[str, str, list[str]]:
+    parser = _HTMLText()
+    parser.feed(raw)
+    parser.close()
+    title = " ".join(parser.title_parts).strip()
+    headings = [normalise_text(x) for x in parser.headings if normalise_text(x)]
+    text = normalise_text("\n".join(parser.parts))
+    return title, text, headings
+
+
+def _extract_pdf(raw: bytes) -> tuple[str, str, list[str]]:
+    if PdfReader is None:
+        raise SourceFetchError("PDF received but pypdf is not installed")
+    try:
+        reader = PdfReader(io.BytesIO(raw), strict=False)
+        pages: list[str] = []
+        for page in reader.pages[:80]:
+            pages.append(page.extract_text(extraction_mode="layout") or page.extract_text() or "")
+        text = normalise_text("\n".join(pages))
+        if not text:
+            raise SourceFetchError("PDF contains no selectable text; OCR/manual review is needed")
+        return "", text, []
+    except SourceFetchError:
+        raise
+    except Exception as exc:
+        raise SourceFetchError(f"Could not parse PDF: {exc}") from exc
+
+
+def _decode_response(response: Any, original_url: str, retrieval_method: str) -> dict[str, Any]:
+    response.raise_for_status()
+    final_url = getattr(response, "url", original_url) or original_url
+    if retrieval_method == "direct" and not is_government_url(final_url):
+        raise SourceFetchError(f"Government source redirected to an unapproved host: {final_url}")
+    raw = response.content
+    if len(raw) > MAX_SOURCE_BYTES:
+        raise SourceFetchError(f"Source exceeds {MAX_SOURCE_BYTES // (1024 * 1024)} MB limit")
+    content_type = str(getattr(response, "headers", {}).get("Content-Type", "")).lower()
+    is_pdf = (
+        "application/pdf" in content_type
+        or original_url.lower().split("?", 1)[0].endswith(".pdf")
+        or raw[:5] == b"%PDF-"
+    )
+    if is_pdf:
+        title, text, headings = _extract_pdf(raw)
+        kind = "pdf"
+    else:
+        decoded = raw.decode(getattr(response, "encoding", None) or "utf-8", errors="replace")
+        if "html" in content_type or re.search(r"<(?:!doctype\s+html|html|body|title)\b", decoded, re.I):
+            title, text, headings = _extract_html(decoded)
+            kind = "html"
+        elif decoded.lstrip().startswith(("<?xml", "<rss", "<feed")):
+            title, text, headings = "", normalise_text(decoded), []
+            kind = "xml"
+        else:
+            title, text, headings = "", normalise_text(decoded), []
+            kind = "text"
+    if len(text) < 80:
+        raise SourceFetchError("Source returned too little readable text")
+    return {
+        "source_url": original_url,
+        "final_url": final_url,
+        "title": title,
+        "text": text,
+        "headings": headings,
+        "kind": kind,
+        "retrieval_method": retrieval_method,
+        "content_type": content_type,
+    }
+
+
+def fetch_source(url: str, *, session: Any = requests, allow_reader_fallback: bool = True) -> dict[str, Any]:
+    """Fetch an official URL; direct TLS first, trusted-reader fallback second."""
+    if not is_government_url(url):
+        raise SourceFetchError(f"Refusing non-government or non-HTTPS URL: {url}")
+    headers = {
+        "User-Agent": "Mozilla/5.0 (compatible; MPYojanaBot/1.0; +https://github.com/vibecoder4u/mp-yojna-scrab)",
+        "Accept": "text/html,application/xhtml+xml,application/pdf,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "hi-IN,hi;q=0.9,en-IN;q=0.8,en;q=0.7",
+    }
+    direct_error: Exception | None = None
+    try:
+        response = session.get(url, headers=headers, timeout=(10, 35), allow_redirects=True)
+        return _decode_response(response, url, "direct")
+    except Exception as exc:
+        direct_error = exc
+
+    if not allow_reader_fallback:
+        raise SourceFetchError(f"Direct fetch failed: {direct_error}") from direct_error
+
+    # Jina Reader is only a transport/extraction fallback. It must fetch the
+    # original HTTPS URL; the record remains review-only and links to source_url.
+    reader_url = READER_BASE + quote(url, safe=":/?=&%#@")
+    try:
+        proxy_response = session.get(
+            reader_url,
+            headers={"User-Agent": USER_AGENT, "Accept": "text/plain"},
+            timeout=(10, 45),
+            allow_redirects=True,
+        )
+        proxy_response.raise_for_status()
+        final_url = getattr(proxy_response, "url", reader_url) or reader_url
+        if urlparse(final_url).hostname not in {"r.jina.ai", "www.r.jina.ai"}:
+            raise SourceFetchError(f"Reader fallback redirected to an unexpected host: {final_url}")
+        text = normalise_text(proxy_response.text)
+        # Reader output usually starts with Title/URL Source/Markdown Content.
+        if len(text) < 80:
+            raise SourceFetchError("Reader fallback returned too little readable text")
+        title_match = re.search(r"(?im)^Title:\s*(.+)$", text)
+        title = title_match.group(1).strip() if title_match else ""
+        text = re.sub(r"(?im)^(Title|URL Source|Markdown Content):.*$", "", text).strip()
+        return {
+            "source_url": url,
+            "final_url": url,
+            "title": title,
+            "text": text,
+            "headings": [],
+            "kind": "reader_text",
+            "retrieval_method": "reader_proxy",
+            "content_type": "text/plain",
+            "direct_error": str(direct_error)[:500],
+        }
+    except Exception as proxy_error:
+        raise SourceFetchError(
+            f"Direct fetch failed ({direct_error}); reader fallback failed ({proxy_error})"
+        ) from proxy_error
+
+
+def load_json_object(path: Path, default: dict[str, Any] | None = None) -> dict[str, Any]:
+    if not path.exists():
+        return dict(default or {})
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise RuntimeError(f"Cannot safely read JSON file {path}: {exc}") from exc
+    if not isinstance(value, dict):
+        raise RuntimeError(f"{path} must contain a JSON object")
+    return value
+
+
+def atomic_write_json(path: Path, value: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, temp_name = tempfile.mkstemp(prefix=path.name, suffix=".tmp", dir=str(path.parent))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            json.dump(value, handle, ensure_ascii=False, indent=2, sort_keys=True)
+            handle.write("\n")
+        os.replace(temp_name, path)
+    finally:
+        if os.path.exists(temp_name):
+            os.unlink(temp_name)
+
+
+def collect_registry_sources(registry_path: Path) -> list[dict[str, str]]:
+    registry = load_json_object(registry_path)
+    sources: dict[str, dict[str, str]] = {}
+    for scheme in registry.get("schemes", []):
+        if not isinstance(scheme, dict):
+            continue
+        scheme_id = str(scheme.get("id") or "unknown")
+        candidates = [scheme.get("scheme_info_url"), *scheme.get("sources", [])]
+        for url in candidates:
+            if not isinstance(url, str) or not url.strip() or not is_government_url(url):
+                continue
+            sources[url] = {
+                "url": url,
+                "scheme_id": scheme_id,
+                "scheme_name": str(scheme.get("name_hi") or scheme_id),
+            }
+    for item in registry.get("discovery_sources", []):
+        if not isinstance(item, dict):
+            continue
+        url = item.get("url")
+        if isinstance(url, str) and is_government_url(url):
+            sources.setdefault(url, {
+                "url": url,
+                "scheme_id": "discovery",
+                "scheme_name": str(item.get("name_hi") or "योजना खोज स्रोत"),
+            })
+    return sorted(sources.values(), key=lambda item: (item["scheme_id"], item["url"]))
+
+
+_KEYWORDS = re.compile(
+    r"install?ment|kist|किस्त|notification|press release|अधिसूचना|सूचना|"
+    r"application|registration|आवेदन|पंजीयन|पंजीकरण|last date|deadline|अंतिम तिथि|अंतिम तारीख|"
+    r"benefit|लाभ|amount|राशि|eligib|पात्रता|e-?kyc|ई-केवाईसी|released|जारी|extension|विस्तार|"
+    r"guideline|दिशा.?निर्देश|संशोधन|परिवर्तन|नई योजना|new scheme",
+    re.I,
+)
+_AMOUNT = re.compile(r"(?:₹\s?[\d,]+|Rs\.?\s?[\d,]+|INR\s?[\d,]+|[\d,]+\s?(?:रुपये|रु\.))", re.I)
+_DATE_PATTERNS = (
+    re.compile(r"\b(\d{1,2})(?:st|nd|rd|th)?\s+(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?,?\s+(20\d{2})\b", re.I),
+    re.compile(r"\b(\d{1,2})[/-](\d{1,2})[/-](20\d{2})\b"),
+    re.compile(r"(?<!\d)(\d{1,2})\s+(जनवरी|फरवरी|मार्च|अप्रैल|मई|जून|जुलाई|अगस्त|सितंबर|सितम्बर|अक्टूबर|नवंबर|नवम्बर|दिसंबर|दिसम्बर)\s+(20\d{2})"),
+)
+_MONTHS = {
+    "jan": 1, "january": 1, "feb": 2, "february": 2, "mar": 3, "march": 3,
+    "apr": 4, "april": 4, "may": 5, "jun": 6, "june": 6, "jul": 7, "july": 7,
+    "aug": 8, "august": 8, "sep": 9, "sept": 9, "september": 9, "oct": 10,
+    "october": 10, "nov": 11, "november": 11, "dec": 12, "december": 12,
+    "जनवरी": 1, "फरवरी": 2, "मार्च": 3, "अप्रैल": 4, "मई": 5, "जून": 6,
+    "जुलाई": 7, "अगस्त": 8, "सितंबर": 9, "सितम्बर": 9, "अक्टूबर": 10,
+    "नवंबर": 11, "नवम्बर": 11, "दिसंबर": 12, "दिसम्बर": 12,
+}
+
+
+def _normalise_digits(value: str) -> str:
+    return value.translate(str.maketrans("०१२३४५६७८९", "0123456789"))
+
+
+def extract_dates(text: str) -> list[str]:
+    text = _normalise_digits(text)
+    dates: list[str] = []
+    for pattern in _DATE_PATTERNS:
+        for match in pattern.finditer(text):
+            try:
+                if pattern is _DATE_PATTERNS[1]:
+                    day, month, year = map(int, match.groups())
+                else:
+                    day = int(match.group(1))
+                    month = _MONTHS.get(match.group(2).lower(), 0)
+                    year = int(match.group(3))
+                if month:
+                    value = date(year, month, day).isoformat()
+                    if value not in dates:
+                        dates.append(value)
+            except (ValueError, TypeError):
+                continue
+    return dates
+
+
+def split_sentences(text: str) -> list[str]:
+    # Include Hindi danda and common government notice punctuation.
+    parts = re.split(r"(?<=[.!?।])\s+|\n+", text)
+    return [normalise_text(part) for part in parts if len(normalise_text(part)) >= 30]
+
+
+def extract_facts(text: str) -> dict[str, Any]:
+    sentences = split_sentences(text)
+    relevant = [s for s in sentences if _KEYWORDS.search(s)]
+    amounts = list(dict.fromkeys(match.group(0).strip() for match in _AMOUNT.finditer(text)))
+    dates = extract_dates(text)
+    return {
+        "dates_found": dates[:20],
+        "amounts_found": amounts[:20],
+        "eligibility_evidence": [s[:450] for s in relevant if re.search(r"eligib|पात्र|योग्य|कौन आवेदन|कौन लाभ", s, re.I)][:5],
+        "benefit_evidence": [s[:450] for s in relevant if re.search(r"benefit|लाभ|राशि|रुपये|₹|INR", s, re.I)][:5],
+        "deadline_evidence": [s[:450] for s in relevant if re.search(r"last date|deadline|अंतिम तिथि|अंतिम तारीख|तक आवेदन", s, re.I)][:5],
+        "application_evidence": [s[:450] for s in relevant if re.search(r"application|apply|registration|आवेदन|पंजीयन|पंजीकरण", s, re.I)][:5],
+        "evidence_snippets": [s[:450] for s in relevant[:MAX_EVIDENCE]],
+    }
+
+
+def _candidate_key(url: str, fingerprint: str) -> str:
+    return hashlib.sha256(f"{url}\n{fingerprint}".encode("utf-8")).hexdigest()
+
+
+def scan_registry(
+    *,
+    registry_path: Path = REGISTRY_DEFAULT,
+    state_path: Path = STATE_DEFAULT,
+    queue_path: Path = QUEUE_DEFAULT,
+    session: Any = requests,
+) -> dict[str, Any]:
+    sources = collect_registry_sources(registry_path)
+    state = load_json_object(state_path, {"schema_version": 1, "sources": {}, "last_scan_at": None})
+    if state.get("schema_version") != 1 or not isinstance(state.get("sources"), dict):
+        raise RuntimeError("Unsupported source monitor state schema")
+    queue = load_json_object(queue_path, {"schema_version": 1, "items": []})
+    if queue.get("schema_version") != 1 or not isinstance(queue.get("items"), list):
+        raise RuntimeError("Unsupported source review queue schema")
+
+    checked_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+    queue_by_key = {item.get("candidate_id"): item for item in queue["items"] if isinstance(item, dict)}
+    success_count = 0
+    error_count = 0
+    baseline_count = 0
+    changed_count = 0
+    source_log: list[dict[str, Any]] = []
+
+    for source in sources:
+        url = source["url"]
+        prior = state["sources"].get(url, {})
+        try:
+            extracted = fetch_source(url, session=session)
+            success_count += 1
+            fingerprint = hashlib.sha256(extracted["text"].encode("utf-8")).hexdigest()
+            previous_fingerprint = prior.get("fingerprint") if isinstance(prior, dict) else None
+            change = "baseline" if not previous_fingerprint else (
+                "unchanged" if previous_fingerprint == fingerprint else "changed"
+            )
+            state["sources"][url] = {
+                "scheme_id": source["scheme_id"],
+                "fingerprint": fingerprint,
+                "title": extracted["title"][:300],
+                "kind": extracted["kind"],
+                "retrieval_method": extracted["retrieval_method"],
+                "last_checked_at": checked_at,
+                "last_change": change,
+                "last_error": None,
+            }
+
+            events: list[dict[str, Any]] = []
+            # Reuse the dedicated instalment parser, but still preserve evidence
+            # and review-only status for every extracted government notice.
+            if source["scheme_id"] == "pm-kisan":
+                try:
+                    from pmkisan_instalment_monitor import detect_instalment_events
+                    events = detect_instalment_events(
+                        extracted["title"] or source["scheme_name"],
+                        extracted["text"],
+                        url,
+                    )
+                except Exception:
+                    events = []
+
+            if change == "changed":
+                changed_count += 1
+                facts = extract_facts(extracted["text"])
+                title = extracted["title"] or (extracted["headings"][0] if extracted["headings"] else source["scheme_name"])
+                candidate = {
+                    "candidate_id": _candidate_key(url, fingerprint),
+                    "scheme_id": source["scheme_id"],
+                    "scheme_name_hi": source["scheme_name"],
+                    "title": title[:300],
+                    "source_url": url,
+                    "detected_at": checked_at,
+                    "change_type": "government_source_changed",
+                    "retrieval_method": extracted["retrieval_method"],
+                    "publication_status": "review_required",
+                    "facts": facts,
+                    "event_candidates": events,
+                    "evidence_note": "यह स्रोत बदला है। नीचे दिए गए अंश समीक्षा के लिए हैं; इन्हें स्वयं में सरकारी पुष्टि या प्रकाशन-अनुमति न मानें।",
+                }
+                queue_by_key[candidate["candidate_id"]] = candidate
+            elif change == "baseline":
+                baseline_count += 1
+
+            source_log.append({
+                "url": url,
+                "scheme_id": source["scheme_id"],
+                "status": change,
+                "retrieval_method": extracted["retrieval_method"],
+                "kind": extracted["kind"],
+                "fingerprint": fingerprint,
+            })
+        except Exception as exc:
+            error_count += 1
+            error = str(exc)[:1000]
+            state["sources"][url] = {
+                "scheme_id": source["scheme_id"],
+                "last_checked_at": checked_at,
+                "last_error": error,
+                "last_change": "fetch_failed",
+                **({"fingerprint": prior["fingerprint"]} if isinstance(prior, dict) and prior.get("fingerprint") else {}),
+            }
+            source_log.append({
+                "url": url, "scheme_id": source["scheme_id"],
+                "status": "fetch_failed", "error": error,
+            })
+
+    queue["items"] = sorted(
+        queue_by_key.values(),
+        key=lambda item: item.get("detected_at", ""),
+        reverse=True,
+    )[:MAX_QUEUE_ITEMS]
+    queue["updated_at"] = checked_at
+    state["last_scan_at"] = checked_at
+    state["last_scan_summary"] = {
+        "sources_total": len(sources),
+        "sources_ok": success_count,
+        "sources_failed": error_count,
+        "new_baselines": baseline_count,
+        "changed_sources": changed_count,
+        "review_candidates": len(queue["items"]),
+    }
+    state["last_source_log"] = source_log
+    atomic_write_json(state_path, state)
+    atomic_write_json(queue_path, queue)
+
+    summary = dict(state["last_scan_summary"])
+    print("MP Yojana source scan:", json.dumps(summary, ensure_ascii=False))
+    for item in source_log:
+        suffix = f" ({item.get('retrieval_method', '')})" if item.get("retrieval_method") else ""
+        print(f"{item['status']}: {item['scheme_id']} {item['url']}{suffix}")
+        if item.get("error"):
+            print(f"  ERROR: {item['error'][:300]}")
+    return summary
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Extract and monitor registered official scheme sources")
+    parser.add_argument("command", choices=("scan",))
+    parser.add_argument("--registry", type=Path, default=REGISTRY_DEFAULT)
+    parser.add_argument("--state", type=Path, default=STATE_DEFAULT)
+    parser.add_argument("--queue", type=Path, default=QUEUE_DEFAULT)
+    args = parser.parse_args()
+    try:
+        summary = scan_registry(
+            registry_path=args.registry,
+            state_path=args.state,
+            queue_path=args.queue,
+        )
+    except Exception as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+    return 0 if summary["sources_ok"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
