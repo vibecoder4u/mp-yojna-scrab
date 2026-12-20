@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS schemes (
  application_url TEXT DEFAULT '',
  application_link_label TEXT DEFAULT '',
  application_process TEXT DEFAULT '',
+ source_reference_text TEXT DEFAULT '',
  official_source_url TEXT NOT NULL,
  source_checked_on TEXT DEFAULT '',
  status TEXT NOT NULL DEFAULT 'draft',
@@ -60,7 +61,7 @@ def db():
         conn.executescript(SCHEMA)
         # SQLite does not add columns when a table already exists.
         existing = {row["name"] for row in conn.execute("PRAGMA table_info(schemes)")}
-        for column in ("application_link_label", "application_process"):
+        for column in ("application_link_label", "application_process", "source_reference_text"):
             if column not in existing:
                 conn.execute(f"ALTER TABLE schemes ADD COLUMN {column} TEXT DEFAULT ''")
         yield conn
@@ -80,6 +81,7 @@ class SchemeIn(BaseModel):
     application_url: str = ""
     application_link_label: str = ""
     application_process: str = ""
+    source_reference_text: str = ""
     official_source_url: str = Field(min_length=8)
     source_checked_on: str = ""
     status: str = "draft"
@@ -119,8 +121,8 @@ def create_scheme(payload: SchemeIn):
     now = datetime.now(timezone.utc).isoformat()
     with db() as conn:
         cur = conn.execute(
-            """INSERT INTO schemes(name,department,purpose,eligibility,benefit,documents,opening_date,closing_date,application_url,application_link_label,application_process,official_source_url,source_checked_on,status,created_at,updated_at)
-            VALUES(:name,:department,:purpose,:eligibility,:benefit,:documents,:opening_date,:closing_date,:application_url,:application_link_label,:application_process,:official_source_url,:source_checked_on,:status,:now,:now)""",
+            """INSERT INTO schemes(name,department,purpose,eligibility,benefit,documents,opening_date,closing_date,application_url,application_link_label,application_process,source_reference_text,official_source_url,source_checked_on,status,created_at,updated_at)
+            VALUES(:name,:department,:purpose,:eligibility,:benefit,:documents,:opening_date,:closing_date,:application_url,:application_link_label,:application_process,:source_reference_text,:official_source_url,:source_checked_on,:status,:now,:now)""",
             {**data, "now": now},
         )
         return {"id": cur.lastrowid, "saved": True}
@@ -214,6 +216,7 @@ button.secondary{background:#46545e}pre{white-space:pre-wrap;overflow-wrap:anywh
 <label>लिंक किस काम का है? (जैसे आवेदन, स्थिति देखें, सरकारी जानकारी)</label><input name="application_link_label" placeholder="सरकारी आवेदन / पोर्टल की जानकारी">
 <label>आवेदन कैसे करें? (सरल हिंदी में)</label><textarea name="application_process" placeholder="जैसे: ग्राम पंचायत में दस्तावेज जमा करें..."></textarea>
 <p class="muted">सरकारी नोटिस का पूरा पाठ यहाँ कॉपी न करें। तथ्य जाँचकर अपनी सरल हिंदी में समझाएँ।</p>
+<label>स्रोत से छोटा मूल अंश (कॉपी जाँच के लिए; पोस्ट में नहीं आएगा)</label><textarea name="source_reference_text" placeholder="सरकारी नोटिस का संबंधित अंश यहाँ रखें, पूरा दस्तावेज नहीं।"></textarea>
 <label>आधिकारिक स्रोत URL *</label><input name="official_source_url" type="url" required>
 <label>स्रोत आखिरी बार कब जाँचा? *</label><input name="source_checked_on" type="date" required>
 <button>सेव करें</button></form><p id="notice" class="muted"></p></section>
