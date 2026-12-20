@@ -38,6 +38,7 @@ except ImportError:  # PDF extraction remains optional for local minimal install
 REGISTRY_DEFAULT = Path("data/official_sources.json")
 STATE_DEFAULT = Path("data/source_monitor_state.json")
 QUEUE_DEFAULT = Path("data/source_review_queue.json")
+PMKISAN_BASELINE_PATH = Path("data/pmkisan_monitor_state.json")
 READER_BASE = "https://r.jina.ai/"
 USER_AGENT = "MPYojana-Official-Source-Extractor/1.0"
 ALLOWED_SUFFIXES = (".gov.in", ".nic.in", ".mpdage.org")
@@ -417,6 +418,49 @@ def build_hindi_draft(
     return "\n".join(lines)
 
 
+def _initial_pmkisan_instalment(path: Path = PMKISAN_BASELINE_PATH) -> int:
+    if not path.exists():
+        return 0
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return max(0, int(data.get("latest_confirmed_instalment", data.get("baseline", {}).get("instalment", 0))))
+    except (OSError, json.JSONDecodeError, TypeError, ValueError):
+        return 0
+
+
+def record_new_pmkisan_events(
+    events: list[dict[str, Any]],
+    state: dict[str, Any],
+    source_url: str,
+    detected_at: str,
+) -> list[dict[str, Any]]:
+    """Filter out the baseline/repeated instalments while allowing a later released update."""
+    latest = int(state.get("pmkisan_latest_confirmed_instalment", 0))
+    seen = state.setdefault("pmkisan_seen_events", {})
+    result: list[dict[str, Any]] = []
+    for event in events:
+        number = int(event["instalment"])
+        if number <= latest:
+            continue
+        event_type = str(event.get("event_type") or "")
+        event_date = str(event.get("event_date") or "")
+        key = f"{number}:{event_type}:{event_date}"
+        if key in seen:
+            continue
+        seen[key] = {
+            "instalment": number,
+            "event_type": event_type,
+            "event_date": event_date or None,
+            "source_url": source_url,
+            "detected_at": detected_at,
+        }
+        result.append(event)
+        if event_type == "released":
+            latest = max(latest, number)
+            state["pmkisan_latest_confirmed_instalment"] = latest
+    return result
+
+
 def _candidate_key(url: str, fingerprint: str) -> str:
     return hashlib.sha256(f"{url}\n{fingerprint}".encode("utf-8")).hexdigest()
 
@@ -432,6 +476,8 @@ def scan_registry(
     state = load_json_object(state_path, {"schema_version": 1, "sources": {}, "last_scan_at": None})
     if state.get("schema_version") != 1 or not isinstance(state.get("sources"), dict):
         raise RuntimeError("Unsupported source monitor state schema")
+    state.setdefault("pmkisan_latest_confirmed_instalment", _initial_pmkisan_instalment())
+    state.setdefault("pmkisan_seen_events", {})
     queue = load_json_object(queue_path, {"schema_version": 1, "items": []})
     if queue.get("schema_version") != 1 or not isinstance(queue.get("items"), list):
         raise RuntimeError("Unsupported source review queue schema")
@@ -523,6 +569,7 @@ def scan_registry(
                         extracted["text"],
                         url,
                     )
+                    events = record_new_pmkisan_events(events, state, url, checked_at)
                 except Exception:
                     events = []
 
