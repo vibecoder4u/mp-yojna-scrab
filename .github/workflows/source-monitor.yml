@@ -17,7 +17,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: official-source-monitor-v2
+  group: official-source-monitor-v3
   cancel-in-progress: false
 
 jobs:
