@@ -1,0 +1,56 @@
+name: PM-KISAN instalment monitor
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "pmkisan_instalment_monitor.py"
+      - "data/pmkisan_monitor_state.json"
+      - ".github/workflows/pmkisan-monitor.yml"
+  schedule:
+    # 08:17 and 18:17 Asia/Kolkata (UTC is 02:47 and 12:47).
+    - cron: "47 2,12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pmkisan-instalment-monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install monitor dependency
+        run: python -m pip install "requests>=2.32,<3"
+
+      - name: Scan official PM-KISAN sources and deliver queued alerts
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python pmkisan_instalment_monitor.py
+
+      - name: Persist JSON detection history
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/pmkisan_monitor_state.json
+          if git diff --cached --quiet; then
+            echo "No monitor state changes to commit."
+            exit 0
+          fi
+          git commit -m "Update PM-KISAN instalment monitor state"
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main
