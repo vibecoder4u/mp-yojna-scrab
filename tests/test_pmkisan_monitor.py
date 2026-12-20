@@ -57,6 +57,9 @@ def test_event_date_is_extracted_only_when_tied_to_release_wording():
         "The Government will release the 25th instalment on 15 January 2027."
     ) == "2027-01-15"
     assert extract_event_date(
+        "The Government will release the 25th instalment on 15th January 2027."
+    ) == "2027-01-15"
+    assert extract_event_date(
         "25वीं किस्त 15 जनवरी 2027 को जारी की जाएगी।"
     ) == "2027-01-15"
 
@@ -78,6 +81,7 @@ def test_ignores_non_official_sources():
 def test_extracts_date_formats_and_rejects_impossible_date():
     assert extract_explicit_date("on 30 October 2026") == "2026-10-30"
     assert extract_explicit_date("on October 30, 2026") == "2026-10-30"
+    assert extract_explicit_date("on 30th October 2026") == "2026-10-30"
     assert extract_explicit_date("on 30/10/2026") == "2026-10-30"
     assert extract_explicit_date("on 31/02/2026") is None
 
