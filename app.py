@@ -216,7 +216,7 @@ button.secondary{background:#46545e}pre{white-space:pre-wrap;overflow-wrap:anywh
 <label>लिंक किस काम का है? (जैसे आवेदन, स्थिति देखें, सरकारी जानकारी)</label><input name="application_link_label" placeholder="सरकारी आवेदन / पोर्टल की जानकारी">
 <label>आवेदन कैसे करें? (सरल हिंदी में)</label><textarea name="application_process" placeholder="जैसे: ग्राम पंचायत में दस्तावेज जमा करें..."></textarea>
 <p class="muted">सरकारी नोटिस का पूरा पाठ यहाँ कॉपी न करें। तथ्य जाँचकर अपनी सरल हिंदी में समझाएँ।</p>
-<label>स्रोत से छोटा मूल अंश (कॉपी जाँच के लिए; पोस्ट में नहीं आएगा)</label><textarea name="source_reference_text" placeholder="सरकारी नोटिस का संबंधित अंश यहाँ रखें, पूरा दस्तावेज नहीं।"></textarea>
+<label>स्रोत से छोटा मूल अंश (कॉपी जाँच के लिए; पोस्ट में नहीं आएगा) *</label><textarea name="source_reference_text" required placeholder="सरकारी नोटिस का कम-से-कम 8 शब्दों वाला संबंधित अंश यहाँ रखें; पूरा दस्तावेज नहीं।"></textarea>
 <label>आधिकारिक स्रोत URL *</label><input name="official_source_url" type="url" required>
 <label>स्रोत आखिरी बार कब जाँचा? *</label><input name="source_checked_on" type="date" required>
 <button>सेव करें</button></form><p id="notice" class="muted"></p></section>
