@@ -15,6 +15,7 @@ def record(**changes):
         "application_link_label": "सरकारी पोर्टल / आवेदन की जानकारी",
         "official_source_url": "https://example.gov.in/notice",
         "source_checked_on": "2026-12-20",
+        "source_reference_text": "सरकारी सूचना में योजना की पात्रता और आवेदन प्रक्रिया का विवरण दिया गया है।",
     }
     scheme.update(changes)
     return scheme
@@ -74,3 +75,8 @@ def test_verbatim_source_phrase_is_rejected(tmp_path):
             purpose=source,
             source_reference_text=source,
         ))
+
+
+def test_source_excerpt_is_required_for_copy_check():
+    with pytest.raises(ValueError, match="स्रोत का कम-से-कम 8 शब्दों वाला छोटा अंश"):
+        render_hindi_posts(record(source_reference_text=""))
