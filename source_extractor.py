@@ -552,6 +552,21 @@ def record_new_pmkisan_events(
     return result
 
 
+def _is_recent_feed_entry(published_at: str, checked_at: str, *, max_age_days: int = 45) -> bool:
+    """Treat a feed item as new only when its own publication date is recent."""
+    if not published_at:
+        return False
+    try:
+        published = parsedate_to_datetime(published_at)
+        if published.tzinfo is None:
+            published = published.replace(tzinfo=timezone.utc)
+        checked = datetime.fromisoformat(checked_at)
+        age_seconds = (checked - published.astimezone(timezone.utc)).total_seconds()
+        return -86400 <= age_seconds <= max_age_days * 86400
+    except (TypeError, ValueError, OverflowError):
+        return False
+
+
 def _candidate_key(url: str, fingerprint: str) -> str:
     return hashlib.sha256(f"{url}\n{fingerprint}".encode("utf-8")).hexdigest()
 
@@ -661,6 +676,8 @@ def scan_registry(
                     "label": entry.get("title", ""),
                     "url": entry["link"],
                     "resource_type": "feed_entry",
+                    "published_at": entry.get("published_at", ""),
+                    "feed_description": entry.get("description", "")[:1000],
                 })
         for resource in resources:
             raw_url = str(resource.get("url") or "").strip()
@@ -709,7 +726,11 @@ def scan_registry(
             fingerprint = hashlib.sha256(extracted["text"].encode("utf-8")).hexdigest()
             previous_fingerprint = prior.get("fingerprint") if isinstance(prior, dict) else None
             if not previous_fingerprint:
-                change = "new_resource" if source.get("resource_type") in {"feed_entry", "official_notice"} else "baseline"
+                is_new_feed_item = (
+                    source.get("resource_type") == "feed_entry"
+                    and _is_recent_feed_entry(str(source.get("published_at") or ""), checked_at)
+                )
+                change = "new_resource" if is_new_feed_item else "baseline"
             else:
                 change = "unchanged" if previous_fingerprint == fingerprint else "changed"
             state["sources"][url] = {
@@ -718,7 +739,11 @@ def scan_registry(
                 "title": extracted["title"][:300],
                 "kind": extracted["kind"],
                 "retrieval_method": extracted["retrieval_method"],
-                **({"resource_type": source["resource_type"], "parent_url": source.get("parent_url")} if source.get("resource_type") else {}),
+                **({
+                    "resource_type": source["resource_type"],
+                    "parent_url": source.get("parent_url"),
+                    "published_at": source.get("published_at", ""),
+                } if source.get("resource_type") else {}),
                 "last_checked_at": checked_at,
                 "last_change": change,
                 "last_error": None,
@@ -764,6 +789,8 @@ def scan_registry(
                     ),
                     "retrieval_method": extracted["retrieval_method"],
                     "resource_type": source.get("resource_type", extracted["kind"]),
+                    "parent_source_url": source.get("parent_url", ""),
+                    "source_published_at": source.get("published_at", ""),
                     "publication_status": "review_required",
                     "facts": facts,
                     "event_candidates": events,
