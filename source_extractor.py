@@ -56,18 +56,23 @@ class _HTMLText(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.parts: list[str] = []
         self.links: list[str] = []
+        self.resources: list[dict[str, str]] = []
         self.headings: list[str] = []
         self.title_parts: list[str] = []
         self._in_title = False
         self._heading_depth = 0
         self._skip_depth = 0
+        self._anchor_href = ""
+        self._anchor_text: list[str] = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         tag = tag.lower()
         if tag == "a":
             href = next((value for key, value in attrs if key.lower() == "href" and value), None)
             if href:
-                self.links.append(href.strip())
+                self._anchor_href = href.strip()
+                self._anchor_text = []
+                self.links.append(self._anchor_href)
         if tag in {"script", "style", "noscript", "svg"}:
             self._skip_depth += 1
         if tag == "title":
@@ -77,6 +82,11 @@ class _HTMLText(HTMLParser):
 
     def handle_endtag(self, tag: str) -> None:
         tag = tag.lower()
+        if tag == "a" and self._anchor_href:
+            label = normalise_text(" ".join(self._anchor_text))
+            self.resources.append({"label": label[:240], "url": self._anchor_href})
+            self._anchor_href = ""
+            self._anchor_text = []
         if tag in {"script", "style", "noscript", "svg"} and self._skip_depth:
             self._skip_depth -= 1
         if tag == "title":
@@ -93,6 +103,8 @@ class _HTMLText(HTMLParser):
             self.title_parts.append(value)
         if self._heading_depth:
             self.headings.append(value)
+        if self._anchor_href:
+            self._anchor_text.append(value)
 
 
 def normalise_text(value: str) -> str:
@@ -118,14 +130,71 @@ def is_government_url(url: str) -> bool:
     )
 
 
-def _extract_html(raw: str) -> tuple[str, str, list[str], list[str]]:
+def _extract_html(raw: str) -> tuple[str, str, list[str], list[str], list[dict[str, str]]]:
     parser = _HTMLText()
     parser.feed(raw)
     parser.close()
     title = " ".join(parser.title_parts).strip()
     headings = [normalise_text(x) for x in parser.headings if normalise_text(x)]
     text = normalise_text("\n".join(parser.parts))
-    return title, text, headings, parser.links
+    return title, text, headings, parser.links, parser.resources
+
+
+def _markdown_resources(text: str) -> list[dict[str, str]]:
+    resources: list[dict[str, str]] = []
+    for match in re.finditer(r"\[([^\]]{1,240})\]\((https?://[^)\s]+)\)", text):
+        label = normalise_text(match.group(1))
+        url = match.group(2).rstrip(".,;")
+        resources.append({"label": label, "url": url})
+    return resources
+
+
+def _extract_feed(xml_text: str) -> tuple[str, str, list[dict[str, str]]]:
+    """Parse RSS 2.0 / Atom entries into readable evidence and linked notices."""
+    root = ET.fromstring(xml_text)
+    channel_title = ""
+    for node in root.iter():
+        if node.tag.rsplit("}", 1)[-1].lower() == "title" and node.text:
+            channel_title = normalise_text(node.text)
+            break
+    entries: list[dict[str, str]] = []
+    item_nodes = [node for node in root.iter() if node.tag.rsplit("}", 1)[-1].lower() == "item"]
+    if not item_nodes:
+        item_nodes = [node for node in root.iter() if node.tag.rsplit("}", 1)[-1].lower() == "entry"]
+    for node in item_nodes:
+        values: dict[str, str] = {}
+        link = ""
+        for child in list(node):
+            tag = child.tag.rsplit("}", 1)[-1].lower()
+            if tag == "link":
+                link = child.attrib.get("href") or (child.text or "").strip()
+            elif tag in {"title", "description", "summary", "content", "pubdate", "published", "updated", "date"}:
+                values[tag] = normalise_text(" ".join(child.itertext()))
+        title = values.get("title", "")
+        description = values.get("description") or values.get("summary") or values.get("content", "")
+        published = values.get("pubdate") or values.get("published") or values.get("updated") or values.get("date", "")
+        if title or description or link:
+            entries.append({
+                "title": title[:300],
+                "description": description[:1500],
+                "link": link,
+                "published_at": published[:100],
+            })
+    lines = [channel_title] if channel_title else []
+    for item in entries:
+        lines.append(" ".join(x for x in (item["title"], item["description"], item["published_at"], item["link"]) if x))
+    return channel_title, normalise_text("\n".join(lines)), entries
+
+
+def _resources_from_text(text: str, links: list[str] | None = None) -> list[dict[str, str]]:
+    resources = _markdown_resources(text)
+    known = {item["url"] for item in resources}
+    for url in links or []:
+        cleaned = url.rstrip(".,;")
+        if cleaned.startswith("https://") and cleaned not in known:
+            resources.append({"label": "", "url": cleaned})
+            known.add(cleaned)
+    return resources
 
 
 def _extract_pdf(raw: bytes) -> tuple[str, str, list[str]]:
@@ -160,6 +229,8 @@ def _decode_response(response: Any, original_url: str, retrieval_method: str) ->
         or original_url.lower().split("?", 1)[0].endswith(".pdf")
         or raw[:5] == b"%PDF-"
     )
+    resources: list[dict[str, str]] = []
+    feed_entries: list[dict[str, str]] = []
     if is_pdf:
         title, text, headings = _extract_pdf(raw)
         links = []
@@ -167,15 +238,22 @@ def _decode_response(response: Any, original_url: str, retrieval_method: str) ->
     else:
         decoded = raw.decode(getattr(response, "encoding", None) or "utf-8", errors="replace")
         if "html" in content_type or re.search(r"<(?:!doctype\s+html|html|body|title)\b", decoded, re.I):
-            title, text, headings, links = _extract_html(decoded)
+            title, text, headings, links, resources = _extract_html(decoded)
             kind = "html"
-        elif decoded.lstrip().startswith(("<?xml", "<rss", "<feed")):
-            title, text, headings = "", normalise_text(decoded), []
-            links = []
-            kind = "xml"
+        elif decoded.lstrip().startswith(("<?xml", "<rss", "<feed")) or "xml" in content_type or "rss" in content_type:
+            try:
+                title, text, feed_entries = _extract_feed(decoded)
+            except ET.ParseError as exc:
+                raise SourceFetchError(f"XML/RSS source is malformed: {exc}") from exc
+            headings = []
+            links = [item["link"] for item in feed_entries if item.get("link")]
+            resources = [{"label": item["title"], "url": item["link"], "resource_type": "feed_entry"}
+                         for item in feed_entries if item.get("link")]
+            kind = "rss" if feed_entries else "xml"
         else:
             title, text, headings = "", normalise_text(decoded), []
             links = re.findall(r"https?://[^\s)\]>]+", text)
+            resources = _resources_from_text(text, links)
             kind = "text"
     if len(text) < 30:
         raise SourceFetchError("Source returned too little readable text")
@@ -186,6 +264,8 @@ def _decode_response(response: Any, original_url: str, retrieval_method: str) ->
         "text": text,
         "headings": headings,
         "links": links,
+        "resources": resources,
+        "feed_entries": feed_entries,
         "kind": kind,
         "retrieval_method": retrieval_method,
         "content_type": content_type,
@@ -232,13 +312,17 @@ def fetch_source(url: str, *, session: Any = requests, allow_reader_fallback: bo
         title_match = re.search(r"(?im)^Title:\s*(.+)$", text)
         title = title_match.group(1).strip() if title_match else ""
         text = re.sub(r"(?im)^(Title|URL Source|Markdown Content):.*$", "", text).strip()
+        links = re.findall(r"https?://[^\s)\]>]+", text)
+        resources = _resources_from_text(text, links)
         return {
             "source_url": url,
             "final_url": url,
             "title": title,
             "text": text,
             "headings": [],
-            "links": re.findall(r"https?://[^\s)\]>]+", text),
+            "links": links,
+            "resources": resources,
+            "feed_entries": [],
             "kind": "reader_text",
             "retrieval_method": "reader_proxy",
             "content_type": "text/plain",
@@ -311,7 +395,9 @@ _KEYWORDS = re.compile(
     r"guideline|दिशा.?निर्देश|संशोधन|परिवर्तन|नई योजना|new scheme",
     re.I,
 )
-_AMOUNT = re.compile(r"(?:₹\s?[\d,]+|Rs\.?\s?[\d,]+|INR\s?[\d,]+|[\d,]+\s?(?:रुपये|रु\.))", re.I)
+_AMOUNT = re.compile(r"(?:₹|Rs\.?|INR)\s*(?:\d{1,3}(?:,\d{2,3})+|\d{3,})(?:\.\d{1,2})?", re.I)
+_MONEY_CONTEXT = re.compile(r"benefit|amount|financial|assistance|subsidy|instal+ment|installment|राशि|लाभ|सहायता|अनुदान|किस्त|भुगतान|पेंशन", re.I)
+_DATE_CONTEXT = re.compile(r"date|deadline|last date|due|release|released|payment|instal+ment|installment|किस्त|तारीख|दिनांक|अंतिम|आवेदन|जारी|भुगतान|आरंभ|शुरू", re.I)
 _DATE_PATTERNS = (
     re.compile(r"\b(\d{1,2})(?:st|nd|rd|th)?\s+(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?,?\s+(20\d{2})\b", re.I),
     re.compile(r"\b(\d{1,2})[/-](\d{1,2})[/-](20\d{2})\b"),
@@ -362,11 +448,21 @@ def split_sentences(text: str) -> list[str]:
 def extract_facts(text: str) -> dict[str, Any]:
     sentences = split_sentences(text)
     relevant = [s for s in sentences if _KEYWORDS.search(s)]
-    amounts = list(dict.fromkeys(match.group(0).strip() for match in _AMOUNT.finditer(text)))
-    dates = extract_dates(text)
+    amount_sentences = [s for s in relevant if _MONEY_CONTEXT.search(s) and _AMOUNT.search(s)]
+    date_sentences = [s for s in relevant if _DATE_CONTEXT.search(s) and extract_dates(s)]
+    amounts = list(dict.fromkeys(
+        match.group(0).strip()
+        for sentence in amount_sentences
+        for match in _AMOUNT.finditer(sentence)
+    ))
+    dates = list(dict.fromkeys(
+        value for sentence in date_sentences for value in extract_dates(sentence)
+    ))
     return {
         "dates_found": dates[:20],
+        "date_evidence": [s[:450] for s in date_sentences[:8]],
         "amounts_found": amounts[:20],
+        "amount_evidence": [s[:450] for s in amount_sentences[:8]],
         "eligibility_evidence": [s[:450] for s in relevant if re.search(r"eligib|पात्र|योग्य|कौन आवेदन|कौन लाभ", s, re.I)][:5],
         "benefit_evidence": [s[:450] for s in relevant if re.search(r"benefit|लाभ|राशि|सहायता|मिलेगा|दी जाएगी|प्रदान|रुपये|₹|INR", s, re.I)][:5],
         "deadline_evidence": [s[:450] for s in relevant if re.search(r"last date|deadline|अंतिम तिथि|अंतिम तारीख|तक आवेदन", s, re.I)][:5],
@@ -393,27 +489,22 @@ def build_hindi_draft(
     lines = [
         f"📢 {scheme_name}",
         "",
-        "इस योजना से जुड़ी सरकारी वेबसाइट पर नई जानकारी/बदलाव मिला है।",
+        "योजना से संबंधित एक सरकारी पेज/नोटिस में बदलाव मिला है।",
+        "इससे अपने-आप यह साबित नहीं होता कि आवेदन खुले हैं या लाभ/किस्त की नई घोषणा हुई है।",
     ]
-    dates = facts.get("dates_found") or []
-    amounts = facts.get("amounts_found") or []
-    if dates:
-        lines.append("\n📅 स्रोत में मिली तारीखें: " + ", ".join(dates[:5]))
-    if amounts:
-        lines.append("\n💰 स्रोत में मिली राशि/लाभ के संकेत: " + ", ".join(amounts[:5]))
     if facts.get("eligibility_evidence"):
-        lines.append("\n👥 पात्रता से जुड़ी जानकारी में बदलाव हो सकता है।")
-    if facts.get("benefit_evidence"):
-        lines.append("\n🎁 लाभ/राशि से जुड़ी जानकारी में बदलाव हो सकता है।")
-    if facts.get("deadline_evidence"):
-        lines.append("\n⏳ आवेदन की अंतिम तारीख से जुड़ी जानकारी जाँचें।")
+        lines.append("\n👥 पात्रता से जुड़ा अंश समीक्षा के लिए उपलब्ध है।")
+    if facts.get("benefit_evidence") or facts.get("amount_evidence"):
+        lines.append("\n🎁 लाभ/राशि से जुड़ा अंश समीक्षा के लिए उपलब्ध है।")
+    if facts.get("deadline_evidence") or facts.get("date_evidence"):
+        lines.append("\n📅 तारीख/अंतिम तिथि से जुड़ा अंश समीक्षा के लिए उपलब्ध है।")
     if facts.get("application_evidence"):
-        lines.append("\n📝 आवेदन/पंजीयन संबंधी निर्देशों में बदलाव हो सकता है।")
+        lines.append("\n📝 आवेदन/पंजीयन से जुड़ा अंश समीक्षा के लिए उपलब्ध है।")
     lines.extend([
         "",
         f"🔗 मूल सरकारी सूचना: {source_url}",
         "",
-        "⚠️ यह स्वचालित समीक्षा-मसौदा है। तारीख, पात्रता और लाभ की पुष्टि मूल आदेश से करने के बाद ही इसे साझा करें।",
+        "⚠️ यह स्वचालित समीक्षा-मसौदा है। कोई तारीख, राशि या आवेदन-स्थिति लिखने से पहले मूल आदेश/नोटिस खोलकर उसका संदर्भ जाँचें।",
     ])
     return "\n".join(lines)
 
