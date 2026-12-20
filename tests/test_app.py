@@ -67,3 +67,47 @@ def test_approval_requires_direct_https_action_link():
     scheme_id = r.json()["id"]
     approved = client.post(f"/api/schemes/{scheme_id}/approve")
     assert approved.status_code == 409
+
+
+def test_approved_scheme_publishes_once_and_blocks_duplicate(monkeypatch):
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "test-token")
+    monkeypatch.setenv("TELEGRAM_CHAT_ID", "@test-channel")
+    calls = []
+
+    class FakeResponse:
+        ok = True
+        text = ""
+
+        def json(self):
+            return {"ok": True, "result": {"message_id": 9876}}
+
+    def fake_post(url, json, timeout):
+        calls.append({"url": url, "json": json, "timeout": timeout})
+        return FakeResponse()
+
+    monkeypatch.setattr(service.requests, "post", fake_post)
+
+    created = client.post("/api/schemes", json=payload())
+    scheme_id = created.json()["id"]
+    approved = client.post(f"/api/schemes/{scheme_id}/approve")
+    assert approved.status_code == 200
+
+    first = client.post(f"/api/schemes/{scheme_id}/publish")
+    assert first.status_code == 200
+    assert first.json()["message_id"] == "9876"
+
+    duplicate = client.post(f"/api/schemes/{scheme_id}/publish")
+    assert duplicate.status_code == 409
+    assert "already been published" in duplicate.json()["detail"]
+    assert len(calls) == 1
+    assert calls[0]["json"]["chat_id"] == "@test-channel"
+    assert "कौन पात्र हो सकता है?" in calls[0]["json"]["text"]
+
+
+def test_publish_rejects_unapproved_even_with_telegram_configured(monkeypatch):
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "test-token")
+    monkeypatch.setenv("TELEGRAM_CHAT_ID", "@test-channel")
+    created = client.post("/api/schemes", json=payload())
+    scheme_id = created.json()["id"]
+    result = client.post(f"/api/schemes/{scheme_id}/publish")
+    assert result.status_code == 409
