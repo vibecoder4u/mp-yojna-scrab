@@ -484,3 +484,42 @@ def test_rss_article_is_discovered_and_queued_as_a_new_pmkisan_notice(tmp_path, 
     assert candidate["change_type"] == "new_pmkisan_instalment_event"
     assert candidate["event_candidates"][0]["instalment"] == 25
     assert candidate["source_url"].startswith("https://www.pib.gov.in/PressReleasePage")
+
+
+
+def test_registry_action_and_beneficiary_status_links_reach_hindi_draft():
+    draft = build_hindi_draft(
+        "प्रधानमंत्री किसान सम्मान निधि",
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=99999",
+        {"dates_found": [], "amounts_found": []},
+        [{"instalment": 25, "event_type": "upcoming", "event_date": "2027-01-15",
+          "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=99999",
+          "title": "PM-KISAN instalment"}],
+        beneficiary_status_url="https://pmkisan.gov.in/beneficiarystatus_new.aspx",
+        beneficiary_status_label_hi="किस्त / लाभार्थी स्थिति देखें",
+    )
+    assert "https://www.pib.gov.in/PressReleasePage.aspx?PRID=99999" in draft
+    assert "https://pmkisan.gov.in/beneficiarystatus_new.aspx" in draft
+    assert "किस्त / लाभार्थी स्थिति देखें" in draft
+
+
+def test_registry_sources_propagate_official_action_link_metadata(tmp_path):
+    registry = {
+        "schemes": [{
+            "id": "pm-kisan",
+            "name_hi": "प्रधानमंत्री किसान सम्मान निधि",
+            "scheme_info_url": "https://pmkisan.gov.in/",
+            "application_or_service_url": "https://pmkisan.gov.in/beneficiarystatus_new.aspx",
+            "action_label_hi": "किस्त की स्थिति देखें",
+            "beneficiary_status_url": "https://pmkisan.gov.in/beneficiarystatus_new.aspx",
+            "beneficiary_status_label_hi": "लाभार्थी स्थिति देखें",
+            "sources": ["https://www.pib.gov.in/PressReleasePage.aspx?PRID=99999"],
+        }],
+        "discovery_sources": [],
+    }
+    path = tmp_path / "registry.json"
+    path.write_text(json.dumps(registry, ensure_ascii=False), encoding="utf-8")
+    sources = collect_registry_sources(path)
+    pmkisan_source = next(s for s in sources if s["url"] == "https://www.pib.gov.in/PressReleasePage.aspx?PRID=99999")
+    assert pmkisan_source["action_url"] == "https://pmkisan.gov.in/beneficiarystatus_new.aspx"
+    assert pmkisan_source["beneficiary_status_url"] == "https://pmkisan.gov.in/beneficiarystatus_new.aspx"
