@@ -17,12 +17,13 @@ permissions:
   contents: write
 
 concurrency:
-  group: official-source-monitor
+  group: official-source-monitor-v2
   cancel-in-progress: false
 
 jobs:
   extract:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
