@@ -620,6 +620,55 @@ def _resource_kind(label: str, url: str) -> str | None:
     return None
 
 
+
+_FEED_SCHEME_TERMS: dict[str, tuple[str, ...]] = {
+    "pm-kisan": ("pm-kisan", "pm kisan", "pmkisan", "pradhan mantri kisan samman nidhi", "प्रधानमंत्री किसान सम्मान निधि", "पीएम किसान"),
+    "cm-kisan-kalyan": ("mukhyamantri kisan kalyan", "मुख्यमंत्री किसान कल्याण", "किसान कल्याण"),
+    "mpdage-agri-machinery": ("mpdage", "e-krishi yantra", "कृषि यंत्र अनुदान", "ई-कृषि यंत्र"),
+    "pm-fasal-bima": ("pmfby", "pradhan mantri fasal bima", "प्रधानमंत्री फसल बीमा"),
+    "ladli-behna": ("ladli behna", "लाड़ली बहना", "लाडली बहना"),
+    "ladli-laxmi": ("ladli laxmi", "लाड़ली लक्ष्मी", "लाडली लक्ष्मी"),
+    "pmay-gramin": ("pmay-g", "pmay gramin", "pradhan mantri awas yojana gramin", "प्रधानमंत्री आवास योजना ग्रामीण"),
+    "sambal-2": ("sambal", "संबल योजना", "मुख्यमंत्री जन कल्याण"),
+    "jal-jeevan-mission-mp": ("jal jeevan mission", "जल जीवन मिशन"),
+    "kanya-vivah-nikah": ("mukhyamantri kanya vivah", "मुख्यमंत्री कन्या विवाह", "कन्या विवाह योजना"),
+    "indira-gandhi-old-age-pension": ("indira gandhi national old age pension", "वृद्धावस्था पेंशन", "इंदिरा गांधी राष्ट्रीय वृद्धावस्था पेंशन"),
+    "ddu-gky": ("ddu-gky", "deendayal upadhyaya grameen kaushalya", "दीनदयाल उपाध्याय ग्रामीण कौशल्य"),
+    "swachh-bharat-mission-gramin": ("swachh bharat mission gramin", "sbm-g", "स्वच्छ भारत मिशन ग्रामीण"),
+}
+
+
+def _feed_entry_matches_scheme(source: dict[str, Any], resource: dict[str, Any]) -> bool:
+    """Do not attach an all-government press-release feed to the wrong scheme."""
+    scheme_id = str(source.get("scheme_id") or "")
+    if scheme_id == "discovery":
+        return True
+    terms = _FEED_SCHEME_TERMS.get(scheme_id)
+    if not terms:
+        return True
+    haystack = normalise_text(
+        f"{resource.get('label', '')} {resource.get('description', '')} "
+        f"{resource.get('title', '')}"
+    ).casefold()
+    return any(term.casefold() in haystack for term in terms)
+
+
+def _keep_queued_candidate(item: dict[str, Any]) -> bool:
+    source_url = str(item.get("source_url") or "")
+    if item.get("event_candidates"):
+        return True
+    if not (
+        _NOTICE_LINK.search(source_url)
+        or re.search(r"pressrelease|press-release|notice|notification|circular|specificdocs|gazette", urlparse(source_url).path, re.I)
+    ):
+        return False
+    if item.get("scheme_id") == "pm-kisan":
+        evidence = " ".join(str(x) for x in (item.get("facts") or {}).get("evidence_snippets", []))
+        evidence += " " + str(item.get("title") or "")
+        return _feed_entry_matches_scheme({"scheme_id": "pm-kisan"}, {"label": evidence})
+    return True
+
+
 def _is_notice_candidate(
     source: dict[str, str],
     extracted: dict[str, Any],
@@ -667,11 +716,7 @@ def scan_registry(
     queue_by_key = {
         item.get("candidate_id"): item
         for item in queue["items"]
-        if isinstance(item, dict) and (
-            item.get("event_candidates")
-            or _NOTICE_LINK.search(str(item.get("source_url") or ""))
-            or re.search(r"pressrelease|press-release|notice|notification|circular|specificdocs|gazette", urlparse(str(item.get("source_url") or "")).path, re.I)
-        )
+        if isinstance(item, dict) and _keep_queued_candidate(item)
     }
     success_count = 0
     error_count = 0
@@ -735,6 +780,8 @@ def scan_registry(
             label = str(resource.get("label") or "")
             resource_type = str(resource.get("resource_type") or _resource_kind(label, absolute) or "")
             if resource_type not in {"linked_pdf", "feed", "official_notice", "feed_entry"}:
+                continue
+            if resource_type == "feed_entry" and not _feed_entry_matches_scheme(source, resource):
                 continue
             # RSS item links are already individual notices. For all other
             # links, crawl only notice/document endpoints, never every menu link.
@@ -908,11 +955,17 @@ def scan_registry(
                 "status": "fetch_failed", "error": error,
             })
 
-    queue["items"] = sorted(
+    # Keep only the latest candidate per original notice URL. Different
+    # RSS feeds/proxies can return the same PIB article more than once.
+    latest_by_source: dict[tuple[str, str], dict[str, Any]] = {}
+    for item in sorted(
         queue_by_key.values(),
-        key=lambda item: item.get("detected_at", ""),
+        key=lambda row: row.get("detected_at", ""),
         reverse=True,
-    )[:MAX_QUEUE_ITEMS]
+    ):
+        source_key = (str(item.get("scheme_id") or ""), str(item.get("source_url") or ""))
+        latest_by_source.setdefault(source_key, item)
+    queue["items"] = list(latest_by_source.values())[:MAX_QUEUE_ITEMS]
     queue["updated_at"] = checked_at
     state["last_scan_at"] = checked_at
     state["last_scan_summary"] = {
