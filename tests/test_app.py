@@ -111,3 +111,88 @@ def test_publish_rejects_unapproved_even_with_telegram_configured(monkeypatch):
     scheme_id = created.json()["id"]
     result = client.post(f"/api/schemes/{scheme_id}/publish")
     assert result.status_code == 409
+
+
+def test_source_candidates_are_listed_from_extractor_queue(tmp_path, monkeypatch):
+    queue_path = tmp_path / "source_review_queue.json"
+    monkeypatch.setattr(service, "SOURCE_QUEUE_PATH", queue_path)
+    queue_path.write_text(__import__("json").dumps({
+        "schema_version": 1,
+        "items": [{
+            "candidate_id": "a" * 64,
+            "scheme_name_hi": "प्रधानमंत्री किसान सम्मान निधि",
+            "title": "किस्त की सूचना",
+            "source_url": "https://pmkisan.gov.in/",
+            "retrieval_method": "direct",
+            "draft_telegram_hi": "यह समीक्षा-मसौदा है।"
+        }]
+    }, ensure_ascii=False), encoding="utf-8")
+    result = client.get("/api/source-candidates")
+    assert result.status_code == 200
+    assert result.json()[0]["candidate_id"] == "a" * 64
+    assert result.json()[0]["local_publication_status"] == "not_published"
+
+
+def test_source_candidate_publish_requires_human_source_confirmation(tmp_path, monkeypatch):
+    queue_path = tmp_path / "source_review_queue.json"
+    monkeypatch.setattr(service, "SOURCE_QUEUE_PATH", queue_path)
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "test-token")
+    monkeypatch.setenv("TELEGRAM_CHAT_ID", "@test-channel")
+    candidate_id = "b" * 64
+    queue_path.write_text(__import__("json").dumps({
+        "schema_version": 1,
+        "items": [{
+            "candidate_id": candidate_id,
+            "source_url": "https://pmkisan.gov.in/",
+            "draft_telegram_hi": "नया सरकारी अपडेट"
+        }]
+    }, ensure_ascii=False), encoding="utf-8")
+    result = client.post(
+        f"/api/source-candidates/{candidate_id}/publish",
+        json={"telegram_text": "नया सरकारी अपडेट https://pmkisan.gov.in/", "confirmed_official_source": False},
+    )
+    assert result.status_code == 409
+
+
+def test_reviewed_source_candidate_publishes_once(monkeypatch, tmp_path):
+    queue_path = tmp_path / "source_review_queue.json"
+    monkeypatch.setattr(service, "SOURCE_QUEUE_PATH", queue_path)
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "test-token")
+    monkeypatch.setenv("TELEGRAM_CHAT_ID", "@test-channel")
+    candidate_id = "c" * 64
+    queue_path.write_text(__import__("json").dumps({
+        "schema_version": 1,
+        "items": [{
+            "candidate_id": candidate_id,
+            "scheme_name_hi": "PM-KISAN",
+            "source_url": "https://pmkisan.gov.in/",
+            "retrieval_method": "reader_proxy",
+            "draft_telegram_hi": "किस्त की सूचना"
+        }]
+    }, ensure_ascii=False), encoding="utf-8")
+    calls = []
+
+    class FakeResponse:
+        ok = True
+        text = ""
+        def json(self):
+            return {"ok": True, "result": {"message_id": 1234}}
+
+    def fake_post(url, json, timeout):
+        calls.append(json)
+        return FakeResponse()
+
+    monkeypatch.setattr(service.requests, "post", fake_post)
+    text = "PM-KISAN की सरकारी सूचना देखें: https://pmkisan.gov.in/"
+    first = client.post(
+        f"/api/source-candidates/{candidate_id}/publish",
+        json={"telegram_text": text, "confirmed_official_source": True},
+    )
+    assert first.status_code == 200
+    assert first.json()["message_id"] == "1234"
+    duplicate = client.post(
+        f"/api/source-candidates/{candidate_id}/publish",
+        json={"telegram_text": text, "confirmed_official_source": True},
+    )
+    assert duplicate.status_code == 409
+    assert len(calls) == 1
