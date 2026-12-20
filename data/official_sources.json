@@ -77,8 +77,8 @@
       "department_hi": "कृषि एवं किसान कल्याण विभाग, भारत सरकार",
       "level": "central_for_mp",
       "scheme_info_url": "https://pmkisan.gov.in/",
-      "application_or_service_url": "https://pmkisan.gov.in/RegistrationFormupdated.aspx",
-      "action_label_hi": "नया किसान पंजीकरण करें",
+      "application_or_service_url": "https://pmkisan.gov.in/beneficiarystatus_new.aspx",
+      "action_label_hi": "अपनी किस्त और लाभार्थी स्थिति देखें",
       "application_mode": "आधिकारिक पोर्टल के किसान कॉर्नर में उपलब्ध पंजीकरण/स्थिति सेवाएँ; पात्रता व सत्यापन लागू",
       "current_window": "service_available_check_scheme_rules",
       "current_window_note_hi": "पोर्टल पर पंजीकरण सेवा दिखना किसी नई किस्त या अलग आवेदन अभियान की तारीख नहीं है। किस्त की खबर के लिए ताजा सरकारी घोषणा जाँचें।",
@@ -87,11 +87,14 @@
         "https://pmkisan.gov.in/beneficiarystatus_new.aspx",
         "https://www.pib.gov.in/ViewRss.aspx?lang=1&reg=48",
         "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3",
-        "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=2&Regid=3"
+        "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=2&Regid=3",
+        "https://pmkisan.gov.in/RegistrationFormupdated.aspx"
       ],
       "source_checked_on": "2026-12-20",
       "auto_publish": "review_required",
-      "notes_hi": "मुख्य पोर्टल पर नया किसान पंजीकरण, e-KYC और लाभार्थी स्थिति जैसी सेवाएँ दी गई हैं। सत्र/किस्त, पात्रता और अपवर्जन शर्तें पोस्ट में लिखने से पहले मौजूदा दिशा-निर्देश से मिलाएँ।"
+      "notes_hi": "मुख्य पोर्टल पर नया किसान पंजीकरण, e-KYC और लाभार्थी स्थिति जैसी सेवाएँ दी गई हैं। सत्र/किस्त, पात्रता और अपवर्जन शर्तें पोस्ट में लिखने से पहले मौजूदा दिशा-निर्देश से मिलाएँ।",
+      "beneficiary_status_url": "https://pmkisan.gov.in/beneficiarystatus_new.aspx",
+      "beneficiary_status_label_hi": "किस्त / लाभार्थी स्थिति देखें"
     },
     {
       "id": "pm-fasal-bima",
