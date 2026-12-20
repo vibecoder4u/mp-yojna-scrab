@@ -647,7 +647,7 @@ def test_changed_press_release_landing_page_without_relevant_evidence_is_not_que
         def __init__(self):
             self.html = (
                 "<html><title>Press Releases</title><body>"
-                "<p>Government press release archive and navigation for department notices.</p>"
+                "<p>Department archive and navigation for public information and general help.</p>"
                 "</body></html>"
             )
         def get(self, url, **kwargs):
