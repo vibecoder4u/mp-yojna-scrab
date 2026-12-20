@@ -65,3 +65,12 @@ def test_requires_verified_hindi_and_two_links_before_rendering():
 def test_rejects_non_government_application_domain():
     with pytest.raises(ValueError):
         render_hindi_posts(record(application_url="https://fake-scheme-blog.com/apply"))
+
+
+def test_verbatim_source_phrase_is_rejected(tmp_path):
+    source = "मध्यप्रदेश के पात्र किसानों को खेती के लिए आर्थिक सहायता प्रदान की जाती है"
+    with pytest.raises(ValueError, match="लगातार 8 या अधिक शब्द"):
+        render_hindi_posts(record(
+            purpose=source,
+            source_reference_text=source,
+        ))
