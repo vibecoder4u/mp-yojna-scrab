@@ -59,6 +59,7 @@ The `hindi_writer.py` module:
 - creates separate Telegram and WhatsApp versions in Hindi;
 - includes a labelled official action/service link and the original government source link;
 - refuses non-Hindi editorial fields and non-HTTPS/non-government links;
+- can compare a source excerpt with the Hindi summary and flag long verbatim passages (this is a plagiarism guard, not a substitute for human editorial review);
 - never treats an empty application window as an open application period.
 
 A source URL being reachable does not mean that applications are open. A current dated official notice is required before stating an opening date, deadline, extension or "apply now". Items without that evidence remain in manual review.
