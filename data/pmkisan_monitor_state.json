@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "baseline": {
+    "instalment": 24,
+    "released_on": "2026-10-30",
+    "confirmed_on": "2026-12-20",
+    "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2330414&lang=1&reg=6",
+    "note": "The 24th instalment is the latest confirmed release at monitor setup. Do not alert for older instalments."
+  },
+  "latest_confirmed_instalment": 24,
+  "events": {
+    "24:released": {
+      "instalment": 24,
+      "event_type": "released",
+      "event_date": "2026-10-30",
+      "title": "24th Instalment of PM-KISAN",
+      "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2330414&lang=1&reg=6",
+      "published_at": "2026-10-30",
+      "detected_at": "baseline-2026-12-20",
+      "notification_status": "baseline"
+    }
+  },
+  "outbox": [],
+  "last_checked_at": null,
+  "last_sources": []
+}
