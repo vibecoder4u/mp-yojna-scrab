@@ -43,7 +43,7 @@ def copied_phrase_issues(scheme: dict[str, Any], min_words: int = 8) -> list[str
     source = str(scheme.get("source_reference_text") or "").lower()
     if not source.strip():
         return []
-    token_re = re.compile(r"[\\u0900-\\u097f]+|[a-z]+|\\d+", re.IGNORECASE)
+    token_re = re.compile(r"[\u0900-\u097f]+|[a-z]+|\d+", re.IGNORECASE)
     source_tokens = token_re.findall(source)
     if len(source_tokens) < min_words:
         return []
@@ -123,12 +123,12 @@ def render_hindi_posts(scheme: dict[str, Any]) -> tuple[str, str]:
 
     telegram = (
         f"📢 { _value(scheme, 'name') }\n\n"
-        f"**इस योजना का मकसद**\n{purpose}\n\n"
-        f"**कौन पात्र हो सकता है?**\n{eligibility}\n\n"
-        f"**क्या लाभ मिलता है?**\n{benefit}\n\n"
-        f"**कौन-से दस्तावेज चाहिए?**\n{documents}\n\n"
-        f"**आवेदन कैसे करें?**\n{process}\n\n"
-        f"**आवेदन की तारीखें**\n{period}\n\n"
+        f"📌 इस योजना का मकसद\n{purpose}\n\n"
+        f"👥 कौन पात्र हो सकता है?\n{eligibility}\n\n"
+        f"💰 क्या लाभ मिलता है?\n{benefit}\n\n"
+        f"📄 कौन-से दस्तावेज चाहिए?\n{documents}\n\n"
+        f"📝 आवेदन कैसे करें?\n{process}\n\n"
+        f"📅 आवेदन की तारीखें\n{period}\n\n"
         f"🔗 {action_label}: {action_url}\n"
         f"📄 मूल सरकारी सूचना: {source_url}\n"
         f"जाँच की तारीख: {checked}\n\n"
