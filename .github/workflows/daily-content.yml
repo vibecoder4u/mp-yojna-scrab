@@ -1,0 +1,62 @@
+name: Daily 10+ Hindi content batch
+
+on:
+  schedule:
+    # 20:17 Asia/Kolkata (14:47 UTC), after the 18:17 source scan.
+    - cron: "47 14 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "daily_content_engine.py"
+      - "data/official_sources.json"
+      - ".github/workflows/daily-content.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-content-batch
+  cancel-in-progress: false
+
+jobs:
+  prepare-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Build and optionally publish daily batch
+        env:
+          DAILY_MIN_POSTS: "10"
+          ENABLE_DAILY_AUTO_PUBLISH: ${{ vars.ENABLE_DAILY_AUTO_PUBLISH }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python daily_content_engine.py build --min-posts 10
+          if [ "$ENABLE_DAILY_AUTO_PUBLISH" = "true" ] && [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
+            python daily_content_engine.py publish
+          else
+            echo "Automatic sending is disabled or Telegram credentials are missing; drafts remain in the daily queue."
+          fi
+
+      - name: Persist daily queue and rotation history
+        run: |
+          git add -f data/daily_content_queue.json data/daily_content_state.json
+          if git diff --cached --quiet; then
+            echo "No daily queue/state changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Prepare daily Hindi scheme content batch"
+          git push origin HEAD:main
