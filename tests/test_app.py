@@ -203,7 +203,7 @@ def test_source_health_reports_scan_summary_and_failed_sources(tmp_path, monkeyp
     state_path = tmp_path / "source_monitor_state.json"
     monkeypatch.setattr(service, "SOURCE_STATE_PATH", state_path)
     state_path.write_text(__import__("json").dumps({
-        "last_scan_at": "2026-12-20T17:00:32+00:00",
+        "last_scan_at": "2026-12-23T12:00:00+00:00",
         "last_scan_summary": {
             "sources_total": 73,
             "sources_ok": 58,
@@ -267,7 +267,7 @@ def test_source_health_uses_current_review_queue_count(tmp_path, monkeypatch):
     monkeypatch.setattr(service, "SOURCE_STATE_PATH", state_path)
     monkeypatch.setattr(service, "SOURCE_QUEUE_PATH", queue_path)
     state_path.write_text(__import__("json").dumps({
-        "last_scan_at": "2026-12-20T17:00:32+00:00",
+        "last_scan_at": "2026-12-23T12:00:00+00:00",
         "last_scan_summary": {
             "sources_total": 10,
             "sources_ok": 10,
