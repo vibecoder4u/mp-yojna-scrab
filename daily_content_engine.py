@@ -326,6 +326,8 @@ def build_from_files(
     registry = _read_json(registry_path, {"schemes": []})
     source_queue = _read_json(source_queue_path, {"items": []})
     state = _read_json(state_path, {"content_last_used": {}, "delivered_ids": []})
+    if not state_path.exists():
+        _write_json(state_path, state)
     day = _current_day(batch_date)
     existing_batch = _read_json(queue_path, {})
     # A same-day rerun must not replace the already selected batch or reset
