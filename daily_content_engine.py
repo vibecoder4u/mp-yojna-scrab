@@ -28,6 +28,7 @@ QUEUE_PATH = ROOT / "data" / "daily_content_queue.json"
 STATE_PATH = ROOT / "data" / "daily_content_state.json"
 LOCAL_TZ = ZoneInfo("Asia/Kolkata")
 DEFAULT_MIN_POSTS = 10
+PLANNER_VERSION = 2
 MAX_SOURCE_AGE_DAYS = 30
 TELEGRAM_MAX_CHARS = 3900
 
@@ -250,6 +251,7 @@ def build_daily_batch(
     ordinal = day.toordinal()
     start = ordinal % max(1, len(schemes))
     rotated = schemes[start:] + schemes[:start]
+    scheme_ranks = {str(s.get("id") or ""): index for index, s in enumerate(schemes)}
     if target_evergreen > 0:
         for scheme in rotated:
             scheme_id = str(scheme.get("id") or "")
@@ -262,9 +264,10 @@ def build_daily_batch(
             # formats deterministically, so rerunning a workflow produces the same batch.
             def last_used(item: dict[str, Any]) -> str:
                 return str(history.get(item["content_key"]) or "")
+            desired_angle = (ordinal + scheme_ranks.get(scheme_id, 0)) % 3
             variants.sort(key=lambda item: (
                 last_used(item),
-                (["overview", "access", "window"].index(item["content_key"].rsplit(":", 1)[-1]) - ordinal) % 3,
+                (["overview", "access", "window"].index(item["content_key"].rsplit(":", 1)[-1]) - desired_angle) % 3,
             ))
             chosen = variants[0]
             delivery_id = hashlib.sha256(f"{batch_prefix}{chosen['content_key']}".encode()).hexdigest()[:24]
@@ -301,6 +304,7 @@ def build_daily_batch(
     count_ready_or_sent = len(items)
     return {
         "schema_version": 1,
+        "planner_version": PLANNER_VERSION,
         "batch_date": day.isoformat(),
         "timezone": "Asia/Kolkata",
         "minimum_posts": min_posts,
@@ -332,7 +336,11 @@ def build_from_files(
     existing_batch = _read_json(queue_path, {})
     # A same-day rerun must not replace the already selected batch or reset
     # delivery statuses. Scheduled generation runs once after the source scan.
-    if isinstance(existing_batch, dict) and existing_batch.get("batch_date") == day.isoformat():
+    if (
+        isinstance(existing_batch, dict)
+        and existing_batch.get("batch_date") == day.isoformat()
+        and existing_batch.get("planner_version") == PLANNER_VERSION
+    ):
         return existing_batch
     batch = build_daily_batch(
         registry, source_queue, state, batch_date=day, min_posts=min_posts
