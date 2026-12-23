@@ -22,6 +22,7 @@ load_dotenv()
 DB_PATH = Path(os.getenv("DATABASE_PATH", "data/mp_yojana.db"))
 SOURCE_QUEUE_PATH = Path(os.getenv("SOURCE_REVIEW_QUEUE_PATH", "data/source_review_queue.json"))
 SOURCE_STATE_PATH = Path(os.getenv("SOURCE_MONITOR_STATE_PATH", "data/source_monitor_state.json"))
+DAILY_QUEUE_PATH = Path(os.getenv("DAILY_CONTENT_QUEUE_PATH", "data/daily_content_queue.json"))
 app = FastAPI(title="MP Yojana", version="0.1.0", description="Verified scheme publishing desk")
 
 SCHEMA = """
@@ -259,6 +260,38 @@ def source_health():
     }
 
 
+@app.get("/api/daily-content")
+def daily_content():
+    """Return the prepared daily 10+ Hindi content batch for dashboard review."""
+    if not DAILY_QUEUE_PATH.exists():
+        return {
+            "available": False,
+            "batch_date": None,
+            "minimum_posts": 10,
+            "prepared_posts": 0,
+            "minimum_met": False,
+            "fresh_approved_notices": 0,
+            "items": [],
+        }
+    try:
+        batch = json.loads(DAILY_QUEUE_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise HTTPException(500, f"Cannot read daily content queue: {exc}") from exc
+    if not isinstance(batch, dict) or not isinstance(batch.get("items", []), list):
+        raise HTTPException(500, "Daily content queue has an invalid structure")
+    return {
+        "available": True,
+        "batch_date": batch.get("batch_date"),
+        "timezone": batch.get("timezone", "Asia/Kolkata"),
+        "minimum_posts": int(batch.get("minimum_posts") or 10),
+        "prepared_posts": len(batch.get("items", [])),
+        "minimum_met": bool(batch.get("minimum_met")),
+        "fresh_approved_notices": int(batch.get("fresh_approved_notices") or 0),
+        "evergreen_posts": int(batch.get("evergreen_posts") or 0),
+        "items": batch.get("items", []),
+    }
+
+
 @app.post("/api/source-candidates/{candidate_id}/publish")
 def publish_source_candidate(candidate_id: str, payload: SourceCandidatePublishIn):
     token, chat_id = os.getenv("TELEGRAM_BOT_TOKEN"), os.getenv("TELEGRAM_CHAT_ID")
@@ -464,7 +497,8 @@ button.secondary{background:#46545e}pre{white-space:pre-wrap;overflow-wrap:anywh
 @media(max-width:760px){.grid{grid-template-columns:1fr}}
 </style><header><h1>MP Yojana — Scheme Publishing Desk</h1><div>मध्य प्रदेश की योजनाओं की जानकारी • स्रोत पहले, प्रकाशन बाद में</div></header>
 <main>
-<section class="card"><h2>स्वचालित सरकारी स्रोत अपडेट</h2><p class="muted">सरकारी वेबसाइट/नोटिस में बदलाव मिलने पर यहाँ हिंदी समीक्षा-मसौदा दिखेगा। मूल सरकारी स्रोत जाँचने के बाद ही प्रकाशित करें।</p><div id="sourceHealth" class="muted">स्कैन की स्थिति लोड हो रही है…</div><button class="secondary" onclick="loadSourceHealth()">स्रोत स्थिति ताज़ा करें</button><div id="sourceItems">स्कैन से प्राप्त अपडेट लोड हो रहे हैं…</div><button class="secondary" onclick="loadSources()">अपडेट सूची ताज़ा करें</button></section>
+<section class="card"><h2>रोज़ के 10+ उपयोगी पोस्ट</h2><p class="muted">योजना जानकारी, सरकारी आवेदन मार्ग और आवेदन अवधि की सरल हिंदी व्याख्या। नई सरकारी सूचना तभी शामिल होगी जब उसकी संपादकीय जाँच और मंजूरी हो चुकी हो।</p><div id="dailyContent" class="muted">आज का दैनिक बैच लोड हो रहा है…</div><button class="secondary" onclick="loadDailyContent()">दैनिक पोस्ट ताज़ा करें</button></section>
+<section class="card" style="margin-top:18px"><h2>स्वचालित सरकारी स्रोत अपडेट</h2><p class="muted">सरकारी वेबसाइट/नोटिस में बदलाव मिलने पर यहाँ हिंदी समीक्षा-मसौदा दिखेगा। मूल सरकारी स्रोत जाँचने के बाद ही प्रकाशित करें।</p><div id="sourceHealth" class="muted">स्कैन की स्थिति लोड हो रही है…</div><button class="secondary" onclick="loadSourceHealth()">स्रोत स्थिति ताज़ा करें</button><div id="sourceItems">स्कैन से प्राप्त अपडेट लोड हो रहे हैं…</div><button class="secondary" onclick="loadSources()">अपडेट सूची ताज़ा करें</button></section>
 <div class="grid" style="margin-top:18px"><section class="card"><h2>नई योजना जोड़ें</h2><form id="f">
 <label>योजना का नाम *</label><input name="name" required>
 <label>विभाग</label><input name="department">
@@ -495,6 +529,21 @@ async function choose(id){selected=id;let r=await fetch('/api/schemes/'+id+'/pos
 async function approve(){if(!selected)return alert('पहले योजना चुनें');let r=await fetch('/api/schemes/'+selected+'/approve',{method:'POST'}),j=await r.json();alert(r.ok?'योजना मंजूर हुई':(j.detail||'त्रुटि'));load()}
 async function publish(){if(!selected)return alert('पहले योजना चुनें');let r=await fetch('/api/schemes/'+selected+'/publish',{method:'POST'}),j=await r.json();alert(r.ok?'Telegram पर प्रकाशित हुई। Message ID: '+j.message_id:(j.detail||'त्रुटि'))}
 function copyText(id){navigator.clipboard.writeText(document.getElementById(id).textContent)}
+async function loadDailyContent(){
+ let box=document.getElementById('dailyContent');
+ try{
+  let r=await fetch('/api/daily-content'),j=await r.json();
+  if(!r.ok) throw new Error(j.detail||'दैनिक पोस्ट लोड नहीं हुए');
+  if(!j.available){box.textContent='अभी दैनिक बैच नहीं बना है। GitHub Actions में Daily 10+ Hindi content batch चलाएँ।';return}
+  let status=j.minimum_met?'न्यूनतम लक्ष्य पूरा':'लक्ष्य से '+Math.max(0,j.minimum_posts-j.prepared_posts)+' पोस्ट कम';
+  let html='<p><b>बैच की तारीख:</b> '+esc(j.batch_date)+' ('+esc(j.timezone)+')<br><b>तैयार पोस्ट:</b> '+esc(j.prepared_posts)+' / न्यूनतम '+esc(j.minimum_posts)+' · <b>स्थिति:</b> '+esc(status)+'<br><b>मंजूर नए नोटिस:</b> '+esc(j.fresh_approved_notices||0)+' · <b>योजना-आधारित पोस्ट:</b> '+esc(j.evergreen_posts||0)+'</p>';
+  html+=(j.items||[]).map(x=>{
+   let id=esc(x.delivery_id||'');
+   return '<div class="item"><b>'+esc(x.title||x.scheme_name_hi||'योजना अपडेट')+'</b> <span class="status">'+esc(x.status||'ready')+'</span><p class="muted">'+esc(x.content_type||'')+' · स्रोत जाँच: '+esc(x.source_checked_on||'')+'<br><a href="'+esc(x.source_url||'#')+'" target="_blank" rel="noopener">आधिकारिक स्रोत खोलें</a></p><details><summary>हिंदी पोस्ट देखें</summary><pre id="daily-post-'+id+'">'+esc(x.telegram_text||'')+'</pre><button class="secondary" onclick="copyText(\'daily-post-'+id+'\')">पोस्ट कॉपी करें</button></details></div>';
+  }).join('');
+  box.innerHTML=html;
+ }catch(e){box.textContent='दैनिक पोस्ट उपलब्ध नहीं: '+e.message}
+}
 async function loadSourceHealth(){
  let box=document.getElementById('sourceHealth');
  try{
@@ -550,4 +599,5 @@ async function publishSourceCandidate(id){
 load();
 loadSourceHealth();
 loadSources();
+loadDailyContent();
 </script></html>""")
