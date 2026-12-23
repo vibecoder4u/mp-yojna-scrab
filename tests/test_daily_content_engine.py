@@ -43,10 +43,12 @@ def test_daily_posts_rotate_between_three_editorial_angles():
     first = engine.build_daily_batch(registry(), batch_date="2026-12-23", min_posts=10)
     second = engine.build_daily_batch(registry(), batch_date="2026-12-24", min_posts=10)
 
-    first_types = {item["content_type"] for item in first["items"]}
-    second_types = {item["content_type"] for item in second["items"]}
-    assert len(first_types) == 1
-    assert len(second_types) == 1
+    from collections import Counter
+
+    first_types = Counter(item["content_type"] for item in first["items"])
+    second_types = Counter(item["content_type"] for item in second["items"])
+    assert len(first_types) == 3
+    assert len(second_types) == 3
     assert first_types != second_types
 
 
