@@ -45,8 +45,8 @@ These are discovery links, not proof that a particular application window is ope
 - MP farmer portal (MPDAGE): https://farmer.mpdage.mp.gov.in/Home/Index
 - SAARA MP: https://saara.mp.gov.in/
 
-## Current limitations
-This first milestone is a local admin dashboard and manual fact-entry workflow. It does not yet crawl portals, extract PDF notices, schedule deadline reminders, or automatically publish unreviewed content. Those are planned follow-on modules. No paid AI API is required.
+## Current operating limitations
+The source crawler and PDF extraction are implemented, but coverage is not perfect: JavaScript-only pages, blocked government hosts and site redesigns can still cause fetch failures. The dashboard is an early local-only MVP without authentication; do not expose it publicly. It records scan failures instead of treating a failed fetch as proof that no update exists. No paid AI API is required.
 
 
 ## Official sources and Hindi publishing safeguards
@@ -125,3 +125,28 @@ Before publishing a queued item, check its source title, scheme match, extracted
 
 - The local dashboard flags a source scan older than 36 hours as stale and uses the current review-queue file for the pending-review count, so manually dismissed candidates do not remain shown as pending.
 - When several registered pages link to the same official notice, that notice is fetched once per scan rather than once per parent page.
+
+
+## Daily 10+ Hindi content engine
+
+The daily publishing target is **at least 10 useful posts per day**, not a ten-post ceiling.
+
+The daily_content_engine.py module builds a daily batch from the curated scheme registry:
+- It prepares a baseline of at least 10 posts when at least 10 current, source-checked scheme topics are available.
+- It rotates three factual editorial angles: scheme explainer, official access/application route, and application-window clarification.
+- It includes all additional fresh notices only when a reviewer explicitly marks a source-queue item with daily_publish_approved: true and provides a recent editorially_checked_on date.
+- It requires original official HTTPS links, checks the source-check date (maximum age 30 days), avoids made-up benefit amounts/deadlines, and does not label a portal as open merely because it is reachable.
+- It records daily delivery IDs and angle history in data/daily_content_state.json. A same-day rebuild preserves the existing queue and send statuses. Uncertain Telegram deliveries are not retried automatically.
+
+The GitHub Actions workflow at .github/workflows/daily-content.yml runs at **20:17 India time**, after the 18:17 source scan. It stores the batch in data/daily_content_queue.json. The first run creates the rotation state file if it does not already exist.
+
+### Enable automatic Telegram delivery
+
+Automatic sending is deliberately disabled by default while the first daily batches are reviewed. To enable it after checking the drafts:
+1. Add the repository Actions secrets TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID (the bot must be a channel admin).
+2. In Settings → Secrets and variables → Actions → Variables, create ENABLE_DAILY_AUTO_PUBLISH with value true.
+3. Run the **Daily 10+ Hindi content batch** workflow manually once and inspect its result.
+
+Without that variable and both secrets, the workflow only prepares drafts. Fresh source notices still require an explicit editorial approval flag. Do not add bot credentials to code or JSON files.
+
+**What “minimum 10” means:** the engine targets 10 prepared/publishable posts from the curated registry plus approved fresh notices. If fewer than 10 current source-checked topics exist, it reports the shortfall rather than fabricating facts. The initial registry has 13 schemes, so it can currently supply 10 distinct scheme topics per daily batch; maintaining genuinely new information over time requires expanding the verified scheme/source registry and adding new official notices. The three explainer angles rotate to reduce exact repetition, but they are not 10 new government announcements every day.
