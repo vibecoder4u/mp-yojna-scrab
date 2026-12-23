@@ -281,3 +281,36 @@ def test_source_health_uses_current_review_queue_count(tmp_path, monkeypatch):
     result = client.get("/api/source-health")
     assert result.status_code == 200
     assert result.json()["summary"]["review_candidates"] == 0
+
+
+def test_daily_content_endpoint_reports_no_batch_yet(tmp_path, monkeypatch):
+    monkeypatch.setattr(service, "DAILY_QUEUE_PATH", tmp_path / "missing_daily_queue.json")
+    result = client.get("/api/daily-content")
+    assert result.status_code == 200
+    body = result.json()
+    assert body["available"] is False
+    assert body["minimum_posts"] == 10
+    assert body["prepared_posts"] == 0
+
+
+def test_daily_content_endpoint_returns_prepared_batch(tmp_path, monkeypatch):
+    path = tmp_path / "daily_queue.json"
+    monkeypatch.setattr(service, "DAILY_QUEUE_PATH", path)
+    path.write_text(__import__("json").dumps({
+        "batch_date": "2026-12-23",
+        "timezone": "Asia/Kolkata",
+        "minimum_posts": 10,
+        "minimum_met": True,
+        "fresh_approved_notices": 2,
+        "evergreen_posts": 10,
+        "items": [
+            {"delivery_id": "abc123", "title": "योजना जानकारी", "telegram_text": "हिंदी पोस्ट"}
+        ],
+    }, ensure_ascii=False), encoding="utf-8")
+    result = client.get("/api/daily-content")
+    assert result.status_code == 200
+    body = result.json()
+    assert body["available"] is True
+    assert body["prepared_posts"] == 1
+    assert body["minimum_posts"] == 10
+    assert body["items"][0]["delivery_id"] == "abc123"
