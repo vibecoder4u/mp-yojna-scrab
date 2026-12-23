@@ -250,28 +250,29 @@ def build_daily_batch(
     ordinal = day.toordinal()
     start = ordinal % max(1, len(schemes))
     rotated = schemes[start:] + schemes[:start]
-    for scheme in rotated:
-        scheme_id = str(scheme.get("id") or "")
-        if not scheme_id or scheme_id in chosen_scheme_ids:
-            continue
-        variants = [p for p in pool if p["scheme_id"] == scheme_id]
-        if not variants:
-            continue
-        # Prefer the angle least recently used. The date-based tie-break rotates
-        # formats deterministically, so rerunning a workflow produces the same batch.
-        def last_used(item: dict[str, Any]) -> str:
-            return str(history.get(item["content_key"]) or "")
-        variants.sort(key=lambda item: (
-            last_used(item),
-            (["overview", "access", "window"].index(item["content_key"].rsplit(":", 1)[-1]) - ordinal) % 3,
-        ))
-        chosen = variants[0]
-        delivery_id = hashlib.sha256(f"{batch_prefix}{chosen['content_key']}".encode()).hexdigest()[:24]
-        status = "sent" if delivery_id in delivered_today else "ready"
-        items.append({**chosen, "delivery_id": delivery_id, "status": status})
-        chosen_scheme_ids.add(scheme_id)
-        if len([p for p in items if p.get("content_type") != "official_notice"]) >= target_evergreen:
-            break
+    if target_evergreen > 0:
+        for scheme in rotated:
+            scheme_id = str(scheme.get("id") or "")
+            if not scheme_id or scheme_id in chosen_scheme_ids:
+                continue
+            variants = [p for p in pool if p["scheme_id"] == scheme_id]
+            if not variants:
+                continue
+            # Prefer the angle least recently used. The date-based tie-break rotates
+            # formats deterministically, so rerunning a workflow produces the same batch.
+            def last_used(item: dict[str, Any]) -> str:
+                return str(history.get(item["content_key"]) or "")
+            variants.sort(key=lambda item: (
+                last_used(item),
+                (["overview", "access", "window"].index(item["content_key"].rsplit(":", 1)[-1]) - ordinal) % 3,
+            ))
+            chosen = variants[0]
+            delivery_id = hashlib.sha256(f"{batch_prefix}{chosen['content_key']}".encode()).hexdigest()[:24]
+            status = "sent" if delivery_id in delivered_today else "ready"
+            items.append({**chosen, "delivery_id": delivery_id, "status": status})
+            chosen_scheme_ids.add(scheme_id)
+            if len([p for p in items if p.get("content_type") != "official_notice"]) >= target_evergreen:
+                break
 
     # If the registry has fewer unique schemes than the target, fill only with
     # distinct, verified angles. Never duplicate a message merely to hit 10.
@@ -325,8 +326,14 @@ def build_from_files(
     registry = _read_json(registry_path, {"schemes": []})
     source_queue = _read_json(source_queue_path, {"items": []})
     state = _read_json(state_path, {"content_last_used": {}, "delivered_ids": []})
+    day = _current_day(batch_date)
+    existing_batch = _read_json(queue_path, {})
+    # A same-day rerun must not replace the already selected batch or reset
+    # delivery statuses. Scheduled generation runs once after the source scan.
+    if isinstance(existing_batch, dict) and existing_batch.get("batch_date") == day.isoformat():
+        return existing_batch
     batch = build_daily_batch(
-        registry, source_queue, state, batch_date=batch_date, min_posts=min_posts
+        registry, source_queue, state, batch_date=day, min_posts=min_posts
     )
     _write_json(queue_path, batch)
     return batch
@@ -355,7 +362,7 @@ def publish_daily_batch(
     skipped = 0
     for item in batch["items"]:
         delivery_id = str(item.get("delivery_id") or "")
-        if not delivery_id or delivery_id in delivered or item.get("status") in {"sent", "delivery_uncertain"}:
+        if not delivery_id or delivery_id in delivered or item.get("status") in {"sent", "pending", "delivery_uncertain"}:
             skipped += 1
             continue
         message = str(item.get("telegram_text") or "")
@@ -425,8 +432,6 @@ def main() -> int:
         }, ensure_ascii=False))
         if not batch["minimum_met"]:
             print(f"Daily target short by {batch['shortfall']} verified posts.", file=sys.stderr)
-            if args.command == "build":
-                return 2
     if args.command in {"publish", "build-and-publish"}:
         result = publish_daily_batch()
         print(json.dumps(result, ensure_ascii=False))
