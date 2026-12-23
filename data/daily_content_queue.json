@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "planner_version": 2,
   "batch_date": "2026-12-23",
   "timezone": "Asia/Kolkata",
   "minimum_posts": 10,
@@ -23,29 +24,29 @@
       "status": "ready"
     },
     {
-      "content_key": "scheme:ddu-gky:window",
-      "content_type": "application_window_guide",
-      "title": "दीनदयाल उपाध्याय ग्रामीण कौशल्य योजना (DDU-GKY) — आवेदन अवधि की जानकारी",
-      "telegram_text": "📅 दीनदयाल उपाध्याय ग्रामीण कौशल्य योजना (DDU-GKY) — आवेदन की तारीख को लेकर जरूरी जानकारी\n\nप्रशिक्षण बैच और केंद्र के अनुसार नामांकन उपलब्धता बदलती है। किसी खास बैच की तारीख अधिकृत प्रशिक्षण केंद्र या ताजा सरकारी सूचना से जाँचें।\n\nआवेदन शुरू होने या अंतिम तारीख के बारे में तभी भरोसा करें जब संबंधित सरकारी विभाग की नई, तारीख वाली सूचना उपलब्ध हो। केवल पोर्टल खुलने से आवेदन चालू होने की पुष्टि नहीं होती।\n\n🔗 ग्रामीण कौशल प्रशिक्षण का सरकारी पोर्टल खोलें: https://ddugky.gov.in/\n📄 आधिकारिक योजना जानकारी: https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=830&pointvalue=0&status=BySchemeFor\nस्रोत जाँच की तारीख: 2026-12-20\nℹ️ यह जानकारी योजना समझाने के लिए है। इसे नई आवेदन अवधि खुलने की घोषणा न मानें।",
+      "content_key": "scheme:ddu-gky:overview",
+      "content_type": "scheme_explainer",
+      "title": "दीनदयाल उपाध्याय ग्रामीण कौशल्य योजना (DDU-GKY) — योजना की जानकारी",
+      "telegram_text": "📢 दीनदयाल उपाध्याय ग्रामीण कौशल्य योजना (DDU-GKY)\n\nयोजना के बारे में\nCM Helpline के अनुसार ग्रामीण गरीब परिवारों के युवाओं के कौशल प्रशिक्षण और रोजगार से जोड़ने का कार्यक्रम है; आयु और परिवार संबंधी पात्रता शर्तें अलग-अलग श्रेणियों पर निर्भर हैं। सरकारी पोर्टल पर सामान्य लिंक है; बैच की उपलब्धता और प्रवेश की तारीख अलग से जाँचें।\n\nसंबंधित विभाग: पंचायत एवं ग्रामीण विकास विभाग, मध्यप्रदेश शासन / ग्रामीण विकास मंत्रालय, भारत सरकार\n🔗 ग्रामीण कौशल प्रशिक्षण का सरकारी पोर्टल खोलें: https://ddugky.gov.in/\n📄 आधिकारिक योजना जानकारी: https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=830&pointvalue=0&status=BySchemeFor\nस्रोत जाँच की तारीख: 2026-12-20\nℹ️ यह जानकारी योजना समझाने के लिए है। इसे नई आवेदन अवधि खुलने की घोषणा न मानें।",
       "scheme_id": "ddu-gky",
       "scheme_name_hi": "दीनदयाल उपाध्याय ग्रामीण कौशल्य योजना (DDU-GKY)",
       "source_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=830&pointvalue=0&status=BySchemeFor",
       "action_url": "https://ddugky.gov.in/",
       "source_checked_on": "2026-12-20",
-      "delivery_id": "036e67d47685647891e3464d",
+      "delivery_id": "f0127ffb8dc474b2b151f1cf",
       "status": "ready"
     },
     {
-      "content_key": "scheme:indira-gandhi-old-age-pension:window",
-      "content_type": "application_window_guide",
-      "title": "इंदिरा गांधी राष्ट्रीय वृद्धावस्था पेंशन योजना — आवेदन अवधि की जानकारी",
-      "telegram_text": "📅 इंदिरा गांधी राष्ट्रीय वृद्धावस्था पेंशन योजना — आवेदन की तारीख को लेकर जरूरी जानकारी\n\nयह नियमित पेंशन सेवा है, किसी सीमित आवेदन अभियान की तरह तारीख घोषित नहीं होती। पात्रता और मौजूदा पेंशन राशि ताजा आदेश से जाँचें।\n\nआवेदन शुरू होने या अंतिम तारीख के बारे में तभी भरोसा करें जब संबंधित सरकारी विभाग की नई, तारीख वाली सूचना उपलब्ध हो। केवल पोर्टल खुलने से आवेदन चालू होने की पुष्टि नहीं होती।\n\n🔗 पेंशन पोर्टल पर ऑनलाइन सेवा और आवेदन की जानकारी देखें: https://socialsecurity.mp.gov.in/OnlineServices/Default.aspx\n📄 आधिकारिक योजना जानकारी: https://cmhelpline.mp.gov.in/Schmedetail.aspx?Schemeid=356\nस्रोत जाँच की तारीख: 2026-12-20\nℹ️ यह जानकारी योजना समझाने के लिए है। इसे नई आवेदन अवधि खुलने की घोषणा न मानें।",
+      "content_key": "scheme:indira-gandhi-old-age-pension:access",
+      "content_type": "application_route",
+      "title": "इंदिरा गांधी राष्ट्रीय वृद्धावस्था पेंशन योजना — सरकारी प्रक्रिया",
+      "telegram_text": "📝 इंदिरा गांधी राष्ट्रीय वृद्धावस्था पेंशन योजना — जानकारी / सेवा कैसे लें?\n\nसरकारी प्रक्रिया\nआवेदन ग्राम पंचायत/लोक सेवा केंद्र/पदाभिहित अधिकारी के कार्यालय में या आधिकारिक पेंशन पोर्टल पर; आयु और BPL पात्रता की पुष्टि जरूरी\n\nसंबंधित विभाग: सामाजिक न्याय एवं दिव्यांगजन सशक्तिकरण विभाग, मध्यप्रदेश शासन\n\n🔗 पेंशन पोर्टल पर ऑनलाइन सेवा और आवेदन की जानकारी देखें: https://socialsecurity.mp.gov.in/OnlineServices/Default.aspx\n📄 आधिकारिक योजना जानकारी: https://cmhelpline.mp.gov.in/Schmedetail.aspx?Schemeid=356\nस्रोत जाँच की तारीख: 2026-12-20\nℹ️ यह जानकारी योजना समझाने के लिए है। इसे नई आवेदन अवधि खुलने की घोषणा न मानें।",
       "scheme_id": "indira-gandhi-old-age-pension",
       "scheme_name_hi": "इंदिरा गांधी राष्ट्रीय वृद्धावस्था पेंशन योजना",
       "source_url": "https://cmhelpline.mp.gov.in/Schmedetail.aspx?Schemeid=356",
       "action_url": "https://socialsecurity.mp.gov.in/OnlineServices/Default.aspx",
       "source_checked_on": "2026-12-20",
-      "delivery_id": "65b6f9ac1cf738168d8f0304",
+      "delivery_id": "4089f009e6043449b0b9f015",
       "status": "ready"
     },
     {
@@ -62,29 +63,29 @@
       "status": "ready"
     },
     {
-      "content_key": "scheme:kanya-vivah-nikah:window",
-      "content_type": "application_window_guide",
-      "title": "मुख्यमंत्री कन्या विवाह / निकाह योजना — आवेदन अवधि की जानकारी",
-      "telegram_text": "📅 मुख्यमंत्री कन्या विवाह / निकाह योजना — आवेदन की तारीख को लेकर जरूरी जानकारी\n\nआवेदन/कार्यक्रम की तारीख जिला और आयोजन के अनुसार हो सकती है। जिला प्रशासन की ताजा सूचना के बिना किसी तारीख को खुला न बताएं।\n\nआवेदन शुरू होने या अंतिम तारीख के बारे में तभी भरोसा करें जब संबंधित सरकारी विभाग की नई, तारीख वाली सूचना उपलब्ध हो। केवल पोर्टल खुलने से आवेदन चालू होने की पुष्टि नहीं होती।\n\n🔗 योजना की सरकारी जानकारी और विभागीय संपर्क देखें: https://socialjustice.mp.gov.in/\n📄 आधिकारिक योजना जानकारी: https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=373&pointvalue=4&status=BySchemeFor\nस्रोत जाँच की तारीख: 2026-12-20\nℹ️ यह जानकारी योजना समझाने के लिए है। इसे नई आवेदन अवधि खुलने की घोषणा न मानें।",
+      "content_key": "scheme:kanya-vivah-nikah:overview",
+      "content_type": "scheme_explainer",
+      "title": "मुख्यमंत्री कन्या विवाह / निकाह योजना — योजना की जानकारी",
+      "telegram_text": "📢 मुख्यमंत्री कन्या विवाह / निकाह योजना\n\nयोजना के बारे में\nयह सामूहिक विवाह कार्यक्रम से जुड़ी योजना है। सामान्य वेबसाइट लिंक को ऑनलाइन आवेदन फॉर्म बताना गलत होगा; जिले की आयोजन सूचना और आवेदन कार्यालय का पता साथ दें।\n\nसंबंधित विभाग: सामाजिक न्याय एवं दिव्यांगजन सशक्तिकरण विभाग, मध्यप्रदेश शासन\n🔗 योजना की सरकारी जानकारी और विभागीय संपर्क देखें: https://socialjustice.mp.gov.in/\n📄 आधिकारिक योजना जानकारी: https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=373&pointvalue=4&status=BySchemeFor\nस्रोत जाँच की तारीख: 2026-12-20\nℹ️ यह जानकारी योजना समझाने के लिए है। इसे नई आवेदन अवधि खुलने की घोषणा न मानें।",
       "scheme_id": "kanya-vivah-nikah",
       "scheme_name_hi": "मुख्यमंत्री कन्या विवाह / निकाह योजना",
       "source_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=373&pointvalue=4&status=BySchemeFor",
       "action_url": "https://socialjustice.mp.gov.in/",
       "source_checked_on": "2026-12-20",
-      "delivery_id": "96b4cf8556c6a4286948c01c",
+      "delivery_id": "fe009c61cecb240e1923aa88",
       "status": "ready"
     },
     {
-      "content_key": "scheme:ladli-behna:window",
-      "content_type": "application_window_guide",
-      "title": "मुख्यमंत्री लाड़ली बहना योजना — आवेदन अवधि की जानकारी",
-      "telegram_text": "📅 मुख्यमंत्री लाड़ली बहना योजना — आवेदन की तारीख को लेकर जरूरी जानकारी\n\nपोर्टल उपलब्ध है, लेकिन इससे नई आवेदन अवधि खुली होने की पुष्टि नहीं होती। नई तारीख केवल ताजा सरकारी आदेश या सूचना से लिखें।\n\nआवेदन शुरू होने या अंतिम तारीख के बारे में तभी भरोसा करें जब संबंधित सरकारी विभाग की नई, तारीख वाली सूचना उपलब्ध हो। केवल पोर्टल खुलने से आवेदन चालू होने की पुष्टि नहीं होती।\n\n🔗 योजना की सरकारी जानकारी और आवेदन प्रक्रिया देखें: https://cmladlibahna.mp.gov.in/\n📄 आधिकारिक योजना जानकारी: https://cmladlibahna.mp.gov.in/\nस्रोत जाँच की तारीख: 2026-12-20\nℹ️ यह जानकारी योजना समझाने के लिए है। इसे नई आवेदन अवधि खुलने की घोषणा न मानें।",
+      "content_key": "scheme:ladli-behna:access",
+      "content_type": "application_route",
+      "title": "मुख्यमंत्री लाड़ली बहना योजना — सरकारी प्रक्रिया",
+      "telegram_text": "📝 मुख्यमंत्री लाड़ली बहना योजना — जानकारी / सेवा कैसे लें?\n\nसरकारी प्रक्रिया\nग्राम पंचायत / वार्ड कार्यालय / निर्धारित शिविर के माध्यम से आवेदन प्रविष्टि\n\nसंबंधित विभाग: महिला एवं बाल विकास विभाग, मध्यप्रदेश शासन\n\n🔗 योजना की सरकारी जानकारी और आवेदन प्रक्रिया देखें: https://cmladlibahna.mp.gov.in/\n📄 आधिकारिक योजना जानकारी: https://cmladlibahna.mp.gov.in/\nस्रोत जाँच की तारीख: 2026-12-20\nℹ️ यह जानकारी योजना समझाने के लिए है। इसे नई आवेदन अवधि खुलने की घोषणा न मानें।",
       "scheme_id": "ladli-behna",
       "scheme_name_hi": "मुख्यमंत्री लाड़ली बहना योजना",
       "source_url": "https://cmladlibahna.mp.gov.in/",
       "action_url": "https://cmladlibahna.mp.gov.in/",
       "source_checked_on": "2026-12-20",
-      "delivery_id": "f74d663bcb984c83e7bb518a",
+      "delivery_id": "79d85b05d6a53776ab4daad6",
       "status": "ready"
     },
     {
@@ -101,29 +102,29 @@
       "status": "ready"
     },
     {
-      "content_key": "scheme:mpdage-agri-machinery:window",
-      "content_type": "application_window_guide",
-      "title": "ई-कृषि यंत्र अनुदान (MPDAGE) — आवेदन अवधि की जानकारी",
-      "telegram_text": "📅 ई-कृषि यंत्र अनुदान (MPDAGE) — आवेदन की तारीख को लेकर जरूरी जानकारी\n\nहर यंत्र/अनुदान चरण की तारीख अलग हो सकती है। संबंधित वर्ष और यंत्र के लिए ताजा सूचना, आरंभ और अंतिम तारीख जाँचे बिना आवेदन खुला न लिखें।\n\nआवेदन शुरू होने या अंतिम तारीख के बारे में तभी भरोसा करें जब संबंधित सरकारी विभाग की नई, तारीख वाली सूचना उपलब्ध हो। केवल पोर्टल खुलने से आवेदन चालू होने की पुष्टि नहीं होती।\n\n🔗 कृषि यंत्र या सिंचाई उपकरण के लिए आवेदन पोर्टल खोलें: https://dbt.mpdage.mp.gov.in/\n📄 आधिकारिक योजना जानकारी: https://mpdage.mp.gov.in/\nस्रोत जाँच की तारीख: 2026-12-20\nℹ️ यह जानकारी योजना समझाने के लिए है। इसे नई आवेदन अवधि खुलने की घोषणा न मानें।",
+      "content_key": "scheme:mpdage-agri-machinery:overview",
+      "content_type": "scheme_explainer",
+      "title": "ई-कृषि यंत्र अनुदान (MPDAGE) — योजना की जानकारी",
+      "telegram_text": "📢 ई-कृषि यंत्र अनुदान (MPDAGE)\n\nयोजना के बारे में\nविभागीय वेबसाइट पर 2026-27 की सूचनाएँ और DBT पोर्टल का आवेदन प्रवेश उपलब्ध है। DBT पोर्टल पर यंत्रवार पात्रता, भूमि स्वामित्व, पिछली सब्सिडी की समय-सीमा, जरूरी दस्तावेज और खरीद की शर्तें दी गई हैं। आवेदन पोर्टल खुला होना किसी खास यंत्र/लॉटरी की नई आवेदन विंडो का प्रमाण नहीं है।\n\nसंबंधित विभाग: कृषि अभियांत्रिकी संचालनालय, मध्यप्रदेश शासन\n🔗 कृषि यंत्र या सिंचाई उपकरण के लिए आवेदन पोर्टल खोलें: https://dbt.mpdage.mp.gov.in/\n📄 आधिकारिक योजना जानकारी: https://mpdage.mp.gov.in/\nस्रोत जाँच की तारीख: 2026-12-20\nℹ️ यह जानकारी योजना समझाने के लिए है। इसे नई आवेदन अवधि खुलने की घोषणा न मानें।",
       "scheme_id": "mpdage-agri-machinery",
       "scheme_name_hi": "ई-कृषि यंत्र अनुदान (MPDAGE)",
       "source_url": "https://mpdage.mp.gov.in/",
       "action_url": "https://dbt.mpdage.mp.gov.in/",
       "source_checked_on": "2026-12-20",
-      "delivery_id": "0815d84a7822ab0c5a986a28",
+      "delivery_id": "5819b09ae27067a7562b4e4d",
       "status": "ready"
     },
     {
-      "content_key": "scheme:pm-fasal-bima:window",
-      "content_type": "application_window_guide",
-      "title": "प्रधानमंत्री फसल बीमा योजना — आवेदन अवधि की जानकारी",
-      "telegram_text": "📅 प्रधानमंत्री फसल बीमा योजना — आवेदन की तारीख को लेकर जरूरी जानकारी\n\nरबी/खरीफ, फसल, जिला और अधिसूचित अवधि के अनुसार अंतिम तारीख बदलती है। मध्यप्रदेश की ताजा अधिसूचना के बिना कोई तारीख न दें।\n\nआवेदन शुरू होने या अंतिम तारीख के बारे में तभी भरोसा करें जब संबंधित सरकारी विभाग की नई, तारीख वाली सूचना उपलब्ध हो। केवल पोर्टल खुलने से आवेदन चालू होने की पुष्टि नहीं होती।\n\n🔗 फसल बीमा पोर्टल पर नामांकन और आवेदन की स्थिति देखें: https://pmfby.gov.in/landingPage/\n📄 आधिकारिक योजना जानकारी: https://pmfby.gov.in/\nस्रोत जाँच की तारीख: 2026-12-20\nℹ️ यह जानकारी योजना समझाने के लिए है। इसे नई आवेदन अवधि खुलने की घोषणा न मानें।",
+      "content_key": "scheme:pm-fasal-bima:access",
+      "content_type": "application_route",
+      "title": "प्रधानमंत्री फसल बीमा योजना — सरकारी प्रक्रिया",
+      "telegram_text": "📝 प्रधानमंत्री फसल बीमा योजना — जानकारी / सेवा कैसे लें?\n\nसरकारी प्रक्रिया\nफसल, मौसम, राज्य अधिसूचना और बीमा अवधि के अनुसार नामांकन\n\nसंबंधित विभाग: कृषि एवं किसान कल्याण मंत्रालय, भारत सरकार\n\n🔗 फसल बीमा पोर्टल पर नामांकन और आवेदन की स्थिति देखें: https://pmfby.gov.in/landingPage/\n📄 आधिकारिक योजना जानकारी: https://pmfby.gov.in/\nस्रोत जाँच की तारीख: 2026-12-20\nℹ️ यह जानकारी योजना समझाने के लिए है। इसे नई आवेदन अवधि खुलने की घोषणा न मानें।",
       "scheme_id": "pm-fasal-bima",
       "scheme_name_hi": "प्रधानमंत्री फसल बीमा योजना",
       "source_url": "https://pmfby.gov.in/",
       "action_url": "https://pmfby.gov.in/landingPage/",
       "source_checked_on": "2026-12-20",
-      "delivery_id": "4404de1bd0a51f26ac5d84d2",
+      "delivery_id": "1f3d3022fe6483618425bf9d",
       "status": "ready"
     },
     {
@@ -140,5 +141,5 @@
       "status": "ready"
     }
   ],
-  "generated_at": "2026-12-23T19:35:03.192387+05:30"
+  "generated_at": "2026-12-23T19:35:54.766723+05:30"
 }
