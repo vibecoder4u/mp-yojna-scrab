@@ -7,6 +7,7 @@ it deliberately ignores generic dates and dates that have already passed.
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date, datetime, timezone
 import hashlib
 import json
@@ -15,6 +16,7 @@ from pathlib import Path
 import re
 import sys
 import tempfile
+import threading
 from typing import Any
 from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
@@ -249,69 +251,128 @@ def publish_pending(
     token: str = "",
     chat_id: str = "",
     session: Any = requests,
+    max_workers: int = 3,
 ) -> dict[str, int]:
+    """Deliver every alert as its own message, with isolated bounded workers.
+
+    A slow Telegram request occupies only one worker. Other queued alerts can
+    still be delivered. Each item is reserved immediately before its own send
+    and its final result is saved independently.
+    """
     state = load_event_state(state_path)
     if not token or not chat_id:
         pending = sum(1 for row in state["outbox"] if row.get("status") == "pending")
         print(f"Scheme date alerts waiting for Telegram credentials: {pending}")
         return {"sent": 0, "pending": pending, "uncertain": 0}
 
+    state_lock = threading.Lock()
     sent = 0
     uncertain = 0
-    for row in state["outbox"]:
-        status = row.get("status")
-        if status == "reserved":
-            row["status"] = "uncertain"
-            event = state["events"].get(row.get("event_id"), {})
-            event["delivery_status"] = "uncertain"
-            event["delivery_note"] = "Previous run stopped after reserving this send; check the channel before any manual retry."
-            uncertain += 1
-            save_event_state(state, state_path)
-            continue
-        if status != "pending":
-            continue
-        event = state["events"].get(row.get("event_id"))
-        if not event:
-            row["status"] = "blocked"
-            save_event_state(state, state_path)
-            continue
-        row["status"] = "reserved"
-        row["reserved_at"] = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
-        event["delivery_status"] = "reserved"
+
+    # A reservation left by a stopped previous run has an unknown delivery
+    # result. Do not resend it automatically, since that could create a
+    # duplicate message.
+    with state_lock:
+        for row in state["outbox"]:
+            if row.get("status") == "reserved":
+                row["status"] = "uncertain"
+                event = state["events"].get(row.get("event_id"), {})
+                event["delivery_status"] = "uncertain"
+                event["delivery_note"] = (
+                    "Previous run stopped during this send; check the channel before any manual retry."
+                )
+                uncertain += 1
         save_event_state(state, state_path)
+
+    pending_ids = [
+        str(row.get("event_id"))
+        for row in state["outbox"]
+        if row.get("status") == "pending"
+    ]
+
+    def send_one(event_id: str) -> str:
+        with state_lock:
+            row = next(
+                (item for item in state["outbox"] if item.get("event_id") == event_id),
+                None,
+            )
+            event = state["events"].get(event_id)
+            if row is None or row.get("status") != "pending":
+                return "skipped"
+            if not event:
+                row["status"] = "blocked"
+                save_event_state(state, state_path)
+                return "blocked"
+
+            # Reserve only when a worker is ready to send. If the process is
+            # interrupted, alerts not yet picked up remain safely pending.
+            row["status"] = "reserved"
+            row["reserved_at"] = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+            event["delivery_status"] = "reserved"
+            save_event_state(state, state_path)
+            message = format_hindi_alert(dict(event))
+
         try:
             response = session.post(
                 f"https://api.telegram.org/bot{token}/sendMessage",
                 data={
                     "chat_id": chat_id,
-                    "text": format_hindi_alert(event),
+                    "text": message,
                     "disable_web_page_preview": True,
                 },
-                timeout=25,
+                timeout=(8, 25),
             )
             response.raise_for_status()
             payload = response.json()
             if not payload.get("ok"):
                 raise RuntimeError("Telegram returned ok=false")
             result = payload.get("result") or {}
-            row.update({
-                "status": "sent",
-                "sent_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
-                "telegram_message_id": result.get("message_id"),
-            })
-            event["delivery_status"] = "sent"
-            sent += 1
+            delivery_status = "sent"
+            error = ""
+            message_id = result.get("message_id")
         except Exception as exc:
-            row["status"] = "uncertain"
-            row["error"] = str(exc)[:500]
-            event["delivery_status"] = "uncertain"
-            event["delivery_note"] = "Delivery result is uncertain; check the channel before any manual retry."
-            uncertain += 1
-        save_event_state(state, state_path)
-    pending = sum(1 for row in state["outbox"] if row.get("status") == "pending")
-    print(f"Scheme date alert delivery | sent={sent} | pending={pending} | uncertain={uncertain}")
-    return {"sent": sent, "pending": pending, "uncertain": uncertain}
+            delivery_status = "uncertain"
+            error = str(exc)[:500]
+            message_id = None
 
+        with state_lock:
+            row = next(
+                (item for item in state["outbox"] if item.get("event_id") == event_id),
+                None,
+            )
+            event = state["events"].get(event_id, {})
+            if row is not None:
+                row["status"] = delivery_status
+                if delivery_status == "sent":
+                    row["sent_at"] = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+                    row["telegram_message_id"] = message_id
+                else:
+                    row["error"] = error
+            event["delivery_status"] = delivery_status
+            if delivery_status == "uncertain":
+                event["delivery_note"] = (
+                    "Delivery result is uncertain; check the channel before any manual retry."
+                )
+            save_event_state(state, state_path)
+        return delivery_status
+
+    if pending_ids:
+        workers = max(1, min(int(max_workers), 3, len(pending_ids)))
+        with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="telegram-alert") as pool:
+            futures = [pool.submit(send_one, event_id) for event_id in pending_ids]
+            for future in as_completed(futures):
+                status = future.result()
+                if status == "sent":
+                    sent += 1
+                elif status == "uncertain":
+                    uncertain += 1
+
+    pending = sum(1 for row in state["outbox"] if row.get("status") == "pending")
+    print(
+        f"Scheme date alert delivery | sent={sent} | pending={pending} | "
+        f"uncertain={uncertain} | workers={min(max(1, int(max_workers)), 3)}"
+    )
+    return {"sent": sent, "pending": pending, "uncertain": uncertain}
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Publish verified official scheme date alerts")
