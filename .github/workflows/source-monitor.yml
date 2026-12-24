@@ -19,7 +19,7 @@ permissions:
 
 concurrency:
   group: official-source-monitor-v3
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   extract:
