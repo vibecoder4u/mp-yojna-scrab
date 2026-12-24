@@ -146,11 +146,23 @@ The GitHub Actions workflow at .github/workflows/daily-content.yml runs at **20:
 
 ### Enable automatic Telegram delivery
 
-Automatic sending remains disabled by default until the first batches have been reviewed. To enable it:
-1. Add repository Actions secrets TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID. The bot must be a channel administrator with permission to post.
-2. In Settings → Secrets and variables → Actions → Variables, create ENABLE_DAILY_AUTO_PUBLISH with value true.
-3. Run the **Daily 10+ Hindi content batch** workflow manually and inspect the batch and action summary.
+The daily workflow publishes its eligible batch automatically when both repository Actions secrets are present:
+1. Add TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID under Settings → Secrets and variables → Actions.
+2. Add the bot as a channel administrator with permission to post.
+3. Run the **Daily 10+ Hindi content batch** workflow manually once and inspect its summary.
 
-Without that variable and both secrets, GitHub Actions prepares and saves drafts but does not send them. Never add bot credentials to code or JSON files.
+No ENABLE_DAILY_AUTO_PUBLISH variable is required. Never add bot credentials to code or JSON files.
 
-**What the minimum guarantees:** the planner prepares at least 10 distinct, eligible posts when the source-checked registry provides at least 10 valid scheme topics. The current registry has 13 schemes and the daily content engine can rotate among up to three distinct editorial variants per scheme (up to 39 scheme variants before adding new notices). That is a rotating evergreen library, not 10 new government announcements per day. Actually publishing 10 requires Telegram credentials plus the auto-publish variable, and daily verification coverage must remain current. If sources go stale or too few valid topics remain, the system reports the shortfall honestly instead of publishing invented information.
+**Important distinction:** the 10+ daily batch is a rotating library of scheme explainers and access guides. It is not 10 new government announcements every day. Newly detected official dates and PM-KISAN instalment events are handled by the separate alert monitor.
+
+
+## Automatic official date and PM-KISAN instalment alerts
+
+The Official scheme source extractor workflow now runs the dedicated PM-KISAN instalment monitor as well as the general source crawler, twice daily at **08:17 and 18:17 India time**.
+
+- **PM-KISAN:** reads the official PM-KISAN portal and official PIB RSS/article sources. It only recognises an explicit instalment number alongside an announcement/release statement. An upcoming announcement and a later release are separate alerts; a portal publication date is not treated as a payment date. The committed baseline is the 24th instalment, so the monitor waits for a later explicit official event.
+- **Application dates:** scheme_event_alerts.py detects an application opening date, last date, or deadline extension only when an explicit date appears with application/registration action wording in the same sentence on a changed/new official notice. It ignores generic dates, past dates, discovery feeds, OCR-only text and third-party reader fallback results. It sends the actual date and official notice link rather than a generic “page changed” message.
+- **Duplicate protection:** date alerts are deduplicated by scheme, event type and date across mirrored government pages. Telegram sends are reserved before the network request. Failed/ambiguous sends are marked uncertain and are not automatically retried; check the channel before any manual resend.
+- **Credentials:** both alert monitors use the same TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID Actions secrets as the daily batch. Without them, pending alerts remain in their persistent JSON outboxes.
+
+A successful scan is not proof that every government page was reachable. The workflow records source errors and partial scans; JavaScript-only portals, blocked hosts, unlinked PDF notices and site redesigns can still prevent detection. Check the Official scheme source extractor Actions logs and data/source_monitor_state.json for failed or stale sources. The date monitor deliberately prefers a missed alert over publishing an unverified or inferred date.
