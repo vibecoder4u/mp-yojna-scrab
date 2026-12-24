@@ -174,26 +174,39 @@ def _make_scheme_variants(scheme: dict[str, Any], day: date) -> list[dict[str, A
 
 def _approved_notice_items(source_queue: dict[str, Any], day: date) -> list[dict[str, Any]]:
     approved: list[dict[str, Any]] = []
+    seen_candidates: set[str] = set()
+    seen_messages: set[str] = set()
     for candidate in source_queue.get("items", []):
         if not isinstance(candidate, dict) or candidate.get("daily_publish_approved") is not True:
             continue
         candidate_id = str(candidate.get("candidate_id") or "").strip()
         source = str(candidate.get("source_url") or "").strip()
         message = str(candidate.get("draft_telegram_hi") or "").strip()
-        if not candidate_id or not _official_https(source) or source not in message:
+        if not candidate_id or candidate_id in seen_candidates or not _official_https(source) or source not in message:
             continue
-        if not message or len(message) > TELEGRAM_MAX_CHARS:
+        if len(message) < 40 or len(message) > TELEGRAM_MAX_CHARS:
+            continue
+        # Require meaningful Hindi copy; a URL-only or English-only item must
+        # never help the daily minimum appear complete.
+        devanagari_letters = sum(1 for char in message if "\u0900" <= char <= "\u097f" and char.isalpha())
+        if devanagari_letters < 5:
             continue
         checked = str(candidate.get("editorially_checked_on") or "")
         try:
             checked_date = date.fromisoformat(checked)
         except ValueError:
             continue
-        if checked_date > day or (day - checked_date).days > MAX_SOURCE_AGE_DAYS:
+        if checked_date.isoformat() != checked or checked_date > day or (day - checked_date).days > MAX_SOURCE_AGE_DAYS:
             continue
         action = str(candidate.get("action_url") or candidate.get("beneficiary_status_url") or "").strip()
         if action and (not _official_https(action) or action not in message):
             continue
+        normalized_message = " ".join(message.lower().split())
+        message_fingerprint = hashlib.sha256(normalized_message.encode("utf-8")).hexdigest()
+        if message_fingerprint in seen_messages:
+            continue
+        seen_candidates.add(candidate_id)
+        seen_messages.add(message_fingerprint)
         approved.append({
             "content_key": f"notice:{candidate_id}",
             "content_type": "official_notice",
@@ -313,6 +326,14 @@ def build_daily_batch(
         "shortfall": max(0, min_posts - count_ready_or_sent),
         "fresh_approved_notices": len(approved_notices),
         "evergreen_posts": sum(1 for item in items if item.get("content_type") != "official_notice"),
+        "content_pool_size": len(pool),
+        "unique_scheme_topics": len({item["scheme_id"] for item in pool}),
+        "rotation_days_at_minimum": len(pool) // min_posts,
+        "published_posts": sum(1 for item in items if item.get("status") == "sent"),
+        "ready_posts": sum(1 for item in items if item.get("status") == "ready"),
+        "failed_posts": 0,
+        "blocked_posts": 0,
+        "minimum_published_met": False,
         "items": items,
         "generated_at": datetime.now(LOCAL_TZ).isoformat(),
     }
@@ -334,13 +355,43 @@ def build_from_files(
         _write_json(state_path, state)
     day = _current_day(batch_date)
     existing_batch = _read_json(queue_path, {})
-    # A same-day rerun must not replace the already selected batch or reset
-    # delivery statuses. Scheduled generation runs once after the source scan.
+    # A same-day rerun preserves already-selected posts and delivery statuses,
+    # but merges in newly editor-approved notices discovered later that day.
     if (
         isinstance(existing_batch, dict)
         and existing_batch.get("batch_date") == day.isoformat()
         and existing_batch.get("planner_version") == PLANNER_VERSION
     ):
+        existing_items = existing_batch.get("items", [])
+        existing_keys = {
+            str(item.get("content_key") or "")
+            for item in existing_items if isinstance(item, dict)
+        }
+        refreshed = build_daily_batch(
+            registry, source_queue, state, batch_date=day, min_posts=min_posts
+        )
+        additions = [
+            item for item in refreshed.get("items", [])
+            if item.get("content_type") == "official_notice"
+            and item.get("content_key") not in existing_keys
+        ]
+        if additions:
+            existing_batch["items"].extend(additions)
+            existing_batch["fresh_approved_notices"] = len({
+                item.get("content_key") for item in existing_batch["items"]
+                if item.get("content_type") == "official_notice"
+            })
+            existing_batch["prepared_posts"] = sum(
+                1 for item in existing_batch["items"] if item.get("status") != "blocked"
+            )
+            existing_batch["minimum_met"] = existing_batch["prepared_posts"] >= int(existing_batch.get("minimum_posts") or min_posts)
+            existing_batch["shortfall"] = max(
+                0, int(existing_batch.get("minimum_posts") or min_posts) - existing_batch["prepared_posts"]
+            )
+            existing_batch["ready_posts"] = sum(1 for item in existing_batch["items"] if item.get("status") == "ready")
+            existing_batch["published_posts"] = sum(1 for item in existing_batch["items"] if item.get("status") == "sent")
+            existing_batch["failed_posts"] = sum(1 for item in existing_batch["items"] if item.get("status") == "failed")
+            _write_json(queue_path, existing_batch)
         return existing_batch
     batch = build_daily_batch(
         registry, source_queue, state, batch_date=day, min_posts=min_posts
@@ -357,11 +408,14 @@ def publish_daily_batch(
     chat_id: str | None = None,
     session: Any = requests,
     sleep_seconds: float = 1.0,
+    max_posts: int | None = None,
 ) -> dict[str, Any]:
     token = token or os.getenv("TELEGRAM_BOT_TOKEN")
     chat_id = chat_id or os.getenv("TELEGRAM_CHAT_ID")
     if not token or not chat_id:
         return {"published": 0, "skipped": 0, "reason": "Telegram credentials are not configured."}
+    if max_posts is not None and max_posts < 1:
+        raise ValueError("max_posts must be at least 1")
     batch = _read_json(queue_path, {})
     state = _read_json(state_path, {"content_last_used": {}, "delivered_ids": []})
     if not isinstance(batch, dict) or not isinstance(batch.get("items"), list):
@@ -371,6 +425,8 @@ def publish_daily_batch(
     sent = 0
     skipped = 0
     for item in batch["items"]:
+        if max_posts is not None and sent >= max_posts:
+            break
         delivery_id = str(item.get("delivery_id") or "")
         if not delivery_id or delivery_id in delivered or item.get("status") in {"sent", "pending", "delivery_uncertain"}:
             skipped += 1
@@ -422,7 +478,27 @@ def publish_daily_batch(
         sent += 1
         if sleep_seconds:
             time.sleep(sleep_seconds)
-    return {"published": sent, "skipped": skipped, "batch_date": batch.get("batch_date")}
+    statuses = [str(item.get("status") or "") for item in batch["items"]]
+    batch["prepared_posts"] = sum(1 for status in statuses if status != "blocked")
+    batch["published_posts"] = statuses.count("sent")
+    batch["ready_posts"] = statuses.count("ready")
+    batch["failed_posts"] = statuses.count("failed")
+    batch["blocked_posts"] = statuses.count("blocked")
+    minimum = int(batch.get("minimum_posts") or DEFAULT_MIN_POSTS)
+    batch["minimum_met"] = batch["prepared_posts"] >= minimum
+    batch["minimum_published_met"] = batch["published_posts"] >= minimum
+    batch["shortfall"] = max(0, minimum - batch["prepared_posts"])
+    batch["delivery_shortfall"] = max(0, minimum - batch["published_posts"])
+    batch["last_publish_checked_at"] = datetime.now(LOCAL_TZ).isoformat()
+    _write_json(queue_path, batch)
+    return {
+        "published": sent,
+        "skipped": skipped,
+        "batch_date": batch.get("batch_date"),
+        "published_total": batch["published_posts"],
+        "ready_remaining": batch["ready_posts"],
+        "minimum_published_met": batch["minimum_published_met"],
+    }
 
 
 def main() -> int:
@@ -430,6 +506,7 @@ def main() -> int:
     parser.add_argument("command", choices=("build", "publish", "build-and-publish"))
     parser.add_argument("--date", dest="batch_date", help="Batch date in Asia/Kolkata, YYYY-MM-DD.")
     parser.add_argument("--min-posts", type=int, default=int(os.getenv("DAILY_MIN_POSTS", DEFAULT_MIN_POSTS)))
+    parser.add_argument("--max-posts", type=int, help="Maximum posts to send in this run; omit to send all ready items.")
     args = parser.parse_args()
     if args.command in {"build", "build-and-publish"}:
         batch = build_from_files(batch_date=args.batch_date, min_posts=args.min_posts)
@@ -439,11 +516,14 @@ def main() -> int:
             "prepared_posts": batch["prepared_posts"],
             "minimum_met": batch["minimum_met"],
             "fresh_approved_notices": batch["fresh_approved_notices"],
+            "content_pool_size": batch.get("content_pool_size", 0),
+            "rotation_days_at_minimum": batch.get("rotation_days_at_minimum", 0),
+            "shortfall": batch.get("shortfall", 0),
         }, ensure_ascii=False))
         if not batch["minimum_met"]:
             print(f"Daily target short by {batch['shortfall']} verified posts.", file=sys.stderr)
     if args.command in {"publish", "build-and-publish"}:
-        result = publish_daily_batch()
+        result = publish_daily_batch(max_posts=args.max_posts)
         print(json.dumps(result, ensure_ascii=False))
     return 0
 
