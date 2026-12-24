@@ -1,0 +1,72 @@
+name: PM-KISAN independent instalment monitor
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "pmkisan_instalment_monitor.py"
+      - ".github/workflows/pmkisan-monitor.yml"
+  schedule:
+    # Run independently of the wider source crawler at 08:17 and 18:17 IST.
+    - cron: "47 2,12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pmkisan-monitor-v1
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install monitor dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Scan official PM-KISAN sources, send alerts, and persist state
+        shell: bash
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          set +e
+          python pmkisan_instalment_monitor.py
+          monitor_status=$?
+          set -e
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f data/pmkisan_monitor_state.json
+          if git diff --cached --quiet; then
+            echo "No PM-KISAN monitoring state changes."
+            exit "$monitor_status"
+          fi
+
+          git commit -m "Persist PM-KISAN monitor and delivery state"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            if ! git rebase origin/main; then
+              git rebase --abort || true
+              echo "Could not rebase PM-KISAN state."
+              exit 1
+            fi
+            if git push origin HEAD:main; then
+              echo "PM-KISAN monitoring and delivery state persisted."
+              exit "$monitor_status"
+            fi
+            sleep 2
+          done
+
+          echo "Could not persist PM-KISAN state after three attempts."
+          exit 1
