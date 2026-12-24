@@ -18,10 +18,10 @@
       "title": "24th Instalment of PM-KISAN"
     }
   },
-  "last_checked_at": "2026-12-24T14:30:55+00:00",
+  "last_checked_at": "2026-12-24T14:32:52+00:00",
   "last_sources": [
     "https://www.pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3",
-    "WARNING: PM-KISAN portal: PM-KISAN portal at https://www.pmkisan.gov.in/: HTTPSConnectionPool(host='www.pmkisan.gov.in', port=443): Max retries exceeded with url: / (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)'))) | PM-KISAN portal at https://pmkisan.gov.in/: HTTPSConnectionPool(host='pmkisan.gov.in', port=443): Max retries exceeded with url: / (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)')))"
+    "WARNING: PM-KISAN portal: PM-KISAN portal at https://www.pmkisan.gov.in/: HTTPSConnectionPool(host='www.pmkisan.gov.in', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.pmkisan.gov.in', port=443) at 0x7fb905436750>, 'Connection to www.pmkisan.gov.in timed out. (connect timeout=25)')) | PM-KISAN portal at https://pmkisan.gov.in/: HTTPSConnectionPool(host='pmkisan.gov.in', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='pmkisan.gov.in', port=443) at 0x7fb9041c1370>, 'Connection to pmkisan.gov.in timed out. (connect timeout=25)'))"
   ],
   "latest_confirmed_instalment": 24,
   "outbox": [],
