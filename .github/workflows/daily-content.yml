@@ -10,6 +10,7 @@ on:
     paths:
       - "daily_content_engine.py"
       - "data/official_sources.json"
+      - "data/source_review_queue.json"
       - ".github/workflows/daily-content.yml"
 
 permissions:
@@ -41,13 +42,43 @@ jobs:
           ENABLE_DAILY_AUTO_PUBLISH: ${{ vars.ENABLE_DAILY_AUTO_PUBLISH }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        shell: bash
         run: |
+          set -e
           python daily_content_engine.py build --min-posts 10
           if [ "$ENABLE_DAILY_AUTO_PUBLISH" = "true" ] && [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
             python daily_content_engine.py publish
           else
             echo "Automatic sending is disabled or Telegram credentials are missing; drafts remain in the daily queue."
           fi
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+          batch = json.loads(Path("data/daily_content_queue.json").read_text(encoding="utf-8"))
+          minimum = int(batch.get("minimum_posts", 10))
+          items = batch.get("items", [])
+          ready = sum(1 for item in items if item.get("status") == "ready")
+          sent = sum(1 for item in items if item.get("status") == "sent")
+          failed = sum(1 for item in items if item.get("status") == "failed")
+          blocked = sum(1 for item in items if item.get("status") == "blocked")
+          print(f"## Daily MP Yojana content — {batch.get('batch_date', 'unknown date')}")
+          print(f"- Minimum target: **{minimum}**")
+          print(f"- Prepared and eligible: **{batch.get('prepared_posts', len(items))}**")
+          print(f"- Published: **{sent}**")
+          print(f"- Ready to publish: **{ready}**")
+          print(f"- Failed / blocked: **{failed} / {blocked}**")
+          print(f"- Fresh approved notices: **{batch.get('fresh_approved_notices', 0)}**")
+          print(f"- Evergreen scheme posts: **{batch.get('evergreen_posts', 0)}**")
+          print(f"- Available editorial variants: **{batch.get('content_pool_size', 0)}**")
+          print(f"- Rotation at the minimum target: **{batch.get('rotation_days_at_minimum', 0)} days**")
+          print(f"- Prepared minimum met: **{'yes' if batch.get('minimum_met') else 'no'}**")
+          print(f"- Published minimum met: **{'yes' if sent >= minimum else 'no'}**")
+          if len(items) < minimum:
+              print(f"\n**Shortfall:** {minimum - len(items)} verified posts. No unverified filler was created.")
+          print("\n### Batch items")
+          for item in items:
+              print(f"- [{item.get('status', 'unknown')}] {item.get('title', 'Scheme update')}")
+          PY
 
       - name: Persist daily queue and rotation history safely
         shell: bash
