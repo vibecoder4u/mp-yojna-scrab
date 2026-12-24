@@ -54,8 +54,8 @@ DEADLINE_RE = re.compile(
     re.I,
 )
 OPEN_RE = re.compile(
-    r"\b(?:applications?\s+(?:are\s+)?open|application\s+(?:window|process)\s+(?:is\s+)?open|"
-    r"registration\s+(?:is\s+)?open|applications?\s+(?:start|started|begin|begins)|"
+    r"\b(?:applications?\s+(?:are\s+)?open|application\s+(?:window|process)\s+(?:is\s+)?(?:open|start(?:s|ed)?|begin(?:s|ning)?)|"
+    r"applications?\s+(?:will\s+)?(?:start|started|begin|begins|open)|registration\s+(?:is\s+)?open|"
     r"registration\s+(?:starts|started|begins)|apply\s+from|inviting\s+applications?)\b|"
     r"आवेदन.{0,35}(?:शुरू|प्रारंभ|खुला|खुले|आमंत्रित|स्वीकार)|"
     r"पंजीयन.{0,35}(?:शुरू|प्रारंभ|खुला|खुले)|"
