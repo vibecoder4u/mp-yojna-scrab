@@ -227,7 +227,7 @@ def detect_instalment_events(
 
 def parse_feed(xml_text: str) -> list[dict[str, str]]:
     """Parse RSS 2.0 or Atom feeds, tolerating common UTF-8 BOM decoding."""
-    cleaned = (xml_text or "").lstrip("\\ufeff").strip()
+    cleaned = (xml_text or "").lstrip("\ufeff").strip()
     if cleaned.startswith("ï»¿"):
         cleaned = cleaned[3:].lstrip()
     root = ET.fromstring(cleaned)
