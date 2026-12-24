@@ -142,7 +142,7 @@ def detect_scheme_date_events(
                 continue
             left = normalized[max(0, match.start() - 110):match.start()]
             right = normalized[match.end():min(len(normalized), match.end() + 90)]
-            context = f"{title_text} {left} {right} {normalized}"
+            context = f"{left} {right} {normalized}"
             if not APPLICATION_RE.search(context):
                 continue
             if EXTENSION_RE.search(context) and (DEADLINE_RE.search(context) or "अंतिम" in context.lower()):
@@ -227,7 +227,6 @@ def queue_detected_events(
             str(event.get("scheme_id") or ""),
             str(event.get("event_type") or ""),
             str(event.get("event_date") or ""),
-            str(event.get("source_url") or ""),
         ))
         event_id = hashlib.sha256(raw_key.encode("utf-8")).hexdigest()[:24]
         if event_id in state["events"]:
