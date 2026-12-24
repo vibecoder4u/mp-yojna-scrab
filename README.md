@@ -5,7 +5,7 @@ A Hindi-first, API-free MVP for collecting Madhya Pradesh and central-government
 ## Safety model
 - Scheme facts are stored separately from presentation text.
 - Unknown facts stay blank; the app never invents benefits, eligibility, documents, or deadlines.
-- A scheme must have an official source URL and a human approval before Telegram publishing.
+- General scheme posts require an official source URL and human approval; separate automatic alerts are limited to explicit, dated official application notices and PM-KISAN instalment events.
 - A deadline is shown only when an exact date is entered and verified.
 - WhatsApp output is copy-ready; this MVP does not send WhatsApp messages.
 
