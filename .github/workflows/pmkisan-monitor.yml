@@ -26,6 +26,11 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Refresh to the latest persisted monitor state
+        run: |
+          git fetch origin main
+          git reset --hard origin/main
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
