@@ -12,11 +12,11 @@
   "content_pool_size": 39,
   "unique_scheme_topics": 13,
   "rotation_days_at_minimum": 3,
-  "published_posts": 0,
-  "ready_posts": 10,
+  "published_posts": 10,
+  "ready_posts": 0,
   "failed_posts": 0,
   "blocked_posts": 0,
-  "minimum_published_met": false,
+  "minimum_published_met": true,
   "items": [
     {
       "content_key": "scheme:ddu-gky:access",
@@ -29,7 +29,9 @@
       "action_url": "https://ddugky.gov.in/",
       "source_checked_on": "2026-12-20",
       "delivery_id": "ce2e703383286b777fe4552e",
-      "status": "ready"
+      "status": "sent",
+      "message_id": "4",
+      "published_at": "2026-12-24T19:24:33.322779+05:30"
     },
     {
       "content_key": "scheme:indira-gandhi-old-age-pension:window",
@@ -42,7 +44,9 @@
       "action_url": "https://socialsecurity.mp.gov.in/OnlineServices/Default.aspx",
       "source_checked_on": "2026-12-20",
       "delivery_id": "27390c3fd2fd3c02a87e3e08",
-      "status": "ready"
+      "status": "sent",
+      "message_id": "5",
+      "published_at": "2026-12-24T19:24:35.252826+05:30"
     },
     {
       "content_key": "scheme:jal-jeevan-mission-mp:overview",
@@ -55,7 +59,9 @@
       "action_url": "https://mpjalnigam.mp.gov.in/",
       "source_checked_on": "2026-12-20",
       "delivery_id": "0eb0a4cdd8344d648757c31b",
-      "status": "ready"
+      "status": "sent",
+      "message_id": "6",
+      "published_at": "2026-12-24T19:24:37.002315+05:30"
     },
     {
       "content_key": "scheme:kanya-vivah-nikah:access",
@@ -68,7 +74,9 @@
       "action_url": "https://socialjustice.mp.gov.in/",
       "source_checked_on": "2026-12-20",
       "delivery_id": "50094ca0569acd96da1b8534",
-      "status": "ready"
+      "status": "sent",
+      "message_id": "7",
+      "published_at": "2026-12-24T19:24:38.706284+05:30"
     },
     {
       "content_key": "scheme:ladli-behna:window",
@@ -81,7 +89,9 @@
       "action_url": "https://cmladlibahna.mp.gov.in/",
       "source_checked_on": "2026-12-20",
       "delivery_id": "a9e4ea1a958786efdbffd093",
-      "status": "ready"
+      "status": "sent",
+      "message_id": "8",
+      "published_at": "2026-12-24T19:24:41.690593+05:30"
     },
     {
       "content_key": "scheme:ladli-laxmi:overview",
@@ -94,7 +104,9 @@
       "action_url": "https://ladlilaxmi.mp.gov.in/Application/Public/Rules.aspx",
       "source_checked_on": "2026-12-20",
       "delivery_id": "20d7c7ce6ac743e345688132",
-      "status": "ready"
+      "status": "sent",
+      "message_id": "9",
+      "published_at": "2026-12-24T19:24:43.892382+05:30"
     },
     {
       "content_key": "scheme:mpdage-agri-machinery:access",
@@ -107,7 +119,9 @@
       "action_url": "https://dbt.mpdage.mp.gov.in/",
       "source_checked_on": "2026-12-20",
       "delivery_id": "1185afc66a5944d4eca7d257",
-      "status": "ready"
+      "status": "sent",
+      "message_id": "10",
+      "published_at": "2026-12-24T19:24:45.743870+05:30"
     },
     {
       "content_key": "scheme:pm-fasal-bima:window",
@@ -120,7 +134,9 @@
       "action_url": "https://pmfby.gov.in/landingPage/",
       "source_checked_on": "2026-12-20",
       "delivery_id": "589445473eb2250ffc38885f",
-      "status": "ready"
+      "status": "sent",
+      "message_id": "11",
+      "published_at": "2026-12-24T19:24:48.050172+05:30"
     },
     {
       "content_key": "scheme:pm-kisan:overview",
@@ -133,7 +149,9 @@
       "action_url": "https://pmkisan.gov.in/beneficiarystatus_new.aspx",
       "source_checked_on": "2026-12-20",
       "delivery_id": "b4b17cb4d1c0e3d767a28aaf",
-      "status": "ready"
+      "status": "sent",
+      "message_id": "12",
+      "published_at": "2026-12-24T19:24:49.730197+05:30"
     },
     {
       "content_key": "scheme:pmay-gramin:access",
@@ -146,8 +164,12 @@
       "action_url": "https://pmayg.nic.in/",
       "source_checked_on": "2026-12-20",
       "delivery_id": "b4fe7ae6274c7fe417522a51",
-      "status": "ready"
+      "status": "sent",
+      "message_id": "13",
+      "published_at": "2026-12-24T19:24:52.050578+05:30"
     }
   ],
-  "generated_at": "2026-12-24T08:30:25.306607+05:30"
+  "generated_at": "2026-12-24T08:30:25.306607+05:30",
+  "delivery_shortfall": 0,
+  "last_publish_checked_at": "2026-12-24T19:24:53.051503+05:30"
 }
