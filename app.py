@@ -629,8 +629,8 @@ async function loadDailyContent(){
   let r=await fetch('/api/daily-content'),j=await r.json();
   if(!r.ok) throw new Error(j.detail||'दैनिक पोस्ट लोड नहीं हुए');
   if(!j.available){box.textContent='अभी दैनिक बैच नहीं बना है। GitHub Actions में Daily 10+ Hindi content batch चलाएँ।';return}
-  let status=j.minimum_met?'न्यूनतम लक्ष्य पूरा':'लक्ष्य से '+Math.max(0,j.minimum_posts-j.prepared_posts)+' पोस्ट कम';
-  let html='<p><b>बैच की तारीख:</b> '+esc(j.batch_date)+' ('+esc(j.timezone)+')<br><b>तैयार पोस्ट:</b> '+esc(j.prepared_posts)+' / न्यूनतम '+esc(j.minimum_posts)+' · <b>स्थिति:</b> '+esc(status)+'<br><b>मंजूर नए नोटिस:</b> '+esc(j.fresh_approved_notices||0)+' · <b>योजना-आधारित पोस्ट:</b> '+esc(j.evergreen_posts||0)+'</p>';
+  let status=j.minimum_published_met?'आज के कम-से-कम '+j.minimum_posts+' पोस्ट प्रकाशित हो चुके हैं':j.minimum_met?'पोस्ट तैयार हैं; प्रकाशित '+(j.published_posts||0)+' / '+j.minimum_posts:'लक्ष्य से '+Math.max(0,j.minimum_posts-j.prepared_posts)+' पोस्ट कम';
+  let html='<p><b>बैच की तारीख:</b> '+esc(j.batch_date)+' ('+esc(j.timezone)+')<br><b>तैयार/योग्य पोस्ट:</b> '+esc(j.prepared_posts)+' / न्यूनतम '+esc(j.minimum_posts)+'<br><b>प्रकाशित:</b> '+esc(j.published_posts||0)+' · <b>बाकी तैयार:</b> '+esc(j.ready_posts||0)+' · <b>विफल:</b> '+esc(j.failed_posts||0)+'<br><b>स्थिति:</b> '+esc(status)+'<br><b>मंजूर नए नोटिस:</b> '+esc(j.fresh_approved_notices||0)+' · <b>योजना-आधारित पोस्ट:</b> '+esc(j.evergreen_posts||0)+'<br><b>उपलब्ध अलग पोस्ट प्रारूप:</b> '+esc(j.content_pool_size||0)+' · <b>न्यूनतम लक्ष्य के हिसाब से रोटेशन:</b> '+esc(j.rotation_days_at_minimum||0)+' दिन</p>';
   html+=(j.items||[]).map(x=>{
    let id=esc(x.delivery_id||'');
    return '<div class="item"><b>'+esc(x.title||x.scheme_name_hi||'योजना अपडेट')+'</b> <span class="status">'+esc(x.status||'ready')+'</span><p class="muted">'+esc(x.content_type||'')+' · स्रोत जाँच: '+esc(x.source_checked_on||'')+'<br><a href="'+esc(x.source_url||'#')+'" target="_blank" rel="noopener">आधिकारिक स्रोत खोलें</a></p><details><summary>हिंदी पोस्ट देखें</summary><pre id="daily-post-'+id+'">'+esc(x.telegram_text||'')+'</pre><button class="secondary" onclick="copyText(\'daily-post-'+id+'\')">पोस्ट कॉपी करें</button></details></div>';
@@ -677,9 +677,20 @@ async function loadSources(){
    let actionUrl=x.beneficiary_status_url||x.action_url||'', actionLabel=x.beneficiary_status_label_hi||x.action_label_hi||'सरकारी सेवा खोलें';
    let links='<a href="'+esc(x.source_url)+'" target="_blank" rel="noopener">मूल सरकारी सूचना खोलें</a>';
    if(actionUrl) links+=' · <a href="'+esc(actionUrl)+'" target="_blank" rel="noopener">'+esc(actionLabel)+'</a>';
-   return '<div class="item"><b>'+esc(x.scheme_name_hi||x.scheme_id)+'</b> <span class="status">'+esc(state)+'</span><br><b>'+esc(x.title||'नई सरकारी सूचना')+'</b><p class="muted">'+esc(warning)+'<br>'+links+'</p><details><summary>निकाले गए संकेत और मूल अंश देखें</summary><p>'+signals.join('<br>')+'</p>'+evidence+'</details><textarea id="source-draft-'+id+'" style="min-height:150px">'+draft+'</textarea><label><input id="source-confirm-'+id+'" type="checkbox" style="width:auto"> मैंने मूल सरकारी सूचना और सरकारी सेवा लिंक खोलकर तथ्य जाँच लिए हैं।</label><button onclick="publishSourceCandidate(\''+id+'\')">जाँचा हुआ अपडेट Telegram पर भेजें</button></div>';
+   let dailyState=x.daily_publish_approved?'दैनिक बैच के लिए मंजूर':'दैनिक बैच के लिए जाँच बाकी';
+   return '<div class="item"><b>'+esc(x.scheme_name_hi||x.scheme_id)+'</b> <span class="status">'+esc(state)+'</span> <span class="status">'+esc(dailyState)+'</span><br><b>'+esc(x.title||'नई सरकारी सूचना')+'</b><p class="muted">'+esc(warning)+'<br>'+links+'</p><details><summary>निकाले गए संकेत और मूल अंश देखें</summary><p>'+signals.join('<br>')+'</p>'+evidence+'</details><textarea id="source-draft-'+id+'" style="min-height:150px">'+draft+'</textarea><label><input id="source-confirm-'+id+'" type="checkbox" style="width:auto"> मैंने मूल सरकारी सूचना, पोस्ट के तथ्य और सरकारी सेवा लिंक जाँच लिए हैं।</label><button class="secondary" onclick="approveSourceForDaily(\''+id+'\')">जाँची हुई पोस्ट को दैनिक बैच में मंजूर करें</button><button onclick="publishSourceCandidate(\''+id+'\')">जाँचा हुआ अपडेट अभी Telegram पर भेजें</button></div>';
   }).join(''):'अभी कोई नया बदला हुआ स्रोत नहीं मिला।';
  }catch(e){box.textContent='स्रोत अपडेट लोड नहीं हुए: '+e.message}
+}
+async function approveSourceForDaily(id){
+ let confirmBox=document.getElementById('source-confirm-'+id);
+ if(!confirmBox||!confirmBox.checked){alert('पहले मूल सरकारी सूचना और पोस्ट के तथ्य जाँचें।');return}
+ let textValue=document.getElementById('source-draft-'+id).value.trim();
+ let checkedOn=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
+ let r=await fetch('/api/source-candidates/'+id+'/daily-approval',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({telegram_text:textValue,editorially_checked_on:checkedOn,confirmed_official_source:true})});
+ let j=await r.json();
+ alert(r.ok?'दैनिक बैच के लिए मंजूर। अगली बैच-जाँच में शामिल होगा।':(j.detail||'मंजूरी नहीं हुई'));
+ if(r.ok){loadSources();loadDailyContent();}
 }
 async function publishSourceCandidate(id){
  let confirmBox=document.getElementById('source-confirm-'+id);
