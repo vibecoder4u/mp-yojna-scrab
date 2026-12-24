@@ -5,7 +5,8 @@ import json
 import hashlib
 import sqlite3
 from contextlib import contextmanager
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timezone, timedelta
+from zoneinfo import ZoneInfo
 from pathlib import Path
 from html import escape
 
@@ -102,6 +103,12 @@ class SourceCandidatePublishIn(BaseModel):
     confirmed_official_source: bool = False
 
 
+class DailyNoticeApprovalIn(BaseModel):
+    telegram_text: str = Field(min_length=40, max_length=3900)
+    editorially_checked_on: str = Field(min_length=10, max_length=10)
+    confirmed_official_source: bool = False
+
+
 class SchemeIn(BaseModel):
     name: str = Field(min_length=2, max_length=180)
     department: str = ""
@@ -192,6 +199,79 @@ def list_source_candidates():
     return result
 
 
+@app.post("/api/source-candidates/{candidate_id}/daily-approval")
+def approve_source_candidate_for_daily(candidate_id: str, payload: DailyNoticeApprovalIn):
+    """Mark a reviewed official notice as eligible for the daily 10+ content batch."""
+    if not payload.confirmed_official_source:
+        raise HTTPException(409, "पहले मूल सरकारी सूचना और पोस्ट के सभी तथ्यों की जाँच करें।")
+
+    try:
+        checked_date = date.fromisoformat(payload.editorially_checked_on)
+    except ValueError as exc:
+        raise HTTPException(422, "editorially_checked_on must use YYYY-MM-DD") from exc
+    if checked_date.isoformat() != payload.editorially_checked_on:
+        raise HTTPException(422, "editorially_checked_on must use YYYY-MM-DD")
+    today = datetime.now(ZoneInfo("Asia/Kolkata")).date()
+    if checked_date > today:
+        raise HTTPException(422, "संपादकीय जाँच की तारीख भविष्य में नहीं हो सकती।")
+    if (today - checked_date).days > 30:
+        raise HTTPException(422, "दैनिक बैच में शामिल करने से पहले मूल सूचना की दोबारा जाँच करें।")
+
+    if not SOURCE_QUEUE_PATH.exists():
+        raise HTTPException(404, "Source review queue does not exist. Run source_extractor.py scan first.")
+    try:
+        queue = json.loads(SOURCE_QUEUE_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise HTTPException(500, f"Cannot read source review queue: {exc}") from exc
+    items = queue.get("items", []) if isinstance(queue, dict) else []
+    if not isinstance(items, list):
+        raise HTTPException(500, "Source review queue has an invalid structure")
+    candidate = next((item for item in items if isinstance(item, dict) and item.get("candidate_id") == candidate_id), None)
+    if not candidate:
+        raise HTTPException(404, "Source candidate not found")
+
+    source_url = str(candidate.get("source_url") or "").strip()
+    source_host = source_url.split("/", 3)[2].lower() if source_url.startswith("https://") else ""
+    if not source_url.startswith("https://") or not any(
+        source_host.endswith(suffix) for suffix in (".gov.in", ".nic.in", ".mpdage.org")
+    ):
+        raise HTTPException(409, "Candidate source is not an approved HTTPS government domain")
+    message = payload.telegram_text.strip()
+    if source_url not in message:
+        raise HTTPException(422, "Hindi post must retain the original official source link")
+    action_url = str(candidate.get("beneficiary_status_url") or candidate.get("action_url") or "").strip()
+    if action_url:
+        action_host = action_url.split("/", 3)[2].lower() if action_url.startswith("https://") else ""
+        if not action_url.startswith("https://") or not any(
+            action_host.endswith(suffix) for suffix in (".gov.in", ".nic.in", ".mpdage.org")
+        ):
+            raise HTTPException(409, "Candidate action link is not an approved HTTPS government URL")
+        if action_url not in message:
+            raise HTTPException(422, "Hindi post must retain the official service/status link")
+    devanagari_letters = sum(1 for char in message if "\u0900" <= char <= "\u097f" and char.isalpha())
+    if devanagari_letters < 5:
+        raise HTTPException(422, "दैनिक पोस्ट में उपयोगी हिंदी विवरण जोड़ें; केवल लिंक पर्याप्त नहीं है।")
+
+    candidate["draft_telegram_hi"] = message
+    candidate["daily_publish_approved"] = True
+    candidate["editorially_checked_on"] = checked_date.isoformat()
+    candidate["daily_approval_updated_at"] = datetime.now(timezone.utc).isoformat()
+    queue["items"] = items
+    queue["updated_at"] = datetime.now(timezone.utc).isoformat()
+    temp_path = SOURCE_QUEUE_PATH.with_suffix(SOURCE_QUEUE_PATH.suffix + ".tmp")
+    try:
+        temp_path.write_text(json.dumps(queue, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        temp_path.replace(SOURCE_QUEUE_PATH)
+    except OSError as exc:
+        raise HTTPException(500, f"Cannot persist daily approval: {exc}") from exc
+    return {
+        "approved_for_daily_batch": True,
+        "candidate_id": candidate_id,
+        "editorially_checked_on": checked_date.isoformat(),
+        "message": "अगले दैनिक बैच में शामिल करने योग्य चिन्हित किया गया।",
+    }
+
+
 @app.get("/api/source-health")
 def source_health():
     """Expose scan freshness, coverage and source failures to the local dashboard."""
@@ -279,16 +359,30 @@ def daily_content():
         raise HTTPException(500, f"Cannot read daily content queue: {exc}") from exc
     if not isinstance(batch, dict) or not isinstance(batch.get("items", []), list):
         raise HTTPException(500, "Daily content queue has an invalid structure")
+    items = batch.get("items", [])
+    statuses = [str(item.get("status") or "") for item in items if isinstance(item, dict)]
+    minimum = int(batch.get("minimum_posts") or 10)
+    prepared = sum(1 for status in statuses if status != "blocked")
+    published = statuses.count("sent")
+    ready = statuses.count("ready")
+    failed = statuses.count("failed")
     return {
         "available": True,
         "batch_date": batch.get("batch_date"),
         "timezone": batch.get("timezone", "Asia/Kolkata"),
-        "minimum_posts": int(batch.get("minimum_posts") or 10),
-        "prepared_posts": len(batch.get("items", [])),
-        "minimum_met": bool(batch.get("minimum_met")),
+        "minimum_posts": minimum,
+        "prepared_posts": prepared,
+        "minimum_met": prepared >= minimum,
+        "published_posts": published,
+        "ready_posts": ready,
+        "failed_posts": failed,
+        "minimum_published_met": published >= minimum,
+        "delivery_shortfall": max(0, minimum - published),
         "fresh_approved_notices": int(batch.get("fresh_approved_notices") or 0),
         "evergreen_posts": int(batch.get("evergreen_posts") or 0),
-        "items": batch.get("items", []),
+        "content_pool_size": int(batch.get("content_pool_size") or 0),
+        "rotation_days_at_minimum": int(batch.get("rotation_days_at_minimum") or 0),
+        "items": items,
     }
 
 
