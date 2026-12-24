@@ -592,6 +592,15 @@ def scan_official_sources(*, session: Any = requests) -> tuple[list[dict[str, An
     statuses = successes + [f"WARNING: {error}" for error in errors]
     return list(deduped.values()), statuses
 
+
+def run(*, state_path: Path = DEFAULT_STATE, session: Any = requests, send: bool = True) -> int:
+    state = load_state(state_path)
+    checked_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+    detected, source_status = scan_official_sources(session=session)
+    added = queue_new_events(state, detected, checked_at)
+
+    token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+    chat_id = os.getenv("TELEGRAM_CHAT_ID", "").strip()
     sent = 0
     failures: list[str] = []
     telegram_errors: list[str] = []
@@ -606,12 +615,16 @@ def scan_official_sources(*, session: Any = requests) -> tuple[list[dict[str, An
         sent = delivery["sent"]
         failures.extend(delivery["failures"])
         telegram_errors.extend(delivery["telegram_errors"])
-    elif send and state["outbox"]:
+    elif send and any(row.get("status") == "pending" for row in state["outbox"]):
         failures.append("Telegram secrets are not configured; alerts remain in the persistent pending outbox.")
 
     state["last_sources"] = source_status
     save_state(state, state_path)
-    print(f"PM-KISAN scan complete | sources_ok={len([s for s in source_status if not s.startswith('WARNING:')])} | candidates={len(detected)} | new_alerts={added} | telegram_sent={sent}")
+    print(
+        "PM-KISAN scan complete | "
+        f"sources_ok={len([s for s in source_status if not s.startswith('WARNING:')])} | "
+        f"candidates={len(detected)} | new_alerts={added} | telegram_sent={sent}"
+    )
     for status in source_status:
         print(status)
     for failure in failures:
