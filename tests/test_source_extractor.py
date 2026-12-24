@@ -848,3 +848,58 @@ def test_same_linked_notice_is_fetched_only_once_from_multiple_parent_pages(tmp_
     )
     assert result["sources_total"] == 3
     assert calls.count("https://scheme.gov.in/notices/shared.pdf") == 1
+
+def test_source_scan_queues_explicit_application_deadline_for_automatic_alert(tmp_path, monkeypatch):
+    registry_path = tmp_path / "registry.json"
+    registry_path.write_text(json.dumps({
+        "schemes": [{
+            "id": "example-scheme",
+            "name_hi": "किसान सहायता योजना",
+            "scheme_info_url": "https://scheme.gov.in/notices/application-window",
+            "sources": []
+        }],
+        "discovery_sources": []
+    }, ensure_ascii=False), encoding="utf-8")
+    state_path = tmp_path / "source-state.json"
+    queue_path = tmp_path / "review-queue.json"
+    event_state_path = tmp_path / "date-event-state.json"
+    monkeypatch.setattr(extractor, "SCHEME_EVENT_STATE_PATH", event_state_path)
+
+    class Session:
+        def __init__(self):
+            self.html = (
+                "<html><title>योजना जानकारी</title><body>"
+                "<p>Official scheme application information is available for eligible farmers. "
+                "Please use the department portal for scheme details.</p>"
+                "</body></html>"
+            )
+        def get(self, url, **kwargs):
+            return FakeResponse(self.html, url=url)
+
+    session = Session()
+    first = scan_registry(
+        registry_path=registry_path, state_path=state_path, queue_path=queue_path, session=session
+    )
+    assert first["scheme_date_events_queued"] == 0
+
+    session.html = (
+        "<html><title>Application deadline notification</title><body>"
+        "<h1>किसान सहायता योजना</h1>"
+        "<p>The last date to apply for the farmer support scheme is 31 December 2099.</p>"
+        "</body></html>"
+    )
+    second = scan_registry(
+        registry_path=registry_path, state_path=state_path, queue_path=queue_path, session=session
+    )
+    assert second["scheme_date_events_queued"] == 1
+    event_state = json.loads(event_state_path.read_text(encoding="utf-8"))
+    assert len(event_state["outbox"]) == 1
+    event = next(iter(event_state["events"].values()))
+    assert event["event_type"] == "application_deadline"
+    assert event["event_date"] == "2099-12-31"
+
+    review_queue = json.loads(queue_path.read_text(encoding="utf-8"))
+    candidate = review_queue["items"][0]
+    assert candidate["change_type"] == "new_scheme_date_event"
+    assert candidate["date_event_candidates"][0]["event_date"] == "2099-12-31"
+
