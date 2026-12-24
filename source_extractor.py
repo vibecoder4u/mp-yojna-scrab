@@ -54,6 +54,7 @@ except ImportError:
 REGISTRY_DEFAULT = Path("data/official_sources.json")
 STATE_DEFAULT = Path("data/source_monitor_state.json")
 QUEUE_DEFAULT = Path("data/source_review_queue.json")
+SCHEME_EVENT_STATE_PATH = Path("data/scheme_event_alert_state.json")
 PMKISAN_BASELINE_PATH = Path("data/pmkisan_monitor_state.json")
 READER_BASE = "https://r.jina.ai/"
 USER_AGENT = "MPYojana-Official-Source-Extractor/1.0"
@@ -371,7 +372,18 @@ def fetch_source(url: str, *, session: Any = requests, allow_reader_fallback: bo
     }
     direct_error: Exception | None = None
     try:
-        response = session.get(url, headers=headers, timeout=(10, 35), allow_redirects=True)
+        try:
+            response = session.get(url, headers=headers, timeout=(10, 35), allow_redirects=True)
+        except requests.exceptions.SSLError:
+            # Retry certificate-chain failures with Ubuntu's system CA bundle.
+            # TLS verification remains enabled; never use verify=False.
+            system_ca = Path("/etc/ssl/certs/ca-certificates.crt")
+            if not system_ca.exists():
+                raise
+            response = session.get(
+                url, headers=headers, timeout=(10, 35), allow_redirects=True,
+                verify=str(system_ca),
+            )
         return _decode_response(response, url, "direct")
     except Exception as exc:
         direct_error = exc
@@ -765,7 +777,7 @@ def _resource_matches_scheme(source: dict[str, Any], resource: dict[str, Any], a
 
 def _keep_queued_candidate(item: dict[str, Any]) -> bool:
     source_url = str(item.get("source_url") or "")
-    if item.get("event_candidates"):
+    if item.get("event_candidates") or item.get("date_event_candidates"):
         return True
     if not (
         _NOTICE_LINK.search(source_url)
@@ -839,6 +851,9 @@ def scan_registry(
     queue = load_json_object(queue_path, {"schema_version": 1, "items": []})
     if queue.get("schema_version") != 1 or not isinstance(queue.get("items"), list):
         raise RuntimeError("Unsupported source review queue schema")
+    from scheme_event_alerts import load_event_state
+    scheme_event_state = load_event_state(SCHEME_EVENT_STATE_PATH)
+    detected_scheme_date_events: list[dict[str, Any]] = []
 
     checked_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
     # Drop stale generic homepage/feed-directory alerts created by the earlier
@@ -1011,7 +1026,38 @@ def scan_registry(
                     events = []
 
             facts = extract_facts(extracted["text"])
-            notice_candidate = _is_notice_candidate(source, extracted, events)
+            date_events: list[dict[str, Any]] = []
+            if (
+                source["scheme_id"] != "discovery"
+                and change in {"changed", "new_resource"}
+                and extracted.get("retrieval_method") == "direct"
+                and extracted.get("kind") != "pdf_ocr"
+                and not is_feed_index
+            ):
+                try:
+                    from scheme_event_alerts import detect_scheme_date_events
+                    event_title = (
+                        extracted["title"]
+                        or str(source.get("resource_title") or "")
+                        or (extracted["headings"][0] if extracted.get("headings") else "")
+                    )
+                    date_events = detect_scheme_date_events(
+                        source["scheme_id"],
+                        source["scheme_name"],
+                        event_title,
+                        extracted["text"],
+                        url,
+                        retrieval_method=extracted["retrieval_method"],
+                    )
+                    detected_scheme_date_events.extend(date_events)
+                except Exception as event_error:
+                    source_log.append({
+                        "url": url,
+                        "scheme_id": source["scheme_id"],
+                        "status": "date_event_parse_failed",
+                        "error": str(event_error)[:300],
+                    })
+            notice_candidate = _is_notice_candidate(source, extracted, events) or bool(date_events)
             if change == "changed":
                 changed_count += 1
             elif change in {"baseline", "new_resource"}:
@@ -1021,8 +1067,9 @@ def scan_registry(
                 or facts.get("date_evidence")
                 or facts.get("amount_evidence")
                 or events
+                or date_events
             )
-            if ((change in {"changed", "new_resource"} and notice_candidate) or events) and has_relevant_evidence:
+            if ((change in {"changed", "new_resource"} and notice_candidate) or events or date_events) and has_relevant_evidence:
                 title = (
                     extracted["title"]
                     or str(source.get("resource_title") or "")
@@ -1036,7 +1083,9 @@ def scan_registry(
                     "source_url": url,
                     "detected_at": checked_at,
                     "change_type": "new_pmkisan_instalment_event" if events else (
-                        "new_official_notice" if change == "new_resource" else "government_notice_changed"
+                        "new_scheme_date_event" if date_events else (
+                            "new_official_notice" if change == "new_resource" else "government_notice_changed"
+                        )
                     ),
                     "retrieval_method": extracted["retrieval_method"],
                     "resource_type": source.get("resource_type", extracted["kind"]),
@@ -1049,6 +1098,7 @@ def scan_registry(
                     "publication_status": "review_required",
                     "facts": facts,
                     "event_candidates": events,
+                    "date_event_candidates": date_events,
                     "draft_telegram_hi": build_hindi_draft(
                         source["scheme_name"], url, facts, events,
                         action_url=source.get("action_url", ""),
@@ -1130,6 +1180,11 @@ def scan_registry(
         latest_by_source.setdefault(source_key, item)
     queue["items"] = list(latest_by_source.values())[:MAX_QUEUE_ITEMS]
     queue["updated_at"] = checked_at
+    from scheme_event_alerts import queue_detected_events, save_event_state
+    new_scheme_date_alerts = queue_detected_events(
+        scheme_event_state, detected_scheme_date_events, checked_at
+    )
+    save_event_state(scheme_event_state, SCHEME_EVENT_STATE_PATH)
     state["last_scan_at"] = checked_at
     state["last_scan_summary"] = {
         "sources_total": len(sources),
@@ -1138,6 +1193,7 @@ def scan_registry(
         "new_baselines": baseline_count,
         "changed_sources": changed_count,
         "review_candidates": len(queue["items"]),
+        "scheme_date_events_queued": new_scheme_date_alerts,
         "pdf_ocr_sources": sum(1 for item in source_log if item.get("kind") == "pdf_ocr"),
     }
     state["last_source_log"] = source_log
