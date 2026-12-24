@@ -39,17 +39,17 @@ jobs:
       - name: Build and optionally publish daily batch
         env:
           DAILY_MIN_POSTS: "10"
-          ENABLE_DAILY_AUTO_PUBLISH: ${{ vars.ENABLE_DAILY_AUTO_PUBLISH }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         shell: bash
         run: |
           set -e
           python daily_content_engine.py build --min-posts 10
-          if [ "$ENABLE_DAILY_AUTO_PUBLISH" = "true" ] && [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
+          if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
+            echo "Telegram credentials are present; publishing eligible ready posts."
             python daily_content_engine.py publish
           else
-            echo "Automatic sending is disabled or Telegram credentials are missing; drafts remain in the daily queue."
+            echo "::warning::Telegram credentials are missing; drafts remain in the daily queue."
           fi
           python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
           import json
