@@ -380,6 +380,7 @@ def publish_pending(
     sent = 0
     uncertain = 0
     failures: list[str] = []
+    telegram_errors: list[str] = []
 
     with state_lock:
         for entry in state["outbox"]:
@@ -463,6 +464,7 @@ def publish_pending(
                 elif status == "uncertain":
                     uncertain += 1
                     failures.append(failure)
+                    telegram_errors.append(failure)
                 elif failure:
                     failures.append(failure)
 
@@ -470,6 +472,7 @@ def publish_pending(
         "sent": sent,
         "uncertain": uncertain,
         "failures": failures,
+        "telegram_errors": telegram_errors,
         "pending": sum(1 for row in state["outbox"] if row.get("status") == "pending"),
     }
 
@@ -602,10 +605,7 @@ def scan_official_sources(*, session: Any = requests) -> tuple[list[dict[str, An
         )
         sent = delivery["sent"]
         failures.extend(delivery["failures"])
-        telegram_errors.extend(
-            failure for failure in delivery["failures"]
-            if any(row.get("status") == "uncertain" for row in state["outbox"])
-        )
+        telegram_errors.extend(delivery["telegram_errors"])
     elif send and state["outbox"]:
         failures.append("Telegram secrets are not configured; alerts remain in the persistent pending outbox.")
 
