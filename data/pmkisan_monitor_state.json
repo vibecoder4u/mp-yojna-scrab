@@ -18,11 +18,10 @@
       "title": "24th Instalment of PM-KISAN"
     }
   },
-  "last_checked_at": "2026-12-20T05:51:00+00:00",
+  "last_checked_at": "2026-12-24T14:30:55+00:00",
   "last_sources": [
     "https://www.pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3",
-    "WARNING: PM-KISAN portal: PM-KISAN portal at https://www.pmkisan.gov.in/: HTTPSConnectionPool(host='www.pmkisan.gov.in', port=443): Max retries exceeded with url: / (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)'))) | PM-KISAN portal at https://pmkisan.gov.in/: HTTPSConnectionPool(host='pmkisan.gov.in', port=443): Max retries exceeded with url: / (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)')))",
-    "WARNING: PIB RSS: not well-formed (invalid token): line 1, column 1"
+    "WARNING: PM-KISAN portal: PM-KISAN portal at https://www.pmkisan.gov.in/: HTTPSConnectionPool(host='www.pmkisan.gov.in', port=443): Max retries exceeded with url: / (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)'))) | PM-KISAN portal at https://pmkisan.gov.in/: HTTPSConnectionPool(host='pmkisan.gov.in', port=443): Max retries exceeded with url: / (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)')))"
   ],
   "latest_confirmed_instalment": 24,
   "outbox": [],
