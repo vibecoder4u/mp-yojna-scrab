@@ -129,3 +129,61 @@ def test_publisher_marks_uncertain_delivery_and_never_retries_it(tmp_path):
     again = publish_pending(path, token="token", chat_id="@channel", session=session)
     assert again["uncertain"] == 0
     assert session.calls == 1
+
+
+def test_one_slow_or_failed_message_does_not_block_other_alerts(tmp_path):
+    from threading import Event, Lock
+
+    path = tmp_path / "events.json"
+    state = {"schema_version": 1, "events": {}, "outbox": []}
+    events = [
+        {
+            "scheme_id": name,
+            "scheme_name_hi": name,
+            "event_type": "application_deadline",
+            "event_date": "2027-01-31",
+            "source_url": "https://dept.gov.in/notice",
+        }
+        for name in ("धीमी योजना", "तेज़ योजना", "असफल योजना")
+    ]
+    queue_detected_events(state, events, "2026-12-24T00:00:00Z")
+    save_event_state(state, path)
+
+    slow_started = Event()
+    fast_finished = Event()
+    calls_lock = Lock()
+
+    class Response:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {"ok": True, "result": {"message_id": 42}}
+
+    class Session:
+        def __init__(self):
+            self.calls = 0
+
+        def post(self, url, *, data, timeout):
+            with calls_lock:
+                self.calls += 1
+            message = data["text"]
+            if "धीमी योजना" in message:
+                slow_started.set()
+                assert fast_finished.wait(1), "fast alert was blocked behind the slow alert"
+            elif "असफल योजना" in message:
+                assert slow_started.wait(1)
+                raise RuntimeError("simulated Telegram failure")
+            else:
+                assert slow_started.wait(1)
+                fast_finished.set()
+            return Response()
+
+    session = Session()
+    result = publish_pending(path, token="token", chat_id="@channel", session=session)
+    saved = load_event_state(path)
+
+    assert session.calls == 3
+    assert result["sent"] == 2
+    assert result["uncertain"] == 1
+    assert {row["status"] for row in saved["outbox"]} == {"sent", "uncertain"}
