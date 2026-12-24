@@ -6,7 +6,6 @@ on:
     paths:
       - "source_extractor.py"
       - "scheme_event_alerts.py"
-      - "pmkisan_instalment_monitor.py"
       - "data/official_sources.json"
       - ".github/workflows/source-monitor.yml"
   schedule:
@@ -79,35 +78,26 @@ jobs:
           echo "Could not persist the source scan state after three attempts."
           exit 1
 
-      - name: Monitor PM-KISAN instalment announcements and send verified alerts
-        if: always()
-        continue-on-error: true
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python pmkisan_instalment_monitor.py
-
       - name: Publish explicit scheme application-date alerts
         if: always()
-        continue-on-error: true
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python scheme_event_alerts.py publish
 
-      - name: Persist PM-KISAN and scheme-alert delivery state
+      - name: Persist scheme-alert delivery state
         if: always()
         shell: bash
         run: |
           set -e
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f data/pmkisan_monitor_state.json data/scheme_event_alert_state.json
+          git add -f data/scheme_event_alert_state.json
           if git diff --cached --quiet; then
             echo "No instalment or date-alert delivery state changes."
             exit 0
           fi
-          git commit -m "Persist official instalment and scheme date alerts"
+          git commit -m "Persist scheme date alert delivery state"
           for attempt in 1 2 3; do
             git fetch origin main
             if ! git rebase origin/main; then
