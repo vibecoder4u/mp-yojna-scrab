@@ -1,4 +1,6 @@
 import os
+from datetime import datetime
+from zoneinfo import ZoneInfo
 from fastapi.testclient import TestClient
 import app as service
 
@@ -314,3 +316,91 @@ def test_daily_content_endpoint_returns_prepared_batch(tmp_path, monkeypatch):
     assert body["prepared_posts"] == 1
     assert body["minimum_posts"] == 10
     assert body["items"][0]["delivery_id"] == "abc123"
+
+
+
+def test_source_candidate_can_be_editorially_approved_for_daily_batch(tmp_path, monkeypatch):
+    queue_path = tmp_path / "source_review_queue.json"
+    monkeypatch.setattr(service, "SOURCE_QUEUE_PATH", queue_path)
+    source = "https://dept.gov.in/notice"
+    action = "https://dept.gov.in/service"
+    queue_path.write_text(__import__("json").dumps({
+        "schema_version": 1,
+        "items": [{
+            "candidate_id": "daily-approval",
+            "scheme_id": "test-scheme",
+            "source_url": source,
+            "action_url": action,
+            "draft_telegram_hi": "पुराना मसौदा",
+        }],
+    }, ensure_ascii=False), encoding="utf-8")
+    checked_on = datetime.now(ZoneInfo("Asia/Kolkata")).date().isoformat()
+    response = client.post(
+        "/api/source-candidates/daily-approval/daily-approval",
+        json={
+            "telegram_text": f"यह जाँची हुई सरकारी सूचना है। सेवा देखें: {action} मूल सूचना: {source}",
+            "editorially_checked_on": checked_on,
+            "confirmed_official_source": True,
+        },
+    )
+    assert response.status_code == 200
+    saved = __import__("json").loads(queue_path.read_text(encoding="utf-8"))
+    candidate = saved["items"][0]
+    assert candidate["daily_publish_approved"] is True
+    assert candidate["editorially_checked_on"] == checked_on
+    assert source in candidate["draft_telegram_hi"]
+    assert candidate["daily_approval_updated_at"]
+
+
+def test_daily_approval_requires_source_confirmation_and_official_domain(tmp_path, monkeypatch):
+    queue_path = tmp_path / "source_review_queue.json"
+    monkeypatch.setattr(service, "SOURCE_QUEUE_PATH", queue_path)
+    queue_path.write_text(__import__("json").dumps({
+        "items": [{
+            "candidate_id": "not-official",
+            "source_url": "https://news.example.com/story",
+            "draft_telegram_hi": "यह खबर https://news.example.com/story",
+        }],
+    }, ensure_ascii=False), encoding="utf-8")
+    checked_on = datetime.now(ZoneInfo("Asia/Kolkata")).date().isoformat()
+    unconfirmed = client.post(
+        "/api/source-candidates/not-official/daily-approval",
+        json={
+            "telegram_text": "यह सरकारी सूचना है। https://news.example.com/story",
+            "editorially_checked_on": checked_on,
+            "confirmed_official_source": False,
+        },
+    )
+    assert unconfirmed.status_code == 409
+    untrusted = client.post(
+        "/api/source-candidates/not-official/daily-approval",
+        json={
+            "telegram_text": "यह सरकारी सूचना है। https://news.example.com/story",
+            "editorially_checked_on": checked_on,
+            "confirmed_official_source": True,
+        },
+    )
+    assert untrusted.status_code == 409
+
+
+def test_daily_content_endpoint_counts_publication_statuses(tmp_path, monkeypatch):
+    path = tmp_path / "daily_queue.json"
+    monkeypatch.setattr(service, "DAILY_QUEUE_PATH", path)
+    path.write_text(__import__("json").dumps({
+        "batch_date": "2026-12-23",
+        "minimum_posts": 10,
+        "items": [
+            {"delivery_id": "one", "status": "sent"},
+            {"delivery_id": "two", "status": "ready"},
+            {"delivery_id": "three", "status": "failed"},
+            {"delivery_id": "four", "status": "blocked"},
+        ],
+    }), encoding="utf-8")
+    response = client.get("/api/daily-content")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["prepared_posts"] == 3
+    assert body["published_posts"] == 1
+    assert body["ready_posts"] == 1
+    assert body["failed_posts"] == 1
+    assert body["minimum_published_met"] is False
