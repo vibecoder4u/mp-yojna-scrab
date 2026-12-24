@@ -96,7 +96,7 @@ def test_parses_rss_entries_and_follows_official_pib_article():
       <pubDate>Sun, 20 Dec 2026 09:00:00 +0530</pubDate>
     </item></channel></rss>"""
     items = parse_feed(xml)
-    assert parse_feed("\\ufeff" + xml) == items
+    assert parse_feed("\ufeff" + xml) == items
     assert parse_feed("ï»¿" + xml) == items
     assert len(items) == 1
     assert items[0]["title"].startswith("PM to Release 25th")
