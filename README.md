@@ -131,22 +131,26 @@ Before publishing a queued item, check its source title, scheme match, extracted
 
 The daily publishing target is **at least 10 useful posts per day**, not a ten-post ceiling.
 
-The daily_content_engine.py module builds a daily batch from the curated scheme registry:
-- It prepares a baseline of at least 10 posts when at least 10 current, source-checked scheme topics are available.
-- It rotates three factual editorial angles: scheme explainer, official access/application route, and application-window clarification.
-- It includes all additional fresh notices only when a reviewer explicitly marks a source-queue item with daily_publish_approved: true and provides a recent editorially_checked_on date.
-- It requires original official HTTPS links, checks the source-check date (maximum age 30 days), avoids made-up benefit amounts/deadlines, and does not label a portal as open merely because it is reachable.
-- It records daily delivery IDs and angle history in data/daily_content_state.json. A same-day rebuild preserves the existing queue and send statuses. Uncertain Telegram deliveries are not retried automatically.
+The daily_content_engine.py module targets **at least 10 useful posts per day, with no upper limit**:
+- It selects one post per scheme first to keep the minimum batch diverse, then includes every additional fresh notice that has been editorially approved.
+- Its current editorial variants explain the scheme, the official application/access route, and how to interpret the application-window status. They never present an unverified date or imply that a reachable portal means applications are open.
+- Fresh notices count only after a reviewer uses the dashboard confirmation control. The review saves the edited Hindi draft, official-source check date and explicit daily-publish approval to data/source_review_queue.json.
+- Duplicate candidate IDs and identical notice text are removed. Very short or non-Hindi notice drafts do not count toward the minimum.
+- It requires original HTTPS government links and source/editorial checks no older than 30 days. If verified material is insufficient, it reports a shortfall rather than creating fake posts.
+- Daily delivery IDs and content rotation history are stored in data/daily_content_state.json. Rebuilding on the same day preserves existing send statuses and can merge newly approved notices without replacing or resending posts.
+- Telegram delivery records prepared, published, remaining, failed and blocked counts separately. An uncertain network delivery is never retried automatically.
 
-The GitHub Actions workflow at .github/workflows/daily-content.yml runs at **20:17 India time**, after the 18:17 source scan. It stores the batch in data/daily_content_queue.json. The first run creates the rotation state file if it does not already exist.
+The dashboard's **रोज़ के 10+ उपयोगी पोस्ट** panel shows the prepared/published counts, backlog, source mix and current editorial rotation capacity. In the source-review panel, first open the original government notice, verify the facts and edit the Hindi copy, tick the confirmation box, then choose **जाँची हुई पोस्ट को दैनिक बैच में मंजूर करें**. The daily generator can then include it. This approval is not the same as an immediate Telegram send.
+
+The GitHub Actions workflow at .github/workflows/daily-content.yml runs at **20:17 India time**, after the 18:17 source scan. It stores the batch in data/daily_content_queue.json and rotation history in data/daily_content_state.json. A change to data/source_review_queue.json also triggers a fresh batch run, so a committed editorial approval can be picked up before the next scheduled run. The workflow summary reports prepared and published totals and any shortfall.
 
 ### Enable automatic Telegram delivery
 
-Automatic sending is deliberately disabled by default while the first daily batches are reviewed. To enable it after checking the drafts:
-1. Add the repository Actions secrets TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID (the bot must be a channel admin).
+Automatic sending remains disabled by default until the first batches have been reviewed. To enable it:
+1. Add repository Actions secrets TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID. The bot must be a channel administrator with permission to post.
 2. In Settings → Secrets and variables → Actions → Variables, create ENABLE_DAILY_AUTO_PUBLISH with value true.
-3. Run the **Daily 10+ Hindi content batch** workflow manually once and inspect its result.
+3. Run the **Daily 10+ Hindi content batch** workflow manually and inspect the batch and action summary.
 
-Without that variable and both secrets, the workflow only prepares drafts. Fresh source notices still require an explicit editorial approval flag. Do not add bot credentials to code or JSON files.
+Without that variable and both secrets, GitHub Actions prepares and saves drafts but does not send them. Never add bot credentials to code or JSON files.
 
-**What “minimum 10” means:** the engine targets 10 prepared/publishable posts from the curated registry plus approved fresh notices. If fewer than 10 current source-checked topics exist, it reports the shortfall rather than fabricating facts. The initial registry has 13 schemes, so it can currently supply 10 distinct scheme topics per daily batch; maintaining genuinely new information over time requires expanding the verified scheme/source registry and adding new official notices. The three explainer angles rotate to reduce exact repetition, but they are not 10 new government announcements every day.
+**What the minimum guarantees:** the planner prepares at least 10 distinct, eligible posts when the source-checked registry provides at least 10 valid scheme topics. The current registry has 13 schemes and the daily content engine can rotate among up to three distinct editorial variants per scheme (up to 39 scheme variants before adding new notices). That is a rotating evergreen library, not 10 new government announcements per day. Actually publishing 10 requires Telegram credentials plus the auto-publish variable, and daily verification coverage must remain current. If sources go stale or too few valid topics remain, the system reports the shortfall honestly instead of publishing invented information.
