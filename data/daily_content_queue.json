@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "planner_version": 2,
+  "planner_version": 3,
   "batch_date": "2026-12-24",
   "timezone": "Asia/Kolkata",
   "minimum_posts": 10,
@@ -9,6 +9,14 @@
   "shortfall": 0,
   "fresh_approved_notices": 0,
   "evergreen_posts": 10,
+  "content_pool_size": 39,
+  "unique_scheme_topics": 13,
+  "rotation_days_at_minimum": 3,
+  "published_posts": 0,
+  "ready_posts": 10,
+  "failed_posts": 0,
+  "blocked_posts": 0,
+  "minimum_published_met": false,
   "items": [
     {
       "content_key": "scheme:ddu-gky:access",
@@ -141,5 +149,5 @@
       "status": "ready"
     }
   ],
-  "generated_at": "2026-12-24T01:44:48.089327+05:30"
+  "generated_at": "2026-12-24T08:30:25.306607+05:30"
 }
