@@ -226,8 +226,11 @@ def detect_instalment_events(
 
 
 def parse_feed(xml_text: str) -> list[dict[str, str]]:
-    """Parse RSS 2.0 or Atom feeds without an extra dependency."""
-    root = ET.fromstring(xml_text)
+    """Parse RSS 2.0 or Atom feeds, tolerating common UTF-8 BOM decoding."""
+    cleaned = (xml_text or "").lstrip("\\ufeff").strip()
+    if cleaned.startswith("ï»¿"):
+        cleaned = cleaned[3:].lstrip()
+    root = ET.fromstring(cleaned)
     nodes = [node for node in root.iter() if node.tag.rsplit("}", 1)[-1].lower() == "item"]
     if not nodes:
         nodes = [node for node in root.iter() if node.tag.rsplit("}", 1)[-1].lower() == "entry"]
@@ -498,7 +501,19 @@ def _fetch(session: Any, url: str) -> str:
     final_url = getattr(response, "url", url) or url
     if not is_official_url(final_url):
         raise ValueError(f"Official source redirected to an untrusted host: {final_url}")
-    return response.text
+
+    # Requests can guess ISO-8859-1 for XML feeds that are actually UTF-8,
+    # turning the UTF-8 BOM into the visible sequence "ï»¿". Prefer the
+    # XML bytes and UTF-8-SIG decoding when available.
+    raw_content = getattr(response, "content", None)
+    if isinstance(raw_content, (bytes, bytearray)):
+        try:
+            text = bytes(raw_content).decode("utf-8-sig")
+        except UnicodeDecodeError:
+            text = response.text
+    else:
+        text = response.text
+    return (text or "").lstrip("\\ufeff").replace("ï»¿", "", 1).strip()
 
 
 def _first_success(session: Any, urls: Iterable[str], label: str) -> tuple[str, str, list[str]]:
