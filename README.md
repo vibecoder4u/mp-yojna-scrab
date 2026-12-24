@@ -79,13 +79,13 @@ It does not use news-site predictions, infer a payment date from a press-release
 
 ### Scheduled operation
 
-The GitHub Actions workflow checks twice daily at **08:17 and 18:17 India time** and can also be started manually from the Actions tab. It serialises monitor runs and commits the JSON state back to `main`, so the history survives the temporary GitHub runner.
+The independent `.github/workflows/pmkisan-monitor.yml` workflow checks twice daily at **08:17 and 18:17 India time** and can also be started manually from the Actions tab. It runs separately from the wider government-source crawler, so a slow MP scheme website cannot delay PM-KISAN checks. It serialises PM-KISAN monitor runs and commits the JSON state back to `main`, so the history survives the temporary GitHub runner.
 
 For Telegram delivery, add these repository **Actions secrets** (Settings → Secrets and variables → Actions):
 - `TELEGRAM_BOT_TOKEN`
 - `TELEGRAM_CHAT_ID`
 
-The bot must be an administrator of the target channel with permission to post. Do not put credentials in source files or commit them. If either secret is missing, newly detected alerts remain in the JSON outbox and are not lost; they can be delivered after both secrets are configured.
+The bot must be an administrator of the target channel with permission to post. Do not put credentials in source files or commit them. If either secret is missing, newly detected alerts remain in the JSON outbox and are not lost; they can be delivered after both secrets are configured. Each queued alert is a separate Telegram message. Up to three sends run independently, so one slow or rejected message does not hold up the others; an ambiguous timeout is marked uncertain and is not automatically resent.
 
 ### Local check
 
@@ -102,7 +102,7 @@ It fingerprints each source and saves the first scan as a baseline. It only crea
 
 The scanner first attempts direct HTTPS with certificate verification enabled. If a government host blocks automated requests or the runner cannot retrieve it, it can use Jina Reader as a transport fallback. Such records are labelled `reader_proxy` and **must be checked by opening the original government link**; the third-party reader is not treated as the authority. Scanned PDFs are OCR-processed on the scheduled runner using Hindi and English Tesseract language packs; low-quality or inaccessible scans remain in the failure report for manual review. JavaScript-only pages that cannot be read by HTTP/Reader still need a site-specific adapter or browser automation.
 
-GitHub Actions runs the source scan twice daily (08:17 and 18:17 India time) and on manual dispatch. It commits `data/source_monitor_state.json` and `data/source_review_queue.json` so scan history survives temporary runners. Review candidates are stored in the queue; they are not automatically published just because a page changed.
+GitHub Actions runs the source scan twice daily (08:17 and 18:17 India time) and on manual dispatch. It commits `data/source_monitor_state.json`, `data/source_review_queue.json` and the explicit scheme-date event queue so scan history survives temporary runners. Review candidates are stored in the queue; they are not automatically published just because a page changed. The source workflow separately sends only explicit, future application opening/deadline events found in changed direct official notices. Each such event is sent as an individual Telegram message through the same bounded independent-worker delivery model.
 
 ### Review and Telegram publishing
 
