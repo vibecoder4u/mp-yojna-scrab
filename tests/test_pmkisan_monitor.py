@@ -8,6 +8,7 @@ from pmkisan_instalment_monitor import (
     parse_feed,
     publish_pending,
     queue_new_events,
+    run,
     save_state,
     scan_official_sources,
 )
@@ -258,3 +259,28 @@ def test_one_slow_or_failed_pmkisan_alert_does_not_block_others(tmp_path):
     assert result["sent"] == 2
     assert result["uncertain"] == 1
     assert {entry["status"] for entry in load_state(path)["outbox"]} == {"sent", "uncertain"}
+
+
+def test_run_entrypoint_persists_scan_result_without_sending(tmp_path, monkeypatch):
+    import pmkisan_instalment_monitor as monitor
+
+    path = tmp_path / "monitor-state.json"
+    save_state(
+        {
+            "schema_version": 1,
+            "latest_confirmed_instalment": 24,
+            "events": {},
+            "outbox": [],
+        },
+        path,
+    )
+    expected_sources = ["https://www.pmkisan.gov.in/"]
+
+    monkeypatch.setattr(
+        monitor,
+        "scan_official_sources",
+        lambda session: ([], expected_sources),
+    )
+
+    assert run(state_path=path, send=False) == 0
+    assert load_state(path)["last_sources"] == expected_sources
