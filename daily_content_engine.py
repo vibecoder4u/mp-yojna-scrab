@@ -28,7 +28,7 @@ QUEUE_PATH = ROOT / "data" / "daily_content_queue.json"
 STATE_PATH = ROOT / "data" / "daily_content_state.json"
 LOCAL_TZ = ZoneInfo("Asia/Kolkata")
 DEFAULT_MIN_POSTS = 10
-PLANNER_VERSION = 2
+PLANNER_VERSION = 3
 MAX_SOURCE_AGE_DAYS = 30
 TELEGRAM_MAX_CHARS = 3900
 
