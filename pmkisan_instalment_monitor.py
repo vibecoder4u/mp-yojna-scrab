@@ -7,6 +7,7 @@ State and Telegram outbox are persisted in JSON so scheduled CI runs can resume.
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from html import unescape
 from html.parser import HTMLParser
@@ -16,6 +17,7 @@ from pathlib import Path
 import re
 import sys
 import tempfile
+import threading
 from typing import Any, Iterable
 from urllib.parse import urlparse
 import xml.etree.ElementTree as ET
@@ -354,6 +356,123 @@ def send_telegram(text: str, token: str, chat_id: str, *, session: Any = request
     return payload.get("result", {})
 
 
+
+def publish_pending(
+    state: dict[str, Any],
+    state_path: Path,
+    token: str,
+    chat_id: str,
+    *,
+    session: Any = requests,
+    max_workers: int = 3,
+) -> dict[str, Any]:
+    """Send queued PM-KISAN alerts independently.
+
+    A slow or rejected Telegram request only consumes one worker. Reservation
+    and result updates are saved per message so a stopped run does not mark
+    alerts that were never started as uncertain.
+    """
+    if not token or not chat_id:
+        pending = sum(1 for row in state["outbox"] if row.get("status") == "pending")
+        return {"sent": 0, "uncertain": 0, "failures": [], "pending": pending}
+
+    state_lock = threading.Lock()
+    sent = 0
+    uncertain = 0
+    failures: list[str] = []
+
+    with state_lock:
+        for entry in state["outbox"]:
+            if entry.get("status") == "reserved":
+                entry["status"] = "uncertain"
+                event = state["events"].get(entry.get("event_key"), {})
+                event["notification_status"] = "uncertain"
+                event["notification_note"] = (
+                    "A previous run stopped during this send; check the channel before any manual retry."
+                )
+                uncertain += 1
+        save_state(state, state_path)
+
+    pending_keys = [
+        str(entry.get("event_key"))
+        for entry in state["outbox"]
+        if entry.get("status") == "pending"
+    ]
+
+    def send_one(event_key: str) -> tuple[str, str]:
+        with state_lock:
+            entry = next(
+                (row for row in state["outbox"] if row.get("event_key") == event_key),
+                None,
+            )
+            event = state["events"].get(event_key)
+            if entry is None or entry.get("status") != "pending":
+                return "skipped", ""
+            if not event:
+                entry["status"] = "blocked"
+                save_state(state, state_path)
+                return "blocked", f"Orphaned outbox event: {event_key}"
+
+            reserved_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+            entry.update({"status": "reserved", "reserved_at": reserved_at})
+            event["notification_status"] = "reserved"
+            save_state(state, state_path)
+            message = format_hindi_alert(dict(event))
+
+        try:
+            result = send_telegram(message, token, chat_id, session=session)
+            delivery_status = "sent"
+            error = ""
+            message_id = result.get("message_id")
+        except Exception as exc:
+            delivery_status = "uncertain"
+            error = str(exc)[:500]
+            message_id = None
+
+        with state_lock:
+            entry = next(
+                (row for row in state["outbox"] if row.get("event_key") == event_key),
+                None,
+            )
+            event = state["events"].get(event_key, {})
+            if entry is not None:
+                entry["status"] = delivery_status
+                if delivery_status == "sent":
+                    entry.update({
+                        "sent_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
+                        "telegram_message_id": message_id,
+                    })
+                else:
+                    entry["error"] = error
+            event["notification_status"] = delivery_status
+            if delivery_status == "uncertain":
+                event["notification_note"] = (
+                    "Delivery result is uncertain; check the channel before any manual retry."
+                )
+            save_state(state, state_path)
+        return delivery_status, (f"{event_key}: {error}" if error else "")
+
+    if pending_keys:
+        workers = max(1, min(int(max_workers), 3, len(pending_keys)))
+        with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="pmkisan-alert") as pool:
+            futures = [pool.submit(send_one, event_key) for event_key in pending_keys]
+            for future in as_completed(futures):
+                status, failure = future.result()
+                if status == "sent":
+                    sent += 1
+                elif status == "uncertain":
+                    uncertain += 1
+                    failures.append(failure)
+                elif failure:
+                    failures.append(failure)
+
+    return {
+        "sent": sent,
+        "uncertain": uncertain,
+        "failures": failures,
+        "pending": sum(1 for row in state["outbox"] if row.get("status") == "pending"),
+    }
+
 def _fetch(session: Any, url: str) -> str:
     if not is_official_url(url):
         raise ValueError(f"Refusing to fetch non-official URL: {url}")
@@ -470,53 +589,23 @@ def scan_official_sources(*, session: Any = requests) -> tuple[list[dict[str, An
     statuses = successes + [f"WARNING: {error}" for error in errors]
     return list(deduped.values()), statuses
 
-def run(*, state_path: Path = DEFAULT_STATE, session: Any = requests, send: bool = True) -> int:
-    state = load_state(state_path)
-    checked_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
-    detected, source_status = scan_official_sources(session=session)
-    added = queue_new_events(state, detected, checked_at)
-
-    token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
-    chat_id = os.getenv("TELEGRAM_CHAT_ID", "").strip()
     sent = 0
     failures: list[str] = []
     telegram_errors: list[str] = []
     if send and token and chat_id:
-        for entry in state["outbox"]:
-            if entry.get("status") == "reserved":
-                entry["status"] = "uncertain"
-                event = state["events"].get(entry.get("event_key"), {})
-                event["notification_status"] = "uncertain"
-                event["notification_note"] = "A previous run reserved this alert but did not finish; check the channel before any manual retry."
-                save_state(state, state_path)
-                continue
-            if entry.get("status") != "pending":
-                continue
-            event = state["events"].get(entry.get("event_key"))
-            if not event:
-                failures.append(f"Orphaned outbox event: {entry.get('event_key')}")
-                entry["status"] = "blocked"
-                save_state(state, state_path)
-                continue
-            # Persist the reservation before the network call. An ambiguous
-            # timeout is never retried automatically, preventing duplicate alerts.
-            entry.update({"status": "reserved", "reserved_at": checked_at})
-            event["notification_status"] = "reserved"
-            save_state(state, state_path)
-            try:
-                result = send_telegram(format_hindi_alert(event), token, chat_id, session=session)
-                entry.update({"status": "sent", "sent_at": checked_at, "telegram_message_id": result.get("message_id")})
-                event["notification_status"] = "sent"
-                sent += 1
-            except Exception as exc:
-                message = f"{entry.get('event_key')}: {exc}"
-                entry["status"] = "uncertain"
-                entry["error"] = str(exc)[:500]
-                event["notification_status"] = "uncertain"
-                event["notification_note"] = "Delivery result is uncertain; check the channel before any manual retry."
-                failures.append(message)
-                telegram_errors.append(message)
-            save_state(state, state_path)
+        delivery = publish_pending(
+            state,
+            state_path,
+            token,
+            chat_id,
+            session=session,
+        )
+        sent = delivery["sent"]
+        failures.extend(delivery["failures"])
+        telegram_errors.extend(
+            failure for failure in delivery["failures"]
+            if any(row.get("status") == "uncertain" for row in state["outbox"])
+        )
     elif send and state["outbox"]:
         failures.append("Telegram secrets are not configured; alerts remain in the persistent pending outbox.")
 
