@@ -645,8 +645,11 @@ def run(*, state_path: Path = DEFAULT_STATE, session: Any = requests, send: bool
     for failure in failures:
         print(f"NOTICE: {failure}")
     print(f"State saved: {state_path}")
-    source_warnings = [status for status in source_status if status.startswith("WARNING:")]
-    return 1 if telegram_errors or source_warnings else 0
+    # A partial scan is still useful when at least one official source
+    # succeeded. Keep source warnings visible in the log, but fail the run only
+    # when Telegram delivery itself had an uncertain result. If all sources
+    # fail, scan_official_sources raises and main() returns 2.
+    return 1 if telegram_errors else 0
 
 
 def main() -> int:
