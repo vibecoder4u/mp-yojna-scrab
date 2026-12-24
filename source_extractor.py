@@ -373,7 +373,7 @@ def fetch_source(url: str, *, session: Any = requests, allow_reader_fallback: bo
     direct_error: Exception | None = None
     try:
         try:
-            response = session.get(url, headers=headers, timeout=(10, 35), allow_redirects=True)
+            response = session.get(url, headers=headers, timeout=(8, 25), allow_redirects=True)
         except requests.exceptions.SSLError:
             # Retry certificate-chain failures with Ubuntu's system CA bundle.
             # TLS verification remains enabled; never use verify=False.
@@ -381,7 +381,7 @@ def fetch_source(url: str, *, session: Any = requests, allow_reader_fallback: bo
             if not system_ca.exists():
                 raise
             response = session.get(
-                url, headers=headers, timeout=(10, 35), allow_redirects=True,
+                url, headers=headers, timeout=(8, 25), allow_redirects=True,
                 verify=str(system_ca),
             )
         return _decode_response(response, url, "direct")
@@ -398,7 +398,7 @@ def fetch_source(url: str, *, session: Any = requests, allow_reader_fallback: bo
         proxy_response = session.get(
             reader_url,
             headers={"User-Agent": USER_AGENT, "Accept": "text/plain"},
-            timeout=(10, 45),
+            timeout=(8, 30),
             allow_redirects=True,
         )
         proxy_response.raise_for_status()
@@ -877,7 +877,7 @@ def scan_registry(
 
     # Fetch several portals concurrently, but apply state changes in registry
     # order so cache/queue commits remain deterministic.
-    with ThreadPoolExecutor(max_workers=5) as executor:
+    with ThreadPoolExecutor(max_workers=12) as executor:
         fetched = list(executor.map(fetch_one, sources))
 
     # Discover linked circulars, official notices and RSS entries, not just PDFs.
@@ -963,7 +963,7 @@ def scan_registry(
             break
 
     if discovered_resources:
-        with ThreadPoolExecutor(max_workers=5) as executor:
+        with ThreadPoolExecutor(max_workers=12) as executor:
             linked_fetched = list(executor.map(fetch_one, discovered_resources))
         sources.extend(discovered_resources)
         fetched.extend(linked_fetched)
