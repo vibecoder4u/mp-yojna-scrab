@@ -6,6 +6,7 @@ from pmkisan_instalment_monitor import (
     is_official_url,
     load_state,
     parse_feed,
+    publish_pending,
     queue_new_events,
     save_state,
     scan_official_sources,
@@ -191,3 +192,69 @@ def test_alert_text_distinguishes_announcement_from_payment():
     text = format_hindi_alert(upcoming)
     assert "घोषणा" in text
     assert "भुगतान पूरा होने की पुष्टि न समझें" in text
+
+
+def test_one_slow_or_failed_pmkisan_alert_does_not_block_others(tmp_path):
+    from threading import Event, Lock
+
+    path = tmp_path / "state.json"
+    state = {
+        "schema_version": 1,
+        "latest_confirmed_instalment": 24,
+        "events": {},
+        "outbox": [],
+    }
+    events = [
+        {
+            "instalment": number,
+            "event_type": "upcoming",
+            "event_date": "2027-01-15",
+            "source_url": PIB,
+            "title": title,
+        }
+        for number, title in (
+            (25, "slow alert"),
+            (26, "fast alert"),
+            (27, "failing alert"),
+        )
+    ]
+    assert queue_new_events(state, events, "2026-12-24T00:00:00+00:00") == 3
+    save_state(state, path)
+
+    slow_started = Event()
+    fast_finished = Event()
+    calls_lock = Lock()
+
+    class Response:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {"ok": True, "result": {"message_id": 99}}
+
+    class Session:
+        def __init__(self):
+            self.calls = 0
+
+        def post(self, url, *, data, timeout):
+            with calls_lock:
+                self.calls += 1
+            message = data["text"]
+            if "slow alert" in message:
+                slow_started.set()
+                assert fast_finished.wait(1), "fast alert was blocked behind slow alert"
+            elif "failing alert" in message:
+                assert slow_started.wait(1)
+                raise RuntimeError("simulated Telegram failure")
+            else:
+                assert slow_started.wait(1)
+                fast_finished.set()
+            return Response()
+
+    session = Session()
+    result = publish_pending(state, path, "token", "@channel", session=session)
+
+    assert session.calls == 3
+    assert result["sent"] == 2
+    assert result["uncertain"] == 1
+    assert {entry["status"] for entry in load_state(path)["outbox"]} == {"sent", "uncertain"}
