@@ -250,3 +250,117 @@ def test_builder_does_not_overwrite_same_day_queue_or_reset_delivery_status(tmp_
         min_posts=10,
     )
     assert rebuilt["items"][0]["status"] == "sent"
+
+
+
+def test_approved_notices_are_deduplicated_by_message_and_reject_weak_copy():
+    duplicate_text = "यह सरकारी योजना की महत्वपूर्ण सूचना है। https://dept.gov.in/notice"
+    candidates = [
+        {
+            "candidate_id": "same-1",
+            "daily_publish_approved": True,
+            "source_url": "https://dept.gov.in/notice",
+            "draft_telegram_hi": duplicate_text,
+            "editorially_checked_on": "2026-12-22",
+        },
+        {
+            "candidate_id": "same-2",
+            "daily_publish_approved": True,
+            "source_url": "https://dept.gov.in/notice",
+            "draft_telegram_hi": duplicate_text,
+            "editorially_checked_on": "2026-12-22",
+        },
+        {
+            "candidate_id": "weak",
+            "daily_publish_approved": True,
+            "source_url": "https://dept.gov.in/weak",
+            "draft_telegram_hi": "Update https://dept.gov.in/weak",
+            "editorially_checked_on": "2026-12-22",
+        },
+    ]
+    batch = engine.build_daily_batch(
+        {"schemes": []}, {"items": candidates}, batch_date="2026-12-23", min_posts=10
+    )
+    assert batch["fresh_approved_notices"] == 1
+    assert batch["prepared_posts"] == 1
+    assert [item["content_key"] for item in batch["items"]] == ["notice:same-1"]
+
+
+def test_daily_publisher_can_limit_each_run_and_reports_published_vs_ready(tmp_path):
+    queue_path = tmp_path / "queue.json"
+    state_path = tmp_path / "state.json"
+    batch = engine.build_daily_batch(registry(), batch_date="2026-12-23", min_posts=10)
+    queue_path.write_text(json.dumps(batch, ensure_ascii=False), encoding="utf-8")
+    calls = []
+
+    class Response:
+        ok = True
+        status_code = 200
+        text = ""
+        def json(self):
+            return {"ok": True, "result": {"message_id": len(calls)}}
+
+    class Session:
+        def post(self, url, json, timeout):
+            calls.append(json)
+            return Response()
+
+    result = engine.publish_daily_batch(
+        queue_path=queue_path,
+        state_path=state_path,
+        token="bot-token",
+        chat_id="@mp_yojana",
+        session=Session(),
+        sleep_seconds=0,
+        max_posts=2,
+    )
+    assert result["published"] == 2
+    assert result["published_total"] == 2
+    assert result["ready_remaining"] == 8
+    saved = json.loads(queue_path.read_text(encoding="utf-8"))
+    assert saved["prepared_posts"] == 10
+    assert saved["published_posts"] == 2
+    assert saved["minimum_met"] is True
+    assert saved["minimum_published_met"] is False
+
+
+def test_same_day_rebuild_merges_new_approved_notices_without_resetting_sent_posts(tmp_path):
+    registry_path = tmp_path / "registry.json"
+    source_path = tmp_path / "source.json"
+    queue_path = tmp_path / "queue.json"
+    state_path = tmp_path / "state.json"
+    registry_path.write_text(json.dumps(registry(), ensure_ascii=False), encoding="utf-8")
+    source_path.write_text(json.dumps({"items": []}), encoding="utf-8")
+    first = engine.build_from_files(
+        registry_path=registry_path,
+        source_queue_path=source_path,
+        queue_path=queue_path,
+        state_path=state_path,
+        batch_date="2026-12-23",
+        min_posts=10,
+    )
+    first["items"][0]["status"] = "sent"
+    queue_path.write_text(json.dumps(first, ensure_ascii=False), encoding="utf-8")
+
+    notice_url = "https://dept.gov.in/new-notice"
+    source_path.write_text(json.dumps({"items": [{
+        "candidate_id": "new-notice",
+        "daily_publish_approved": True,
+        "source_url": notice_url,
+        "draft_telegram_hi": f"यह नई सरकारी सूचना है। {notice_url}",
+        "editorially_checked_on": "2026-12-22",
+        "title": "नई सूचना",
+    }]}, ensure_ascii=False), encoding="utf-8")
+
+    rebuilt = engine.build_from_files(
+        registry_path=registry_path,
+        source_queue_path=source_path,
+        queue_path=queue_path,
+        state_path=state_path,
+        batch_date="2026-12-23",
+        min_posts=10,
+    )
+    assert rebuilt["items"][0]["status"] == "sent"
+    assert any(item["content_key"] == "notice:new-notice" for item in rebuilt["items"])
+    assert rebuilt["fresh_approved_notices"] == 1
+    assert rebuilt["prepared_posts"] == 11
