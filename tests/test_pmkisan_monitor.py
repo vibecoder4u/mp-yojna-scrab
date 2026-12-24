@@ -276,7 +276,10 @@ def test_run_entrypoint_persists_scan_result_without_sending(tmp_path, monkeypat
         },
         path,
     )
-    expected_sources = ["https://www.pmkisan.gov.in/"]
+    expected_sources = [
+        "https://www.pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3",
+        "WARNING: PM-KISAN portal TLS fetch failed",
+    ]
 
     monkeypatch.setattr(
         monitor,
@@ -284,5 +287,7 @@ def test_run_entrypoint_persists_scan_result_without_sending(tmp_path, monkeypat
         lambda session: ([], expected_sources),
     )
 
+    # One official source succeeded; a second-source warning is partial
+    # coverage, not a total scan failure.
     assert run(state_path=path, send=False) == 0
     assert load_state(path)["last_sources"] == expected_sources
