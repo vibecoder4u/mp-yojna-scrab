@@ -483,12 +483,26 @@ def run(*, state_path: Path = DEFAULT_STATE, session: Any = requests, send: bool
     telegram_errors: list[str] = []
     if send and token and chat_id:
         for entry in state["outbox"]:
+            if entry.get("status") == "reserved":
+                entry["status"] = "uncertain"
+                event = state["events"].get(entry.get("event_key"), {})
+                event["notification_status"] = "uncertain"
+                event["notification_note"] = "A previous run reserved this alert but did not finish; check the channel before any manual retry."
+                save_state(state, state_path)
+                continue
             if entry.get("status") != "pending":
                 continue
             event = state["events"].get(entry.get("event_key"))
             if not event:
                 failures.append(f"Orphaned outbox event: {entry.get('event_key')}")
+                entry["status"] = "blocked"
+                save_state(state, state_path)
                 continue
+            # Persist the reservation before the network call. An ambiguous
+            # timeout is never retried automatically, preventing duplicate alerts.
+            entry.update({"status": "reserved", "reserved_at": checked_at})
+            event["notification_status"] = "reserved"
+            save_state(state, state_path)
             try:
                 result = send_telegram(format_hindi_alert(event), token, chat_id, session=session)
                 entry.update({"status": "sent", "sent_at": checked_at, "telegram_message_id": result.get("message_id")})
@@ -496,8 +510,13 @@ def run(*, state_path: Path = DEFAULT_STATE, session: Any = requests, send: bool
                 sent += 1
             except Exception as exc:
                 message = f"{entry.get('event_key')}: {exc}"
+                entry["status"] = "uncertain"
+                entry["error"] = str(exc)[:500]
+                event["notification_status"] = "uncertain"
+                event["notification_note"] = "Delivery result is uncertain; check the channel before any manual retry."
                 failures.append(message)
                 telegram_errors.append(message)
+            save_state(state, state_path)
     elif send and state["outbox"]:
         failures.append("Telegram secrets are not configured; alerts remain in the persistent pending outbox.")
 
