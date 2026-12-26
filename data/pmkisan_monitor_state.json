@@ -18,7 +18,7 @@
       "title": "24th Instalment of PM-KISAN"
     }
   },
-  "last_checked_at": "2026-12-25T19:05:01+00:00",
+  "last_checked_at": "2026-12-26T09:08:36+00:00",
   "last_sources": [
     "https://www.pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3",
     "WARNING: PM-KISAN portal: PM-KISAN portal at https://www.pmkisan.gov.in/: HTTPSConnectionPool(host='www.pmkisan.gov.in', port=443): Max retries exceeded with url: / (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)'))) | PM-KISAN portal at https://pmkisan.gov.in/: HTTPSConnectionPool(host='pmkisan.gov.in', port=443): Max retries exceeded with url: / (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)')))"
