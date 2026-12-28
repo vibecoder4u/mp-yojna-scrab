@@ -47,7 +47,7 @@ jobs:
           python daily_content_engine.py build --min-posts 10
           if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
             echo "Telegram credentials are present; publishing eligible ready posts."
-            python daily_content_engine.py publish
+            python daily_content_engine.py publish --fresh-only
           else
             echo "::warning::Telegram credentials are missing; drafts remain in the daily queue."
           fi
@@ -59,20 +59,29 @@ jobs:
           items = batch.get("items", [])
           ready = sum(1 for item in items if item.get("status") == "ready")
           sent = sum(1 for item in items if item.get("status") == "sent")
+          fresh_sent = sum(1 for item in items if item.get("status") == "sent" and item.get("content_type") == "official_notice")
+          evergreen_sent = sum(1 for item in items if item.get("status") == "sent" and item.get("content_type") != "official_notice")
+          evergreen_ready = sum(1 for item in items if item.get("status") == "ready" and item.get("content_type") != "official_notice")
           failed = sum(1 for item in items if item.get("status") == "failed")
           blocked = sum(1 for item in items if item.get("status") == "blocked")
           print(f"## Daily MP Yojana content — {batch.get('batch_date', 'unknown date')}")
           print(f"- Minimum target: **{minimum}**")
           print(f"- Prepared and eligible: **{batch.get('prepared_posts', len(items))}**")
-          print(f"- Published: **{sent}**")
-          print(f"- Ready to publish: **{ready}**")
+          print(f"- Fresh approved notices auto-published: **{fresh_sent}**")
+          print(f"- Evergreen guides already marked sent in this batch: **{evergreen_sent}**")
+          print(f"- Evergreen guides held as drafts: **{evergreen_ready}**")
+          print(f"- Other ready items: **{max(0, ready - evergreen_ready)}**")
+          print("- Automatic publishing policy: fresh approved official notices only")
           print(f"- Failed / blocked: **{failed} / {blocked}**")
           print(f"- Fresh approved notices: **{batch.get('fresh_approved_notices', 0)}**")
           print(f"- Evergreen scheme posts: **{batch.get('evergreen_posts', 0)}**")
           print(f"- Available editorial variants: **{batch.get('content_pool_size', 0)}**")
           print(f"- Rotation at the minimum target: **{batch.get('rotation_days_at_minimum', 0)} days**")
           print(f"- Prepared minimum met: **{'yes' if batch.get('minimum_met') else 'no'}**")
-          print(f"- Published minimum met: **{'yes' if sent >= minimum else 'no'}**")
+          print(f"- Ten-post preparation target met: **{'yes' if batch.get('minimum_met') else 'no'}**")
+          print(f"- Ten fresh-notice auto-publish target met: **{'yes' if fresh_sent >= minimum else 'no'}**")
+          if fresh_sent < minimum:
+              print(f"- Fresh-notice shortfall: **{minimum - fresh_sent}** (no evergreen filler will be sent)")
           if len(items) < minimum:
               print(f"\n**Shortfall:** {minimum - len(items)} verified posts. No unverified filler was created.")
           print("\n### Batch items")
