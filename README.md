@@ -129,31 +129,27 @@ Before publishing a queued item, check its source title, scheme match, extracted
 
 ## Daily 10+ Hindi content engine
 
-The daily publishing target is **at least 10 useful posts per day**, not a ten-post ceiling.
+The daily content engine prepares a **10+ item editorial queue** from the curated scheme registry, but preparation is not the same as a new government update.
 
-The daily_content_engine.py module targets **at least 10 useful posts per day, with no upper limit**:
-- It selects one post per scheme first to keep the minimum batch diverse, then includes every additional fresh notice that has been editorially approved.
-- Its current editorial variants explain the scheme, the official application/access route, and how to interpret the application-window status. They never present an unverified date or imply that a reachable portal means applications are open.
-- Fresh notices count only after a reviewer uses the dashboard confirmation control. The review saves the edited Hindi draft, official-source check date and explicit daily-publish approval to data/source_review_queue.json.
-- Duplicate candidate IDs and identical notice text are removed. Very short or non-Hindi notice drafts do not count toward the minimum.
-- It requires original HTTPS government links and source/editorial checks no older than 30 days. If verified material is insufficient, it reports a shortfall rather than creating fake posts.
-- Daily delivery IDs and content rotation history are stored in data/daily_content_state.json. Rebuilding on the same day preserves existing send statuses and can merge newly approved notices without replacing or resending posts.
-- Telegram delivery records prepared, published, remaining, failed and blocked counts separately. An uncertain network delivery is never retried automatically.
+- Evergreen scheme explainers and access guides are drafts for editorial use. They are not automatically sent to Telegram.
+- The scheduled daily publisher uses `--fresh-only` and sends only items with an explicit `daily_publish_approved` decision from the reviewer, a current editorial check, original official notice link and validated Hindi copy.
+- Newly approved notices are sent as individual Telegram messages. If there are no fresh approved notices, the daily workflow sends **zero** generic filler posts and leaves the evergreen guides in the queue.
+- Duplicate candidate IDs and identical notice text are removed. Very short or non-Hindi notice drafts are rejected.
+- It requires original HTTPS government links and source/editorial checks no older than 30 days.
+- Daily delivery IDs and content rotation history are stored in `data/daily_content_state.json`. Rebuilding on the same day preserves send statuses and can merge newly approved notices without resending earlier posts.
+- An ambiguous Telegram delivery is never retried automatically.
 
-The dashboard's **रोज़ के 10+ उपयोगी पोस्ट** panel shows the prepared/published counts, backlog, source mix and current editorial rotation capacity. In the source-review panel, first open the original government notice, verify the facts and edit the Hindi copy, tick the confirmation box, then choose **जाँची हुई पोस्ट को दैनिक बैच में मंजूर करें**. The daily generator can then include it. This approval is not the same as an immediate Telegram send.
+The dashboard's **रोज़ के 10+ उपयोगी पोस्ट** panel shows prepared and published counts, backlog, source mix and editorial rotation capacity. In the source-review panel, open the original government notice, verify the facts, edit the Hindi copy, tick the confirmation box, then choose **जाँची हुई पोस्ट को दैनिक बैच में मंजूर करें**. That explicit approval is what makes a fresh notice eligible for scheduled auto-publishing.
 
-The GitHub Actions workflow at .github/workflows/daily-content.yml runs at **20:17 India time**, after the 18:17 source scan. It stores the batch in data/daily_content_queue.json and rotation history in data/daily_content_state.json. A change to data/source_review_queue.json also triggers a fresh batch run, so a committed editorial approval can be picked up before the next scheduled run. The workflow summary reports prepared and published totals and any shortfall.
+The GitHub Actions workflow at `.github/workflows/daily-content.yml` runs at **20:17 India time**, after the 18:17 source scan. It stores the queue in `data/daily_content_queue.json` and rotation history in `data/daily_content_state.json`. A change to `data/source_review_queue.json` also triggers a fresh batch run so a committed editorial approval can be picked up before the next scheduled run. Its summary separates fresh notices published from evergreen guides kept as drafts.
 
 ### Enable automatic Telegram delivery
 
-The daily workflow publishes its eligible batch automatically when both repository Actions secrets are present:
-1. Add TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID under Settings → Secrets and variables → Actions.
-2. Add the bot as a channel administrator with permission to post.
-3. Run the **Daily 10+ Hindi content batch** workflow manually once and inspect its summary.
+Add `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` under Settings → Secrets and variables → Actions and make the bot an administrator of the target channel. The daily workflow will automatically publish only fresh, explicitly approved notices. Evergreen explainers remain in the queue for manual editorial selection; the workflow will not send them just to hit ten posts.
 
-No ENABLE_DAILY_AUTO_PUBLISH variable is required. Never add bot credentials to code or JSON files.
+Never add bot credentials to code or JSON files. The independent PM-KISAN and explicit application-date monitors continue to send their own verified event alerts.
 
-**Important distinction:** the 10+ daily batch is a rotating library of scheme explainers and access guides. It is not 10 new government announcements every day. Newly detected official dates and PM-KISAN instalment events are handled by the separate alert monitor.
+**Important distinction:** ten prepared editorial items are not ten new government announcements. When government sources have not published enough new, verifiable information, the bot should say there are no fresh updates rather than repeat old material.
 
 
 ## Automatic official date and PM-KISAN instalment alerts
