@@ -364,3 +364,94 @@ def test_same_day_rebuild_merges_new_approved_notices_without_resetting_sent_pos
     assert any(item["content_key"] == "notice:new-notice" for item in rebuilt["items"])
     assert rebuilt["fresh_approved_notices"] == 1
     assert rebuilt["prepared_posts"] == 11
+
+
+def test_fresh_only_publisher_sends_approved_notice_not_evergreen_guides(tmp_path):
+    queue_path = tmp_path / "queue.json"
+    state_path = tmp_path / "state.json"
+    notice_url = "https://dept.gov.in/new-notice"
+    service_url = "https://dept.gov.in/apply"
+    batch = engine.build_daily_batch(
+        registry(),
+        {
+            "items": [{
+                "candidate_id": "approved-fresh-update",
+                "daily_publish_approved": True,
+                "source_url": notice_url,
+                "action_url": service_url,
+                "draft_telegram_hi": (
+                    f"नई आधिकारिक सूचना: किसानों के लिए आवेदन प्रक्रिया बदली गई है। "
+                    f"सूचना: {notice_url} सेवा: {service_url}"
+                ),
+                "editorially_checked_on": "2026-12-22",
+                "title": "किसानों के लिए नई सरकारी सूचना",
+            }]
+        },
+        batch_date="2026-12-23",
+        min_posts=10,
+    )
+    queue_path.write_text(json.dumps(batch, ensure_ascii=False), encoding="utf-8")
+    calls = []
+
+    class Response:
+        ok = True
+        status_code = 200
+        text = ""
+
+        def json(self):
+            return {"ok": True, "result": {"message_id": 101}}
+
+    class Session:
+        def post(self, url, json, timeout):
+            calls.append(json["text"])
+            return Response()
+
+    result = engine.publish_daily_batch(
+        queue_path=queue_path,
+        state_path=state_path,
+        token="bot-token",
+        chat_id="@mp_yojana",
+        session=Session(),
+        sleep_seconds=0,
+        fresh_only=True,
+    )
+
+    saved = json.loads(queue_path.read_text(encoding="utf-8"))
+    evergreen = [item for item in saved["items"] if item["content_type"] != "official_notice"]
+    fresh = [item for item in saved["items"] if item["content_type"] == "official_notice"]
+    assert result["published"] == 1
+    assert len(calls) == 1
+    assert notice_url in calls[0]
+    assert service_url in calls[0]
+    assert len(evergreen) == 10
+    assert all(item["status"] == "ready" for item in evergreen)
+    assert len(fresh) == 1 and fresh[0]["status"] == "sent"
+
+
+def test_fresh_only_publisher_sends_nothing_when_there_are_no_new_notices(tmp_path):
+    queue_path = tmp_path / "queue.json"
+    state_path = tmp_path / "state.json"
+    batch = engine.build_daily_batch(registry(), batch_date="2026-12-23", min_posts=10)
+    queue_path.write_text(json.dumps(batch, ensure_ascii=False), encoding="utf-8")
+    calls = []
+
+    class Session:
+        def post(self, *args, **kwargs):
+            calls.append(kwargs)
+            raise AssertionError("evergreen guides must not be auto-published")
+
+    result = engine.publish_daily_batch(
+        queue_path=queue_path,
+        state_path=state_path,
+        token="bot-token",
+        chat_id="@mp_yojana",
+        session=Session(),
+        sleep_seconds=0,
+        fresh_only=True,
+    )
+
+    saved = json.loads(queue_path.read_text(encoding="utf-8"))
+    assert result["published"] == 0
+    assert result["skipped"] == 10
+    assert calls == []
+    assert all(item["status"] == "ready" for item in saved["items"])
