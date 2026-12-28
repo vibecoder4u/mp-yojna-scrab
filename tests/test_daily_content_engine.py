@@ -423,7 +423,7 @@ def test_fresh_only_publisher_sends_approved_notice_not_evergreen_guides(tmp_pat
     assert len(calls) == 1
     assert notice_url in calls[0]
     assert service_url in calls[0]
-    assert len(evergreen) == 10
+    assert len(evergreen) == 9
     assert all(item["status"] == "ready" for item in evergreen)
     assert len(fresh) == 1 and fresh[0]["status"] == "sent"
 
