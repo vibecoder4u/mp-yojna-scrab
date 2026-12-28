@@ -409,6 +409,7 @@ def publish_daily_batch(
     session: Any = requests,
     sleep_seconds: float = 1.0,
     max_posts: int | None = None,
+    fresh_only: bool = False,
 ) -> dict[str, Any]:
     token = token or os.getenv("TELEGRAM_BOT_TOKEN")
     chat_id = chat_id or os.getenv("TELEGRAM_CHAT_ID")
@@ -427,6 +428,12 @@ def publish_daily_batch(
     for item in batch["items"]:
         if max_posts is not None and sent >= max_posts:
             break
+        # Scheduled automatic publishing must never treat static evergreen
+        # explainers as breaking updates. Keep them in the editorial queue,
+        # but send only explicitly approved, fresh official notices.
+        if fresh_only and item.get("content_type") != "official_notice":
+            skipped += 1
+            continue
         delivery_id = str(item.get("delivery_id") or "")
         if not delivery_id or delivery_id in delivered or item.get("status") in {"sent", "pending", "delivery_uncertain"}:
             skipped += 1
@@ -507,6 +514,11 @@ def main() -> int:
     parser.add_argument("--date", dest="batch_date", help="Batch date in Asia/Kolkata, YYYY-MM-DD.")
     parser.add_argument("--min-posts", type=int, default=int(os.getenv("DAILY_MIN_POSTS", DEFAULT_MIN_POSTS)))
     parser.add_argument("--max-posts", type=int, help="Maximum posts to send in this run; omit to send all ready items.")
+    parser.add_argument(
+        "--fresh-only",
+        action="store_true",
+        help="Publish only explicitly approved fresh official notices; leave evergreen guides in the queue.",
+    )
     args = parser.parse_args()
     if args.command in {"build", "build-and-publish"}:
         batch = build_from_files(batch_date=args.batch_date, min_posts=args.min_posts)
@@ -523,7 +535,7 @@ def main() -> int:
         if not batch["minimum_met"]:
             print(f"Daily target short by {batch['shortfall']} verified posts.", file=sys.stderr)
     if args.command in {"publish", "build-and-publish"}:
-        result = publish_daily_batch(max_posts=args.max_posts)
+        result = publish_daily_batch(max_posts=args.max_posts, fresh_only=args.fresh_only)
         print(json.dumps(result, ensure_ascii=False))
     return 0
 
