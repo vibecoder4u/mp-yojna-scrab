@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "planner_version": 3,
-  "batch_date": "2026-12-29",
+  "batch_date": "2026-12-30",
   "timezone": "Asia/Kolkata",
   "minimum_posts": 10,
   "prepared_posts": 10,
@@ -19,19 +19,6 @@
   "minimum_published_met": false,
   "items": [
     {
-      "content_key": "scheme:ladli-laxmi:window",
-      "content_type": "application_window_guide",
-      "title": "मुख्यमंत्री लाड़ली लक्ष्मी योजना — आवेदन अवधि की जानकारी",
-      "telegram_text": "📅 मुख्यमंत्री लाड़ली लक्ष्मी योजना — आवेदन की तारीख को लेकर जरूरी जानकारी\n\nयह सामान्यतः पात्र बालिका के पंजीयन से जुड़ी योजना है; वर्तमान दिशा-निर्देश और पात्रता की पुष्टि के बिना पुराने लाभ/राशि को वर्तमान न बताएं।\n\nआवेदन शुरू होने या अंतिम तारीख के बारे में तभी भरोसा करें जब संबंधित सरकारी विभाग की नई, तारीख वाली सूचना उपलब्ध हो। केवल पोर्टल खुलने से आवेदन चालू होने की पुष्टि नहीं होती।\n\n🔗 पात्रता और दस्तावेज देखकर पंजीयन की प्रक्रिया शुरू करें: https://ladlilaxmi.mp.gov.in/Application/Public/Rules.aspx\n📄 आधिकारिक योजना जानकारी: https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=246&pointvalue=2&status=byschemefor\nस्रोत जाँच की तारीख: 2026-12-20\nℹ️ यह जानकारी योजना समझाने के लिए है। इसे नई आवेदन अवधि खुलने की घोषणा न मानें।",
-      "scheme_id": "ladli-laxmi",
-      "scheme_name_hi": "मुख्यमंत्री लाड़ली लक्ष्मी योजना",
-      "source_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=246&pointvalue=2&status=byschemefor",
-      "action_url": "https://ladlilaxmi.mp.gov.in/Application/Public/Rules.aspx",
-      "source_checked_on": "2026-12-20",
-      "delivery_id": "dcd39fbed0d106b9ea3674a4",
-      "status": "ready"
-    },
-    {
       "content_key": "scheme:mpdage-agri-machinery:overview",
       "content_type": "scheme_explainer",
       "title": "ई-कृषि यंत्र अनुदान (MPDAGE) — योजना की जानकारी",
@@ -41,7 +28,7 @@
       "source_url": "https://mpdage.mp.gov.in/",
       "action_url": "https://dbt.mpdage.mp.gov.in/",
       "source_checked_on": "2026-12-20",
-      "delivery_id": "a3278365387d468fc384e01c",
+      "delivery_id": "1a6a91a86a67a752d306fc5a",
       "status": "ready"
     },
     {
@@ -54,7 +41,7 @@
       "source_url": "https://pmfby.gov.in/",
       "action_url": "https://pmfby.gov.in/landingPage/",
       "source_checked_on": "2026-12-20",
-      "delivery_id": "d02284d0cffe18cbc8e56872",
+      "delivery_id": "379a8572cc9a9a4de36a4669",
       "status": "ready"
     },
     {
@@ -67,7 +54,7 @@
       "source_url": "https://pmkisan.gov.in/",
       "action_url": "https://pmkisan.gov.in/beneficiarystatus_new.aspx",
       "source_checked_on": "2026-12-20",
-      "delivery_id": "b5af4c9493f55e43ae041365",
+      "delivery_id": "a09b8926f60392c3919cf4b1",
       "status": "ready"
     },
     {
@@ -80,7 +67,7 @@
       "source_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=556&pointvalue=15&status=BySchemeFor",
       "action_url": "https://pmayg.nic.in/",
       "source_checked_on": "2026-12-20",
-      "delivery_id": "a675396e24a93c12d7b08859",
+      "delivery_id": "7bf8ab55d67953ecf9f09428",
       "status": "ready"
     },
     {
@@ -93,7 +80,7 @@
       "source_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=694&pointvalue=2&status=byschemefor",
       "action_url": "https://sambal.mp.gov.in/",
       "source_checked_on": "2026-12-20",
-      "delivery_id": "55da47d7bb59af877d5a5b00",
+      "delivery_id": "15eec6484d4442086794ee01",
       "status": "ready"
     },
     {
@@ -106,7 +93,7 @@
       "source_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=173&pointvalue=2&status=ByVibhag",
       "action_url": "https://sbm.gov.in/sbm_dbt/secure/login.aspx",
       "source_checked_on": "2026-12-20",
-      "delivery_id": "f0665a06b0008a2c05f73b94",
+      "delivery_id": "68cd217bc8e2053968bf50fd",
       "status": "ready"
     },
     {
@@ -119,7 +106,7 @@
       "source_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=606&pointvalue=606&status=BySchemeID",
       "action_url": "https://saara.mp.gov.in/saaraweb/publicreport/pmKisanReport.aspx",
       "source_checked_on": "2026-12-20",
-      "delivery_id": "0f3c786391bc8878e29ff99a",
+      "delivery_id": "046268ed2065bd1ac668eb68",
       "status": "ready"
     },
     {
@@ -132,7 +119,7 @@
       "source_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=830&pointvalue=0&status=BySchemeFor",
       "action_url": "https://ddugky.gov.in/",
       "source_checked_on": "2026-12-20",
-      "delivery_id": "e8594ff92fa2c78ce5f2cb02",
+      "delivery_id": "57621bc28d4c1cc22c855ddc",
       "status": "ready"
     },
     {
@@ -145,11 +132,24 @@
       "source_url": "https://cmhelpline.mp.gov.in/Schmedetail.aspx?Schemeid=356",
       "action_url": "https://socialsecurity.mp.gov.in/OnlineServices/Default.aspx",
       "source_checked_on": "2026-12-20",
-      "delivery_id": "a154ca8be1fef44ebc38acf8",
+      "delivery_id": "97bad281c74ac0c07a7eef99",
+      "status": "ready"
+    },
+    {
+      "content_key": "scheme:jal-jeevan-mission-mp:overview",
+      "content_type": "scheme_explainer",
+      "title": "जल जीवन मिशन — मध्यप्रदेश ग्रामीण पेयजल परियोजनाएँ — योजना की जानकारी",
+      "telegram_text": "📢 जल जीवन मिशन — मध्यप्रदेश ग्रामीण पेयजल परियोजनाएँ\n\nयोजना के बारे में\nCM Helpline के रिकॉर्ड के अनुसार लाभ स्वीकृत परियोजना में शामिल गाँवों के ग्रामीण परिवारों को मिलता है। मध्यप्रदेश जल निगम की वेबसाइट पर परियोजना, आदेश और परिपत्र प्रकाशित होते हैं; गाँव-विशेष की स्थिति जाँचे बिना हर गाँव में नल कनेक्शन पूरा होने का दावा न करें।\n\nसंबंधित विभाग: लोक स्वास्थ्य यांत्रिकी विभाग / मध्यप्रदेश जल निगम मर्यादित\n🔗 अपने क्षेत्र की पेयजल परियोजना और सरकारी सूचनाएँ देखें: https://mpjalnigam.mp.gov.in/\n📄 आधिकारिक योजना जानकारी: https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=576&pointvalue=15&status=BySchemeFor\nस्रोत जाँच की तारीख: 2026-12-20\nℹ️ यह जानकारी योजना समझाने के लिए है। इसे नई आवेदन अवधि खुलने की घोषणा न मानें।",
+      "scheme_id": "jal-jeevan-mission-mp",
+      "scheme_name_hi": "जल जीवन मिशन — मध्यप्रदेश ग्रामीण पेयजल परियोजनाएँ",
+      "source_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=576&pointvalue=15&status=BySchemeFor",
+      "action_url": "https://mpjalnigam.mp.gov.in/",
+      "source_checked_on": "2026-12-20",
+      "delivery_id": "a492b3baee8f3f6b5ff44734",
       "status": "ready"
     }
   ],
-  "generated_at": "2026-12-29T05:28:23.659391+05:30",
+  "generated_at": "2026-12-30T03:06:58.665183+05:30",
   "delivery_shortfall": 10,
-  "last_publish_checked_at": "2026-12-29T05:28:23.791130+05:30"
+  "last_publish_checked_at": "2026-12-30T03:06:58.766207+05:30"
 }
