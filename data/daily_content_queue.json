@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "planner_version": 3,
-  "batch_date": "2026-12-30",
+  "batch_date": "2026-12-31",
   "timezone": "Asia/Kolkata",
   "minimum_posts": 10,
   "prepared_posts": 10,
@@ -19,19 +19,6 @@
   "minimum_published_met": false,
   "items": [
     {
-      "content_key": "scheme:mpdage-agri-machinery:overview",
-      "content_type": "scheme_explainer",
-      "title": "ई-कृषि यंत्र अनुदान (MPDAGE) — योजना की जानकारी",
-      "telegram_text": "📢 ई-कृषि यंत्र अनुदान (MPDAGE)\n\nयोजना के बारे में\nविभागीय वेबसाइट पर 2026-27 की सूचनाएँ और DBT पोर्टल का आवेदन प्रवेश उपलब्ध है। DBT पोर्टल पर यंत्रवार पात्रता, भूमि स्वामित्व, पिछली सब्सिडी की समय-सीमा, जरूरी दस्तावेज और खरीद की शर्तें दी गई हैं। आवेदन पोर्टल खुला होना किसी खास यंत्र/लॉटरी की नई आवेदन विंडो का प्रमाण नहीं है।\n\nसंबंधित विभाग: कृषि अभियांत्रिकी संचालनालय, मध्यप्रदेश शासन\n🔗 कृषि यंत्र या सिंचाई उपकरण के लिए आवेदन पोर्टल खोलें: https://dbt.mpdage.mp.gov.in/\n📄 आधिकारिक योजना जानकारी: https://mpdage.mp.gov.in/\nस्रोत जाँच की तारीख: 2026-12-20\nℹ️ यह जानकारी योजना समझाने के लिए है। इसे नई आवेदन अवधि खुलने की घोषणा न मानें।",
-      "scheme_id": "mpdage-agri-machinery",
-      "scheme_name_hi": "ई-कृषि यंत्र अनुदान (MPDAGE)",
-      "source_url": "https://mpdage.mp.gov.in/",
-      "action_url": "https://dbt.mpdage.mp.gov.in/",
-      "source_checked_on": "2026-12-20",
-      "delivery_id": "1a6a91a86a67a752d306fc5a",
-      "status": "ready"
-    },
-    {
       "content_key": "scheme:pm-fasal-bima:access",
       "content_type": "application_route",
       "title": "प्रधानमंत्री फसल बीमा योजना — सरकारी प्रक्रिया",
@@ -41,7 +28,7 @@
       "source_url": "https://pmfby.gov.in/",
       "action_url": "https://pmfby.gov.in/landingPage/",
       "source_checked_on": "2026-12-20",
-      "delivery_id": "379a8572cc9a9a4de36a4669",
+      "delivery_id": "35f00f80c9ca8a86c39313b6",
       "status": "ready"
     },
     {
@@ -54,7 +41,7 @@
       "source_url": "https://pmkisan.gov.in/",
       "action_url": "https://pmkisan.gov.in/beneficiarystatus_new.aspx",
       "source_checked_on": "2026-12-20",
-      "delivery_id": "a09b8926f60392c3919cf4b1",
+      "delivery_id": "64980be3b0ea42d53c096e13",
       "status": "ready"
     },
     {
@@ -67,7 +54,7 @@
       "source_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=556&pointvalue=15&status=BySchemeFor",
       "action_url": "https://pmayg.nic.in/",
       "source_checked_on": "2026-12-20",
-      "delivery_id": "7bf8ab55d67953ecf9f09428",
+      "delivery_id": "3a364936ae7befb4e915e9f3",
       "status": "ready"
     },
     {
@@ -80,7 +67,7 @@
       "source_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=694&pointvalue=2&status=byschemefor",
       "action_url": "https://sambal.mp.gov.in/",
       "source_checked_on": "2026-12-20",
-      "delivery_id": "15eec6484d4442086794ee01",
+      "delivery_id": "863884dad474c86c9fbc045d",
       "status": "ready"
     },
     {
@@ -93,7 +80,7 @@
       "source_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=173&pointvalue=2&status=ByVibhag",
       "action_url": "https://sbm.gov.in/sbm_dbt/secure/login.aspx",
       "source_checked_on": "2026-12-20",
-      "delivery_id": "68cd217bc8e2053968bf50fd",
+      "delivery_id": "dbc8f73b6d809f416f881c49",
       "status": "ready"
     },
     {
@@ -106,7 +93,7 @@
       "source_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=606&pointvalue=606&status=BySchemeID",
       "action_url": "https://saara.mp.gov.in/saaraweb/publicreport/pmKisanReport.aspx",
       "source_checked_on": "2026-12-20",
-      "delivery_id": "046268ed2065bd1ac668eb68",
+      "delivery_id": "fa5a444e8b1cf9d82394e06d",
       "status": "ready"
     },
     {
@@ -119,7 +106,7 @@
       "source_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=830&pointvalue=0&status=BySchemeFor",
       "action_url": "https://ddugky.gov.in/",
       "source_checked_on": "2026-12-20",
-      "delivery_id": "57621bc28d4c1cc22c855ddc",
+      "delivery_id": "d4011827b9095acc70141238",
       "status": "ready"
     },
     {
@@ -132,7 +119,7 @@
       "source_url": "https://cmhelpline.mp.gov.in/Schmedetail.aspx?Schemeid=356",
       "action_url": "https://socialsecurity.mp.gov.in/OnlineServices/Default.aspx",
       "source_checked_on": "2026-12-20",
-      "delivery_id": "97bad281c74ac0c07a7eef99",
+      "delivery_id": "1c4fd2cea2649a54357dd7a2",
       "status": "ready"
     },
     {
@@ -145,11 +132,24 @@
       "source_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=576&pointvalue=15&status=BySchemeFor",
       "action_url": "https://mpjalnigam.mp.gov.in/",
       "source_checked_on": "2026-12-20",
-      "delivery_id": "a492b3baee8f3f6b5ff44734",
+      "delivery_id": "9dcaefa6b8bf35d7afbe5358",
+      "status": "ready"
+    },
+    {
+      "content_key": "scheme:kanya-vivah-nikah:window",
+      "content_type": "application_window_guide",
+      "title": "मुख्यमंत्री कन्या विवाह / निकाह योजना — आवेदन अवधि की जानकारी",
+      "telegram_text": "📅 मुख्यमंत्री कन्या विवाह / निकाह योजना — आवेदन की तारीख को लेकर जरूरी जानकारी\n\nआवेदन/कार्यक्रम की तारीख जिला और आयोजन के अनुसार हो सकती है। जिला प्रशासन की ताजा सूचना के बिना किसी तारीख को खुला न बताएं।\n\nआवेदन शुरू होने या अंतिम तारीख के बारे में तभी भरोसा करें जब संबंधित सरकारी विभाग की नई, तारीख वाली सूचना उपलब्ध हो। केवल पोर्टल खुलने से आवेदन चालू होने की पुष्टि नहीं होती।\n\n🔗 योजना की सरकारी जानकारी और विभागीय संपर्क देखें: https://socialjustice.mp.gov.in/\n📄 आधिकारिक योजना जानकारी: https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=373&pointvalue=4&status=BySchemeFor\nस्रोत जाँच की तारीख: 2026-12-20\nℹ️ यह जानकारी योजना समझाने के लिए है। इसे नई आवेदन अवधि खुलने की घोषणा न मानें।",
+      "scheme_id": "kanya-vivah-nikah",
+      "scheme_name_hi": "मुख्यमंत्री कन्या विवाह / निकाह योजना",
+      "source_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=373&pointvalue=4&status=BySchemeFor",
+      "action_url": "https://socialjustice.mp.gov.in/",
+      "source_checked_on": "2026-12-20",
+      "delivery_id": "373915f55c11839f6eb25d94",
       "status": "ready"
     }
   ],
-  "generated_at": "2026-12-30T03:06:58.665183+05:30",
+  "generated_at": "2026-12-31T05:02:33.849681+05:30",
   "delivery_shortfall": 10,
-  "last_publish_checked_at": "2026-12-30T03:06:58.766207+05:30"
+  "last_publish_checked_at": "2026-12-31T05:02:34.004065+05:30"
 }
