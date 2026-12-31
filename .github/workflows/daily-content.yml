@@ -46,8 +46,8 @@ jobs:
           set -e
           python daily_content_engine.py build --min-posts 10
           if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
-            echo "Telegram credentials are present; publishing eligible ready posts."
-            python daily_content_engine.py publish --fresh-only
+            echo "Telegram credentials are present; publishing distinct ready scheme posts and any approved fresh notices."
+            python daily_content_engine.py publish
           else
             echo "::warning::Telegram credentials are missing; drafts remain in the daily queue."
           fi
@@ -71,7 +71,7 @@ jobs:
           print(f"- Evergreen guides already marked sent in this batch: **{evergreen_sent}**")
           print(f"- Evergreen guides held as drafts: **{evergreen_ready}**")
           print(f"- Other ready items: **{max(0, ready - evergreen_ready)}**")
-          print("- Automatic publishing policy: fresh approved official notices only")
+          print("- Automatic publishing policy: distinct ready scheme posts plus approved fresh official notices; never duplicate a delivery ID")
           print(f"- Failed / blocked: **{failed} / {blocked}**")
           print(f"- Fresh approved notices: **{batch.get('fresh_approved_notices', 0)}**")
           print(f"- Evergreen scheme posts: **{batch.get('evergreen_posts', 0)}**")
