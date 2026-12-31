@@ -18,12 +18,12 @@ permissions:
 
 concurrency:
   group: official-source-monitor-v3
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   extract:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
