@@ -423,6 +423,12 @@ def publish_daily_batch(
         raise RuntimeError("Daily content queue has an invalid structure")
     delivered = set(state.get("delivered_ids", []))
     history = state.setdefault("content_last_used", {})
+    # Cross-day content dedupe: delivery IDs include the date, so they alone
+    # cannot stop the same notice being republished on the next day's batch.
+    published_fingerprints = state.setdefault("published_content_fingerprints", {})
+    if not isinstance(published_fingerprints, dict):
+        published_fingerprints = {}
+        state["published_content_fingerprints"] = published_fingerprints
     sent = 0
     skipped = 0
     for item in batch["items"]:
@@ -440,6 +446,15 @@ def publish_daily_batch(
             continue
         message = str(item.get("telegram_text") or "")
         source = str(item.get("source_url") or "")
+        # Normalise whitespace only: meaningful edits remain eligible, exact
+        # copies from a different candidate ID or a later date do not.
+        message_fingerprint = hashlib.sha256(" ".join(message.casefold().split()).encode("utf-8")).hexdigest()
+        if message_fingerprint in published_fingerprints:
+            item["status"] = "blocked"
+            item["error"] = "Duplicate of content already published on " + str(published_fingerprints[message_fingerprint])
+            skipped += 1
+            _write_json(queue_path, batch)
+            continue
         action = str(item.get("action_url") or "")
         if not message or len(message) > TELEGRAM_MAX_CHARS or not _official_https(source) or source not in message:
             item["status"] = "blocked"
@@ -480,6 +495,12 @@ def publish_daily_batch(
         delivered.add(delivery_id)
         state["delivered_ids"] = sorted(delivered)
         history[str(item.get("content_key") or delivery_id)] = item["published_at"]
+        published_fingerprints[message_fingerprint] = item["published_at"]
+        # Bound state growth while retaining a long enough duplicate window.
+        if len(published_fingerprints) > 5000:
+            oldest = sorted(published_fingerprints.items(), key=lambda pair: str(pair[1]))
+            for old_key, _ in oldest[:len(published_fingerprints) - 4000]:
+                published_fingerprints.pop(old_key, None)
         _write_json(state_path, state)
         _write_json(queue_path, batch)
         sent += 1
