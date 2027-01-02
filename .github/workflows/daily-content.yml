@@ -47,7 +47,7 @@ jobs:
           python daily_content_engine.py build --min-posts 10
           if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
             echo "Telegram credentials are present; publishing distinct ready scheme posts and any approved fresh notices."
-            python daily_content_engine.py publish
+            python daily_content_engine.py publish --fresh-only
           else
             echo "::warning::Telegram credentials are missing; drafts remain in the daily queue."
           fi
