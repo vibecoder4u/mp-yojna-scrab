@@ -455,3 +455,47 @@ def test_fresh_only_publisher_sends_nothing_when_there_are_no_new_notices(tmp_pa
     assert result["skipped"] == 10
     assert calls == []
     assert all(item["status"] == "ready" for item in saved["items"])
+
+
+
+def test_publisher_blocks_exact_content_republished_under_new_daily_delivery_id(tmp_path):
+    queue_path = tmp_path / "queue.json"
+    state_path = tmp_path / "state.json"
+    url = "https://dept.gov.in/notice"
+    message = f"नई आधिकारिक सूचना किसानों के लिए उपलब्ध है। मूल सूचना: {url}"
+    fingerprint = engine.hashlib.sha256(" ".join(message.casefold().split()).encode("utf-8")).hexdigest()
+    state_path.write_text(json.dumps({
+        "delivered_ids": [],
+        "content_last_used": {},
+        "published_content_fingerprints": {fingerprint: "2027-01-01T10:00:00+05:30"},
+    }), encoding="utf-8")
+    batch = {
+        "batch_date": "2027-01-02",
+        "minimum_posts": 1,
+        "items": [{
+            "content_key": "notice:new-candidate-id",
+            "content_type": "official_notice",
+            "delivery_id": "new-date-specific-delivery-id",
+            "source_url": url,
+            "telegram_text": message,
+            "status": "ready",
+        }],
+    }
+    queue_path.write_text(json.dumps(batch, ensure_ascii=False), encoding="utf-8")
+
+    class MustNotSend:
+        def post(self, *args, **kwargs):
+            raise AssertionError("identical content must not be sent again")
+
+    result = engine.publish_daily_batch(
+        queue_path=queue_path,
+        state_path=state_path,
+        token="bot-token",
+        chat_id="@mp_yojana",
+        session=MustNotSend(),
+        sleep_seconds=0,
+    )
+    saved = json.loads(queue_path.read_text(encoding="utf-8"))
+    assert result["published"] == 0
+    assert saved["items"][0]["status"] == "blocked"
+    assert "Duplicate" in saved["items"][0]["error"]
